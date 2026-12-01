@@ -1,41 +1,31 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using OrangeHRM.Core.Models;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Entities;
-using System.Web.Http;
 
-namespace OrangeHRM.Api.Controllers
+namespace OrangeHRM.Api.Controllers;
+
+[ApiController]
+[Route("api/payroll")]
+[Authorize(Roles = "Admin")]
+public class PayrollController(IPayrollService payroll) : ControllerBase
 {
-    [RoutePrefix("api/payroll")]
-    public class PayrollController : ApiController
-    {
-        private readonly IPayrollService _payrollService;
+    [HttpGet("employee/{empNumber:int}")]
+    public Task<List<EmpBasicSalary>> GetEmployeeSalaries(int empNumber, CancellationToken ct) =>
+        payroll.GetEmployeeSalariesAsync(empNumber, ct);
 
-        public PayrollController()
-        {
-            _payrollService = new PayrollService();
-        }
+    /// <summary>Id = 0 untuk tambah, Id &gt; 0 untuk update.</summary>
+    [HttpPost("salary")]
+    public Task<EmpBasicSalary> SaveSalary(SalaryInput input, CancellationToken ct) => payroll.SaveSalaryAsync(input, ct);
 
-        [HttpGet]
-        [Route("employee/{empNumber:int}")]
-        public IHttpActionResult GetEmployeeSalaries(int empNumber)
-        {
-            return Ok(_payrollService.GetEmployeeSalaries(empNumber));
-        }
+    [HttpDelete("salary/{id:int}")]
+    public async Task<IActionResult> DeleteSalary(int id, CancellationToken ct) =>
+        await payroll.DeleteSalaryAsync(id, ct) ? NoContent() : NotFound();
 
-        [HttpPost]
-        [Route("salary")]
-        public IHttpActionResult SaveSalary([FromBody] EmpBasicSalary salary)
-        {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
-            _payrollService.SaveBasicSalary(salary);
-            return Ok(salary);
-        }
+    [HttpGet("payperiods")]
+    public Task<List<PayPeriod>> GetPayPeriods(CancellationToken ct) => payroll.GetPayPeriodsAsync(ct);
 
-        [HttpDelete]
-        [Route("salary/{id:int}")]
-        public IHttpActionResult DeleteSalary(int id)
-        {
-            _payrollService.DeleteSalary(id);
-            return Ok();
-        }
-    }
+    [HttpGet("currencies")]
+    public Task<List<CurrencyType>> GetCurrencies(CancellationToken ct) => payroll.GetCurrenciesAsync(ct);
 }

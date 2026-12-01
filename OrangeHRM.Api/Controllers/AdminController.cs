@@ -1,30 +1,30 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using OrangeHRM.Core.Services;
-using System.Web.Http;
+using OrangeHRM.Entities;
 
-namespace OrangeHRM.Api.Controllers
+namespace OrangeHRM.Api.Controllers;
+
+[ApiController]
+[Route("api/admin")]
+public class AdminController(IAdminService admin) : ControllerBase
 {
-    [RoutePrefix("api/admin")]
-    public class AdminController : ApiController
-    {
-        private readonly IAdminService _adminService;
+    [HttpGet("jobtitles")]
+    public Task<List<JobTitle>> GetJobTitles(CancellationToken ct) => admin.GetActiveJobTitlesAsync(ct);
 
-        public AdminController()
-        {
-            _adminService = new AdminService();
-        }
+    [HttpPost("jobtitles"), Authorize(Roles = "Admin")]
+    public Task<JobTitle> CreateJobTitle(JobTitle jobTitle, CancellationToken ct) => admin.CreateJobTitleAsync(jobTitle, ct);
 
-        [HttpGet]
-        [Route("jobtitles")]
-        public IHttpActionResult GetJobTitles()
-        {
-            return Ok(_adminService.GetActiveJobTitles());
-        }
+    [HttpDelete("jobtitles/{id:int}"), Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeleteJobTitle(int id, CancellationToken ct) =>
+        await admin.DeleteJobTitleAsync(id, ct) ? NoContent() : NotFound();
 
-        [HttpGet]
-        [Route("subunits")]
-        public IHttpActionResult GetSubunits()
-        {
-            return Ok(_adminService.GetAllSubunits());
-        }
-    }
+    [HttpGet("subunits")]
+    public Task<List<Subunit>> GetSubunits(CancellationToken ct) => admin.GetAllSubunitsAsync(ct);
+
+    [HttpGet("locations")]
+    public Task<List<Location>> GetLocations(CancellationToken ct) => admin.GetAllLocationsAsync(ct);
+
+    [HttpGet("leavetypes")]
+    public Task<List<LeaveType>> GetLeaveTypes(CancellationToken ct) => admin.GetLeaveTypesAsync(ct);
 }

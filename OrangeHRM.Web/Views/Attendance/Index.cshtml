@@ -1,0 +1,70 @@
+@model AttendanceViewModel
+@{ ViewData["Title"] = "Attendance"; }
+<h3>Attendance</h3>
+<div class="row g-3">
+    @if (User.GetEmpNumber() is not null)
+    {
+        <div class="col-lg-4">
+            <div class="card p-4">
+                @if (Model.IsPunchedIn)
+                {
+                    <h5><i class="bi bi-box-arrow-right"></i> Punch Out</h5>
+                    <p class="text-muted small mb-1">Punch in: @(Model.Latest!.PunchInUserTime?.ToString("dd MMM yyyy HH:mm"))</p>
+                    @if (!string.IsNullOrEmpty(Model.Latest.PunchInNote))
+                    {
+                        <p class="text-muted small mb-2">Note: @Model.Latest.PunchInNote</p>
+                    }
+                    <form asp-action="PunchOut" method="post">
+                        <textarea name="note" class="form-control mb-3" rows="2" maxlength="255" placeholder="Note (optional)"></textarea>
+                        <button class="btn btn-danger w-100">Punch Out</button>
+                    </form>
+                }
+                else
+                {
+                    <h5><i class="bi bi-box-arrow-in-right"></i> Punch In</h5>
+                    <p class="text-muted small mb-2">Waktu sekarang: @DateTime.Now.ToString("dd MMM yyyy HH:mm")</p>
+                    <form asp-action="PunchIn" method="post">
+                        <textarea name="note" class="form-control mb-3" rows="2" maxlength="255" placeholder="Note (optional)"></textarea>
+                        <button class="btn btn-success w-100">Punch In</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+    <div class="col">
+        <div class="card p-3">
+            <form method="get" class="row g-2 align-items-end mb-3">
+                <div class="col-auto"><label class="form-label small mb-0">From</label><input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+                <div class="col-auto"><label class="form-label small mb-0">To</label><input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+                @if (User.IsAdmin())
+                {
+                    <div class="col-auto form-check ms-2 mb-1">
+                        <input type="checkbox" class="form-check-input" name="all" value="true" id="all" @(Model.ShowAll ? "checked" : "") />
+                        <label for="all" class="form-check-label small">Semua employee</label>
+                    </div>
+                }
+                <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">View</button></div>
+            </form>
+            <table class="table table-sm mb-0">
+                <thead><tr>@if (Model.ShowAll) { <th>Employee</th> }<th>Punch In</th><th>In Note</th><th>Punch Out</th><th>Out Note</th><th>Hours</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Records)
+                {
+                    <tr>
+                        @if (Model.ShowAll) { <td>@r.EmployeeName</td> }
+                        <td>@r.PunchInUserTime?.ToString("dd MMM yyyy HH:mm")</td>
+                        <td>@r.PunchInNote</td>
+                        <td>@(r.PunchOutUserTime?.ToString("dd MMM yyyy HH:mm") ?? "-")</td>
+                        <td>@r.PunchOutNote</td>
+                        <td>@(r.DurationHours?.ToString("0.00") ?? "-")</td>
+                    </tr>
+                }
+                @if (Model.Records.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-3">Tidak ada data pada periode ini.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

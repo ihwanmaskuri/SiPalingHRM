@@ -1,10 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net472</TargetFramework>
     <RootNamespace>OrangeHRM.Entities</RootNamespace>
-    <AssemblyName>OrangeHRM.Entities</AssemblyName>
   </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="**\*.cs" />
-  </ItemGroup>
 </Project>

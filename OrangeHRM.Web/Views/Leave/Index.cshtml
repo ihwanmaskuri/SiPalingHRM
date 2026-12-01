@@ -1,46 +1,54 @@
-@model IEnumerable<OrangeHRM.Entities.LeaveRequest>
-
+@model List<LeaveRequestSummary>
 @{
-    ViewBag.Title = "My Leave Requests";
+    ViewData["Title"] = "Leave List";
+    var isAdmin = ViewBag.IsAdmin == true;
 }
-
-<h2>My Leave Requests</h2>
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>Date Applied</th>
-            <th>Leave Type</th>
-            <th>Status</th>
-            <th>Comments</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var request in Model)
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">@(isAdmin ? "Leave List" : "My Leave")</h3>
+    <a asp-action="Apply" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Apply Leave</a>
+</div>
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                @if (isAdmin) { <th>Employee</th> }
+                <th>Leave Type</th><th>Date(s)</th><th>Days</th><th>Status</th><th>Comment</th><th>Applied</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model)
         {
             <tr>
-                <td>@request.DateApplied.ToString("yyyy-MM-dd")</td>
-                <td>@request.LeaveType?.Name</td>
-                <td>
-                    @switch (request.LeaveDays.FirstOrDefault()?.Status)
+                @if (isAdmin) { <td>@r.EmployeeName</td> }
+                <td>@r.LeaveTypeName</td>
+                <td class="text-nowrap">@r.FromDate?.ToString("dd MMM yyyy")@(r.ToDate != r.FromDate ? $" – {r.ToDate:dd MMM yyyy}" : "")</td>
+                <td>@r.TotalDays.ToString("0.##")</td>
+                <td>@r.Status</td>
+                <td>@r.Comment</td>
+                <td>@r.DateApplied.ToString("dd MMM yyyy")</td>
+                <td class="text-end text-nowrap">
+                    @if (r.CanApprove)
                     {
-                        case 1: <span class="badge badge-warning">Pending</span>; break;
-                        case 2: <span class="badge badge-success">Approved</span>; break;
-                        case 3: <span class="badge badge-danger">Rejected</span>; break;
-                        default: <span class="badge badge-secondary">Unknown</span>; break;
+                        <form asp-action="Approve" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check-lg"></i></button>
+                        </form>
+                        <form asp-action="Reject" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-danger" title="Reject"><i class="bi bi-x-lg"></i></button>
+                        </form>
                     }
-                </td>
-                <td>@request.Comments</td>
-                <td>
-                    @if (request.LeaveDays.FirstOrDefault()?.Status == 1)
+                    @if (r.CanCancel)
                     {
-                        @Html.ActionLink("Cancel", "Cancel", new { id = request.Id }, new { @class = "btn btn-danger" })
+                        <form asp-action="Cancel" asp-route-id="@r.Id" method="post" class="d-inline" onsubmit="return confirm('Batalkan cuti ini?');">
+                            <button class="btn btn-sm btn-outline-secondary">Cancel</button>
+                        </form>
                     }
                 </td>
             </tr>
         }
-    </tbody>
-</table>
-
-@Html.ActionLink("Apply for Leave", "Apply", null, new { @class = "btn btn-primary" })
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center text-muted py-4">Belum ada pengajuan cuti.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

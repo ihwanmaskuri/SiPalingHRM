@@ -21,3 +21,6 @@ packages/
 ## OS ##
 .DS_Store
 Thumbs.db
+
+## Data sensitif hasil generate (berisi hash password & secret instalasi) ##
+database/02_seed_data.sql
