@@ -1,41 +1,55 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using OrangeHRM.Core;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Entities;
-using System.Web.Mvc;
+using OrangeHRM.Web.Infrastructure;
+using OrangeHRM.Web.Models;
 
-namespace OrangeHRM.Web.Controllers
+namespace OrangeHRM.Web.Controllers;
+
+[Authorize(Roles = AppClaims.AdminRole)]
+public class RecruitmentController(IRecruitmentService recruitment, IAdminService admin, IEmployeeService employees) : Controller
 {
-    public class RecruitmentController : Controller
+    public async Task<IActionResult> Index(CancellationToken ct) => View(new RecruitmentIndexViewModel
     {
-        private readonly IAdminService _adminService;
+        Vacancies = await recruitment.GetVacanciesAsync(ct: ct),
+        Candidates = await recruitment.GetCandidatesAsync(ct),
+    });
 
-        public RecruitmentController()
-        {
-            _adminService = new AdminService();
-        }
+    public async Task<IActionResult> Create(CancellationToken ct)
+    {
+        await LoadLookupsAsync(null, ct);
+        return View(new JobVacancy { Status = true, NumberOfPositions = 1 });
+    }
 
-        public ActionResult Index()
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(JobVacancy vacancy, CancellationToken ct)
+    {
+        if (vacancy.JobTitleId <= 0) ModelState.AddModelError(nameof(vacancy.JobTitleId), "Job title wajib dipilih.");
+        if (ModelState.IsValid)
         {
-            // Implementation for listing vacancies
-            return View();
-        }
-
-        public ActionResult Create()
-        {
-            ViewBag.JobTitles = _adminService.GetActiveJobTitles();
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(JobVacancy vacancy)
-        {
-            if (ModelState.IsValid)
+            try
             {
-                // Logic to save vacancy
-                return RedirectToAction("Index");
+                await recruitment.CreateVacancyAsync(vacancy, ct);
+                TempData[Alerts.Success] = $"Vacancy '{vacancy.Name}' berhasil dibuat.";
+                return RedirectToAction(nameof(Index));
             }
-            ViewBag.JobTitles = _adminService.GetActiveJobTitles();
-            return View(vacancy);
+            catch (BusinessRuleException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
         }
+        await LoadLookupsAsync(vacancy, ct);
+        return View(vacancy);
+    }
+
+    private async Task LoadLookupsAsync(JobVacancy? v, CancellationToken ct)
+    {
+        ViewBag.JobTitles = new SelectList(await admin.GetActiveJobTitlesAsync(ct), nameof(JobTitle.Id), nameof(JobTitle.Title), v?.JobTitleId);
+        ViewBag.Employees = new SelectList(
+            (await employees.GetAllAsync(ct: ct)).Select(e => new { e.EmpNumber, Name = e.FullName }),
+            "EmpNumber", "Name", v?.HiringManagerId);
     }
 }

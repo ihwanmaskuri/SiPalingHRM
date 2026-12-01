@@ -1,0 +1,34 @@
+@model List<PerformanceReview>
+@{
+    ViewData["Title"] = "Performance Reviews";
+    var isAdmin = ViewBag.IsAdmin == true;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">@(isAdmin ? "Employee Reviews" : "My Reviews")</h3>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Review</a>
+    }
+</div>
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead><tr><th>Employee</th><th>Job Title</th><th>Review Period</th><th>Due Date</th><th>Status</th><th>Final Rating</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.Employee?.FullName</td>
+                <td>@r.JobTitle?.Title</td>
+                <td>@r.WorkPeriodStart?.ToString("dd MMM yyyy") – @r.WorkPeriodEnd?.ToString("dd MMM yyyy")</td>
+                <td>@r.DueDate?.ToString("dd MMM yyyy")</td>
+                <td>@PerformanceReviewStatus.Name(r.StatusId)</td>
+                <td>@(r.FinalRate?.ToString("0.##") ?? "-")</td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted py-4">Belum ada performance review.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

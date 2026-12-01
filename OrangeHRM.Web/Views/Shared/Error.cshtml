@@ -1,0 +1,8 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Error"; }
+<h2 class="text-danger">Terjadi kesalahan.</h2>
+<p>Permintaan tidak dapat diproses. Silakan coba lagi atau hubungi administrator.</p>
+@if (!string.IsNullOrEmpty(Model?.RequestId))
+{
+    <p class="text-muted small">Request ID: <code>@Model.RequestId</code></p>
+}

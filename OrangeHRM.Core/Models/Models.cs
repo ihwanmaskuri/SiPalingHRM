@@ -1,0 +1,104 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace OrangeHRM.Core.Models;
+
+/// <summary>User yang berhasil login.</summary>
+public record AuthenticatedUser(int UserId, string UserName, string Role, int? EmpNumber, string DisplayName)
+{
+    public bool IsAdmin => string.Equals(Role, "Admin", StringComparison.OrdinalIgnoreCase);
+}
+
+public class LeaveApplyModel : IValidatableObject
+{
+    [Required, Display(Name = "Leave Type")]
+    public long? LeaveTypeId { get; set; }
+
+    [Required, DataType(DataType.Date), Display(Name = "From Date")]
+    public DateTime? FromDate { get; set; }
+
+    [Required, DataType(DataType.Date), Display(Name = "To Date")]
+    public DateTime? ToDate { get; set; }
+
+    [StringLength(255)]
+    public string? Comment { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (FromDate.HasValue && ToDate.HasValue && ToDate.Value.Date < FromDate.Value.Date)
+            yield return new ValidationResult("To Date harus sama atau setelah From Date.", new[] { nameof(ToDate) });
+        if (FromDate.HasValue && ToDate.HasValue && (ToDate.Value - FromDate.Value).TotalDays > 366)
+            yield return new ValidationResult("Rentang cuti maksimal 1 tahun.", new[] { nameof(ToDate) });
+    }
+}
+
+/// <summary>Ringkasan satu pengajuan cuti untuk tampilan daftar.</summary>
+public record LeaveRequestSummary(
+    long Id,
+    int EmpNumber,
+    string EmployeeName,
+    string LeaveTypeName,
+    DateTime DateApplied,
+    DateTime? FromDate,
+    DateTime? ToDate,
+    decimal TotalDays,
+    string Status,
+    bool CanCancel,
+    bool CanApprove,
+    string? Comment);
+
+public record AttendanceSummary(
+    long Id,
+    int EmpNumber,
+    string EmployeeName,
+    DateTime? PunchInUserTime,
+    string? PunchInNote,
+    DateTime? PunchOutUserTime,
+    string? PunchOutNote,
+    string State,
+    double? DurationHours);
+
+public record DashboardStats(
+    int TotalEmployees,
+    int OnLeaveToday,
+    int PunchedInToday,
+    int OpenVacancies,
+    IReadOnlyList<AttendanceSummary> RecentAttendance,
+    IReadOnlyList<LeaveRequestSummary> PendingLeaves);
+
+public class SalaryInput
+{
+    public int Id { get; set; }
+
+    [Required]
+    public int EmpNumber { get; set; }
+
+    [Required, StringLength(100), Display(Name = "Salary Component")]
+    public string SalaryComponent { get; set; } = string.Empty;
+
+    [Display(Name = "Pay Frequency")]
+    public string? PayPeriodCode { get; set; }
+
+    [Required, Display(Name = "Currency")]
+    public string CurrencyId { get; set; } = string.Empty;
+
+    [Required, Range(0d, 999_999_999_999d), Display(Name = "Amount")]
+    public decimal? Amount { get; set; }
+
+    [StringLength(255)]
+    public string? Comments { get; set; }
+}
+
+public class PerformanceReviewInput
+{
+    [Required, Display(Name = "Employee")]
+    public int? EmpNumber { get; set; }
+
+    [Required, DataType(DataType.Date), Display(Name = "Review Period Start")]
+    public DateTime? WorkPeriodStart { get; set; }
+
+    [Required, DataType(DataType.Date), Display(Name = "Review Period End")]
+    public DateTime? WorkPeriodEnd { get; set; }
+
+    [Required, DataType(DataType.Date), Display(Name = "Due Date")]
+    public DateTime? DueDate { get; set; }
+}
