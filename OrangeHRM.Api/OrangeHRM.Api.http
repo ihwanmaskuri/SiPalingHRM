@@ -1,0 +1,29 @@
+@host = http://localhost:5060
+
+### Login (ganti password Admin sesuai instalasi OrangeHRM)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "Admin", "password": "ganti-password" }
+
+###
+@token = {{login.response.body.accessToken}}
+
+GET {{host}}/api/employees
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/admin/jobtitles
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/leave/requests
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/attendance/punchin
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "note": "WFO" }

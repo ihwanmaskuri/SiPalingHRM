@@ -1,0 +1,54 @@
+@model List<LeaveRequestSummary>
+@{
+    ViewData["Title"] = "Leave List";
+    var isAdmin = ViewBag.IsAdmin == true;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">@(isAdmin ? "Leave List" : "My Leave")</h3>
+    <a asp-action="Apply" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Apply Leave</a>
+</div>
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                @if (isAdmin) { <th>Employee</th> }
+                <th>Leave Type</th><th>Date(s)</th><th>Days</th><th>Status</th><th>Comment</th><th>Applied</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                @if (isAdmin) { <td>@r.EmployeeName</td> }
+                <td>@r.LeaveTypeName</td>
+                <td class="text-nowrap">@r.FromDate?.ToString("dd MMM yyyy")@(r.ToDate != r.FromDate ? $" – {r.ToDate:dd MMM yyyy}" : "")</td>
+                <td>@r.TotalDays.ToString("0.##")</td>
+                <td>@r.Status</td>
+                <td>@r.Comment</td>
+                <td>@r.DateApplied.ToString("dd MMM yyyy")</td>
+                <td class="text-end text-nowrap">
+                    @if (r.CanApprove)
+                    {
+                        <form asp-action="Approve" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check-lg"></i></button>
+                        </form>
+                        <form asp-action="Reject" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-danger" title="Reject"><i class="bi bi-x-lg"></i></button>
+                        </form>
+                    }
+                    @if (r.CanCancel)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@r.Id" method="post" class="d-inline" onsubmit="return confirm('Batalkan cuti ini?');">
+                            <button class="btn btn-sm btn-outline-secondary">Cancel</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center text-muted py-4">Belum ada pengajuan cuti.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

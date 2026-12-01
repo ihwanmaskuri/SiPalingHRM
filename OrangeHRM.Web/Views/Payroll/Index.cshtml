@@ -1,0 +1,23 @@
+@model List<Employee>
+@{ ViewData["Title"] = "Payroll"; }
+<h3>Payroll – Employee Salary</h3>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Cari employee" /></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button></div>
+</form>
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead><tr><th>Id</th><th>Name</th><th>Job Title</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.EmployeeId</td>
+                <td>@e.FullName</td>
+                <td>@e.JobTitle?.Title</td>
+                <td class="text-end"><a asp-action="EmployeeSalary" asp-route-id="@e.EmpNumber" class="btn btn-sm btn-outline-success"><i class="bi bi-cash"></i> Salary</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

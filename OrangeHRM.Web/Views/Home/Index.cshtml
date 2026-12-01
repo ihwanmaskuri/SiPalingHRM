@@ -1,0 +1,85 @@
+@model DashboardStats
+@{ ViewData["Title"] = "Dashboard"; }
+<h3 class="mb-1">Dashboard</h3>
+<p class="text-muted">Selamat datang, @User.GetDisplayName()!</p>
+
+<div class="row g-3">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card text-bg-primary p-3">
+            <div class="small"><i class="bi bi-people"></i> Total Employees</div>
+            <div class="display-6">@Model.TotalEmployees</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card text-bg-success p-3">
+            <div class="small"><i class="bi bi-calendar-check"></i> On Leave Today</div>
+            <div class="display-6">@Model.OnLeaveToday</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card text-bg-warning p-3">
+            <div class="small"><i class="bi bi-clock"></i> Punched In Today</div>
+            <div class="display-6">@Model.PunchedInToday</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card text-bg-info p-3">
+            <div class="small"><i class="bi bi-briefcase"></i> Open Vacancies</div>
+            <div class="display-6">@Model.OpenVacancies</div>
+        </div>
+    </div>
+</div>
+
+@* Detail absensi & cuti per employee hanya untuk Admin *@
+@if (User.IsAdmin())
+{
+    <div class="row g-3 mt-2">
+        <div class="col-lg-6">
+            <div class="card p-3 h-100">
+                <h5>Recent Attendance</h5>
+                @if (Model.RecentAttendance.Count == 0)
+                {
+                    <p class="text-muted mb-0">Belum ada data absensi.</p>
+                }
+                else
+                {
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Employee</th><th>Punch In</th><th>Punch Out</th><th>Note</th></tr></thead>
+                        <tbody>
+                        @foreach (var a in Model.RecentAttendance)
+                        {
+                            <tr>
+                                <td>@a.EmployeeName</td>
+                                <td>@a.PunchInUserTime?.ToString("dd MMM HH:mm")</td>
+                                <td>@(a.PunchOutUserTime?.ToString("HH:mm") ?? "-")</td>
+                                <td>@(a.PunchInNote ?? "-")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card p-3 h-100">
+                <h5>Pending Leave Requests</h5>
+                @if (Model.PendingLeaves.Count == 0)
+                {
+                    <p class="text-muted mb-0">Tidak ada cuti yang menunggu persetujuan.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var l in Model.PendingLeaves)
+                        {
+                            <li class="list-group-item px-0">
+                                <strong>@l.EmployeeName</strong> – @l.LeaveTypeName
+                                <span class="text-muted">(@l.FromDate?.ToString("dd MMM yyyy")@(l.ToDate != l.FromDate ? $" s/d {l.ToDate:dd MMM yyyy}" : ""), @l.TotalDays.ToString("0.##") hari)</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+}

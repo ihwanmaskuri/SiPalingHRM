@@ -1,39 +1,50 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using OrangeHRM.Core.Services;
+using OrangeHRM.Web.Infrastructure;
+using OrangeHRM.Web.Models;
 
-namespace OrangeHRM.Web.Controllers
+namespace OrangeHRM.Web.Controllers;
+
+public class AttendanceController(IAttendanceService attendance) : Controller
 {
-    public class AttendanceController : Controller
+    public async Task<IActionResult> Index(DateTime? from, DateTime? to, bool all, CancellationToken ct)
     {
-        private readonly IAttendanceService _attendanceService;
+        var empNumber = User.GetEmpNumber();
+        var showAll = all && User.IsAdmin();
+        if (empNumber is null && !showAll) return View("NoEmployee");
 
-        public AttendanceController()
+        var vm = new AttendanceViewModel
         {
-            _attendanceService = new AttendanceService();
-        }
+            From = (from ?? DateTime.Today.AddDays(-6)).Date,
+            To = (to ?? DateTime.Today).Date,
+            ShowAll = showAll,
+        };
+        if (empNumber.HasValue) vm.Latest = await attendance.GetLatestRecordAsync(empNumber.Value, ct);
+        vm.Records = await attendance.GetRecordsAsync(showAll ? null : empNumber, vm.From, vm.To, ct);
+        return View(vm);
+    }
 
-        public ActionResult PunchIn()
-        {
-            return View();
-        }
+    // URL lama (PunchIn/PunchOut) diarahkan ke halaman Index yang menampilkan form sesuai status.
+    [HttpGet] public IActionResult PunchIn() => RedirectToAction(nameof(Index));
+    [HttpGet] public IActionResult PunchOut() => RedirectToAction(nameof(Index));
 
-        [HttpPost]
-        public ActionResult PunchIn(int empNumber, string note)
-        {
-            _attendanceService.PunchIn(empNumber, note);
-            return RedirectToAction("Index", "Home");
-        }
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> PunchIn(string? note, CancellationToken ct)
+    {
+        var empNumber = User.GetEmpNumber();
+        if (empNumber is null) return View("NoEmployee");
+        var rec = await attendance.PunchInAsync(empNumber.Value, note, ct);
+        TempData[Alerts.Success] = $"Punch in tercatat pukul {rec.PunchInUserTime:HH:mm}.";
+        return RedirectToAction(nameof(Index));
+    }
 
-        public ActionResult PunchOut()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        public ActionResult PunchOut(int empNumber, string note)
-        {
-            _attendanceService.PunchOut(empNumber, note);
-            return RedirectToAction("Index", "Home");
-        }
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> PunchOut(string? note, CancellationToken ct)
+    {
+        var empNumber = User.GetEmpNumber();
+        if (empNumber is null) return View("NoEmployee");
+        var rec = await attendance.PunchOutAsync(empNumber.Value, note, ct);
+        TempData[Alerts.Success] = $"Punch out tercatat pukul {rec.PunchOutUserTime:HH:mm}.";
+        return RedirectToAction(nameof(Index));
     }
 }

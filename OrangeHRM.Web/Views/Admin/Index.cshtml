@@ -1,0 +1,83 @@
+@model AdminIndexViewModel
+@{ ViewData["Title"] = "Admin"; }
+<h3>Admin</h3>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h5>Job Titles</h5>
+            <form asp-action="CreateJobTitle" method="post" class="row g-2 mb-3">
+                <div asp-validation-summary="ModelOnly" class="col-12 text-danger small"></div>
+                <div class="col"><input asp-for="NewJobTitle.Title" class="form-control" placeholder="Job title baru" />
+                    <span asp-validation-for="NewJobTitle.Title"></span></div>
+                <div class="col-auto"><button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add</button></div>
+            </form>
+            <table class="table table-sm mb-0">
+                <tbody>
+                @foreach (var j in Model.JobTitles)
+                {
+                    <tr>
+                        <td>@j.Title</td>
+                        <td class="text-end">
+                            <form asp-action="DeleteJobTitle" asp-route-id="@j.Id" method="post" onsubmit="return confirm('Hapus job title?');">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.JobTitles.Count == 0) { <tr><td class="text-muted">Belum ada job title.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h5>Leave Types</h5>
+            <form asp-action="CreateLeaveType" method="post" class="row g-2 mb-3">
+                <div class="col"><input name="name" class="form-control" maxlength="50" placeholder="mis. Annual Leave" required /></div>
+                <div class="col-auto"><button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add</button></div>
+            </form>
+            <table class="table table-sm mb-0">
+                <tbody>
+                @foreach (var t in Model.LeaveTypes)
+                {
+                    <tr>
+                        <td>@t.Name</td>
+                        <td class="text-end">
+                            <form asp-action="DeleteLeaveType" asp-route-id="@t.Id" method="post" onsubmit="return confirm('Hapus leave type?');">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.LeaveTypes.Count == 0) { <tr><td class="text-muted">Belum ada leave type.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h5>Organization Structure</h5>
+            <ul class="list-unstyled mb-0">
+                @foreach (var s in Model.Subunits)
+                {
+                    <li style="padding-left:@(((s.Level ?? 0) * 1.25).ToString(System.Globalization.CultureInfo.InvariantCulture))rem"><i class="bi bi-diagram-3"></i> @s.Name</li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h5>Locations</h5>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Name</th><th>City</th><th>Country</th></tr></thead>
+                <tbody>
+                @foreach (var l in Model.Locations)
+                {
+                    <tr><td>@l.Name</td><td>@l.City</td><td>@l.CountryCode</td></tr>
+                }
+                @if (Model.Locations.Count == 0) { <tr><td colspan="3" class="text-muted">Belum ada lokasi.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

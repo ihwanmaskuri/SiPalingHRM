@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="OrangeHRM.Entities/OrangeHRM.Entities.csproj" />
+    <Project Path="OrangeHRM.Data/OrangeHRM.Data.csproj" />
+    <Project Path="OrangeHRM.Core/OrangeHRM.Core.csproj" />
+    <Project Path="OrangeHRM.Api/OrangeHRM.Api.csproj" />
+    <Project Path="OrangeHRM.Web/OrangeHRM.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="OrangeHRM.Tests/OrangeHRM.Tests.csproj" />
+  </Folder>
+  <Folder Name="/database/">
+    <File Path="database/README.md" />
+  </Folder>
+</Solution>

@@ -1,32 +1,29 @@
-using System.Web.Http;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using OrangeHRM.Api.Infrastructure;
+using OrangeHRM.Core.Models;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Entities;
 
-namespace OrangeHRM.Api.Controllers
+namespace OrangeHRM.Api.Controllers;
+
+[ApiController]
+[Route("api/performance")]
+public class PerformanceController(IPerformanceService performance) : ControllerBase
 {
-    [RoutePrefix("api/performance")]
-    public class PerformanceController : ApiController
+    [HttpGet("kpis/{jobTitleId:int}")]
+    public Task<List<Kpi>> GetKpis(int jobTitleId, CancellationToken ct) => performance.GetKpisByJobTitleAsync(jobTitleId, ct);
+
+    [HttpGet("reviews")]
+    public async Task<ActionResult<List<PerformanceReview>>> GetReviews(CancellationToken ct)
     {
-        private readonly IPerformanceService _performanceService;
-
-        public PerformanceController()
-        {
-            _performanceService = new PerformanceService();
-        }
-
-        [HttpGet]
-        [Route("kpis/{jobTitleId}")]
-        public IHttpActionResult GetKpis(int jobTitleId)
-        {
-            return Ok(_performanceService.GetKpisByJobTitle(jobTitleId));
-        }
-
-        [HttpPost]
-        [Route("reviews")]
-        public IHttpActionResult CreateReview(PerformanceReview review)
-        {
-            _performanceService.CreatePerformanceReview(review);
-            return Ok(review);
-        }
+        var isAdmin = User.IsAdmin();
+        var emp = User.GetEmpNumber();
+        if (!isAdmin && emp is null) return Forbid();
+        return await performance.GetReviewsAsync(isAdmin ? null : emp, ct);
     }
+
+    [HttpPost("reviews"), Authorize(Roles = "Admin")]
+    public Task<PerformanceReview> CreateReview(PerformanceReviewInput input, CancellationToken ct) =>
+        performance.CreateReviewAsync(input, ct);
 }

@@ -1,35 +1,97 @@
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using OrangeHRM.Entities;
 
-namespace OrangeHRM.Data
+namespace OrangeHRM.Data;
+
+/// <summary>
+/// DbContext untuk database OrangeHRM hasil migrasi MySQL -> SQL Server.
+/// Skema database dikelola oleh script di folder /database (bukan EF Migrations),
+/// karena itu tidak ada EnsureCreated/Migrate di aplikasi.
+/// </summary>
+public class OrangeHRMContext : DbContext
 {
-    public class OrangeHRMContext : DbContext
+    /// <summary>Schema SQL Server tempat tabel OrangeHRM berada.</summary>
+    public const string Schema = "orangehrm_db";
+
+    public OrangeHRMContext(DbContextOptions<OrangeHRMContext> options) : base(options) { }
+
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+
+    public DbSet<JobTitle> JobTitles => Set<JobTitle>();
+    public DbSet<Subunit> Subunits => Set<Subunit>();
+    public DbSet<Location> Locations => Set<Location>();
+    public DbSet<WorkWeek> WorkWeeks => Set<WorkWeek>();
+    public DbSet<Holiday> Holidays => Set<Holiday>();
+
+    public DbSet<LeaveType> LeaveTypes => Set<LeaveType>();
+    public DbSet<LeaveRequest> LeaveRequests => Set<LeaveRequest>();
+    public DbSet<Leave> Leaves => Set<Leave>();
+    public DbSet<LeaveRequestComment> LeaveRequestComments => Set<LeaveRequestComment>();
+    public DbSet<LeaveStatus> LeaveStatuses => Set<LeaveStatus>();
+
+    public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+
+    public DbSet<Kpi> Kpis => Set<Kpi>();
+    public DbSet<PerformanceReview> PerformanceReviews => Set<PerformanceReview>();
+
+    public DbSet<JobVacancy> JobVacancies => Set<JobVacancy>();
+    public DbSet<JobCandidate> JobCandidates => Set<JobCandidate>();
+
+    public DbSet<PayPeriod> PayPeriods => Set<PayPeriod>();
+    public DbSet<CurrencyType> CurrencyTypes => Set<CurrencyType>();
+    public DbSet<EmpBasicSalary> EmpBasicSalaries => Set<EmpBasicSalary>();
+    public DbSet<EmpDirectDebit> EmpDirectDebits => Set<EmpDirectDebit>();
+
+    protected override void OnModelCreating(ModelBuilder b)
     {
-        public OrangeHRMContext() : base("name=OrangeHRMConnectionString")
-        {
-            // Disable initializer for existing database
-            Database.SetInitializer<OrangeHRMContext>(null);
-        }
+        base.OnModelCreating(b);
+        b.HasDefaultSchema(Schema);
 
-        public DbSet<Employee> Employees { get; set; }
-        public DbSet<User> Users { get; set; }
-        public DbSet<LeaveType> LeaveTypes { get; set; }
-        public DbSet<LeaveRequest> LeaveRequests { get; set; }
-        public DbSet<Leave> Leaves { get; set; }
-        public DbSet<AttendanceRecord> AttendanceRecords { get; set; }
-        public DbSet<JobTitle> JobTitles { get; set; }
-        public DbSet<Subunit> Subunits { get; set; }
-        public DbSet<Location> Locations { get; set; }
-        public DbSet<Kpi> Kpis { get; set; }
-        public DbSet<PerformanceReview> PerformanceReviews { get; set; }
-        public DbSet<JobVacancy> JobVacancies { get; set; }
-        public DbSet<JobCandidate> JobCandidates { get; set; }
-
-        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        // Relasi didefinisikan eksplisit; constraint FK sebenarnya sudah ada di DB.
+        // DeleteBehavior.ClientSetNull/Restrict: aplikasi tidak pernah mengandalkan cascade dari EF.
+        b.Entity<Employee>(e =>
         {
-            base.OnModelCreating(modelBuilder);
-            
-            // Custom mappings if needed
-        }
+            e.HasOne(x => x.JobTitle).WithMany().HasForeignKey(x => x.JobTitleId).OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne(x => x.Subunit).WithMany().HasForeignKey(x => x.SubunitId).OnDelete(DeleteBehavior.ClientSetNull);
+        });
+
+        b.Entity<User>(e =>
+        {
+            e.HasOne(x => x.UserRole).WithMany().HasForeignKey(x => x.UserRoleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmpNumber).OnDelete(DeleteBehavior.ClientSetNull);
+        });
+
+        b.Entity<LeaveRequest>(e =>
+        {
+            e.HasOne(x => x.LeaveType).WithMany().HasForeignKey(x => x.LeaveTypeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmpNumber).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Leaves).WithOne(x => x.LeaveRequest).HasForeignKey(x => x.LeaveRequestId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Comments).WithOne().HasForeignKey(x => x.LeaveRequestId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Kpi>()
+            .HasOne(x => x.JobTitle).WithMany().HasForeignKey(x => x.JobTitleId).OnDelete(DeleteBehavior.Restrict);
+
+        b.Entity<PerformanceReview>(e =>
+        {
+            e.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmpNumber).OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne(x => x.JobTitle).WithMany().HasForeignKey(x => x.JobTitleId).OnDelete(DeleteBehavior.ClientSetNull);
+        });
+
+        b.Entity<JobVacancy>(e =>
+        {
+            e.HasOne(x => x.JobTitle).WithMany().HasForeignKey(x => x.JobTitleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.HiringManager).WithMany().HasForeignKey(x => x.HiringManagerId).OnDelete(DeleteBehavior.ClientSetNull);
+        });
+
+        b.Entity<EmpBasicSalary>(e =>
+        {
+            e.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmpNumber).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.PayPeriod).WithMany().HasForeignKey(x => x.PayPeriodCode).OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne(x => x.Currency).WithMany().HasForeignKey(x => x.CurrencyId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.DirectDebit).WithOne().HasForeignKey<EmpDirectDebit>(x => x.SalaryId).OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }
