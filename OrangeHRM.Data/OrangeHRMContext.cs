@@ -33,6 +33,20 @@ public class OrangeHRMContext : DbContext
     public DbSet<Subunit> Subunits => Set<Subunit>();
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<WorkWeek> WorkWeeks => Set<WorkWeek>();
+    public DbSet<EmploymentStatus> EmploymentStatuses => Set<EmploymentStatus>();
+    public DbSet<JobCategory> JobCategories => Set<JobCategory>();
+    public DbSet<Nationality> Nationalities => Set<Nationality>();
+    public DbSet<Skill> Skills => Set<Skill>();
+    public DbSet<Education> Educations => Set<Education>();
+    public DbSet<License> Licenses => Set<License>();
+    public DbSet<Language> Languages => Set<Language>();
+    public DbSet<Membership> Memberships => Set<Membership>();
+    public DbSet<PayGrade> PayGrades => Set<PayGrade>();
+    public DbSet<PayGradeCurrency> PayGradeCurrencies => Set<PayGradeCurrency>();
+    public DbSet<WorkShift> WorkShifts => Set<WorkShift>();
+    public DbSet<Country> Countries => Set<Country>();
+    public DbSet<Province> Provinces => Set<Province>();
+    public DbSet<EmpLocation> EmpLocations => Set<EmpLocation>();
     public DbSet<Holiday> Holidays => Set<Holiday>();
 
     public DbSet<LeaveType> LeaveTypes => Set<LeaveType>();
@@ -89,6 +103,21 @@ public class OrangeHRMContext : DbContext
         b.Entity<EmpReportTo>().HasKey(x => new { x.SupervisorEmpNumber, x.SubordinateEmpNumber, x.ReportingMode });
         b.Entity<JobInterviewInterviewer>().HasKey(x => new { x.InterviewId, x.InterviewerEmpNumber });
         b.Entity<ProjectAdmin>().HasKey(x => new { x.ProjectId, x.EmpNumber });
+
+        // ---- Master data ----
+        b.Entity<PayGradeCurrency>(e =>
+        {
+            e.HasKey(x => new { x.PayGradeId, x.CurrencyId });
+            e.HasOne(x => x.Currency).WithMany().HasForeignKey(x => x.CurrencyId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<PayGrade>()
+            .HasMany(x => x.Currencies).WithOne().HasForeignKey(x => x.PayGradeId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<EmpLocation>().HasKey(x => new { x.EmpNumber, x.LocationId });
+        // Kolom name nullable di DB (warisan MySQL); validasi wajib-isi dilakukan di service.
+        b.Entity<JobCategory>().Property(x => x.Name).IsRequired(false);
+        b.Entity<Language>().Property(x => x.Name).IsRequired(false);
+        b.Entity<PayGrade>().Property(x => x.Name).IsRequired(false);
+        b.Entity<Skill>().Property(x => x.Name).IsRequired(false);
 
         b.Entity<LeaveRequest>(e =>
         {

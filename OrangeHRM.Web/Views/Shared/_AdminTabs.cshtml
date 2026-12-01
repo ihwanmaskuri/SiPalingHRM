@@ -1,14 +1,66 @@
 @inject UserAccess Access
 @{
-    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var kind = ViewContext.RouteData.Values["kind"]?.ToString();
+    var currentGroup = controller switch
+    {
+        "Users" => "Users",
+        "Admin" or "WorkShift" or "PayGrade" => "Job",
+        "Location" or "Structure" => "Organization",
+        "Lookup" => LookupRegistry.Find(kind)?.Group ?? "",
+        _ => "",
+    };
+    string Act(string g) => g == currentGroup ? "active" : "";
 }
 <ul class="nav nav-tabs mb-3">
     @if (await Access.CanAsync("viewSystemUsers"))
     {
-        <li class="nav-item"><a class="nav-link @(controller == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index">User Management</a></li>
+        <li class="nav-item"><a class="nav-link @Act("Users")" asp-controller="Users" asp-action="Index">User Management</a></li>
     }
-    @if (await Access.CanAsync("viewAdminModule"))
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle @Act("Job")" data-bs-toggle="dropdown" href="#" role="button">Job</a>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Job Titles &amp; Leave Types</a></li>
+            @foreach (var k in LookupRegistry.All.Where(k => k.Group == "Job"))
+            {
+                if (await Access.CanAsync(k.ViewUrl))
+                {
+                    <li><a class="dropdown-item" asp-controller="Lookup" asp-action="Index" asp-route-kind="@k.Key">@k.Title</a></li>
+                }
+            }
+            @if (await Access.CanAsync("workShift"))
+            {
+                <li><a class="dropdown-item" asp-controller="WorkShift" asp-action="Index">Work Shifts</a></li>
+            }
+        </ul>
+    </li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle @Act("Organization")" data-bs-toggle="dropdown" href="#" role="button">Organization</a>
+        <ul class="dropdown-menu">
+            @if (await Access.CanAsync("viewLocations"))
+            {
+                <li><a class="dropdown-item" asp-controller="Location" asp-action="Index">Locations</a></li>
+            }
+            @if (await Access.CanAsync("viewCompanyStructure"))
+            {
+                <li><a class="dropdown-item" asp-controller="Structure" asp-action="Index">Structure</a></li>
+            }
+        </ul>
+    </li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle @Act("Qualifications")" data-bs-toggle="dropdown" href="#" role="button">Qualifications</a>
+        <ul class="dropdown-menu">
+            @foreach (var k in LookupRegistry.All.Where(k => k.Group == "Qualifications"))
+            {
+                if (await Access.CanAsync(k.ViewUrl))
+                {
+                    <li><a class="dropdown-item" asp-controller="Lookup" asp-action="Index" asp-route-kind="@k.Key">@k.Title</a></li>
+                }
+            }
+        </ul>
+    </li>
+    @if (await Access.CanAsync("nationality"))
     {
-        <li class="nav-item"><a class="nav-link @(controller == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index">Job &amp; Organization</a></li>
+        <li class="nav-item"><a class="nav-link @Act("Nationalities")" asp-controller="Lookup" asp-action="Index" asp-route-kind="nationality">Nationalities</a></li>
     }
 </ul>

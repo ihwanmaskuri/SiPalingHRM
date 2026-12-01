@@ -31,6 +31,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPayrollService, PayrollService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IUserService, UserService>();
+
+        // Master data Admin
+        services.AddScoped(typeof(ILookupService<>), typeof(LookupService<>));
+        services.AddScoped<IPayGradeService, PayGradeService>();
+        services.AddScoped<IWorkShiftService, WorkShiftService>();
+        services.AddScoped<IOrganizationService, OrganizationService>();
         return services;
     }
 }
