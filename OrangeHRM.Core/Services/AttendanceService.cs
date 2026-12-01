@@ -11,7 +11,8 @@ public interface IAttendanceService
     Task<AttendanceRecord?> GetLatestRecordAsync(int empNumber, CancellationToken ct = default);
     Task<AttendanceRecord> PunchInAsync(int empNumber, string? note, CancellationToken ct = default);
     Task<AttendanceRecord> PunchOutAsync(int empNumber, string? note, CancellationToken ct = default);
-    Task<List<AttendanceSummary>> GetRecordsAsync(int? empNumber, DateTime from, DateTime to, CancellationToken ct = default);
+    /// <param name="empNumbers">null = semua employee (Admin).</param>
+    Task<List<AttendanceSummary>> GetRecordsAsync(IReadOnlyCollection<int>? empNumbers, DateTime from, DateTime to, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -68,16 +69,16 @@ public class AttendanceService(OrangeHRMContext db) : IAttendanceService
         return record;
     }
 
-    public async Task<List<AttendanceSummary>> GetRecordsAsync(int? empNumber, DateTime from, DateTime to, CancellationToken ct = default)
+    public async Task<List<AttendanceSummary>> GetRecordsAsync(IReadOnlyCollection<int>? empNumbers, DateTime from, DateTime to, CancellationToken ct = default)
     {
         var start = from.Date;
         var end = to.Date.AddDays(1);
         var q = db.AttendanceRecords.AsNoTracking()
             .Where(a => a.PunchInUserTime >= start && a.PunchInUserTime < end);
-        if (empNumber.HasValue)
+        if (empNumbers is not null)
         {
-            long emp = empNumber.Value;
-            q = q.Where(a => a.EmpNumber == emp);
+            var ids = empNumbers.Select(e => (long)e).ToList();
+            q = q.Where(a => ids.Contains(a.EmpNumber));
         }
 
         var records = await q.OrderByDescending(a => a.PunchInUtcTime).Take(500).ToListAsync(ct);

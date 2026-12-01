@@ -20,6 +20,8 @@ builder.Services
         o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
+        // Cek ulang status user & role dinamis (Supervisor, dll.) setiap 5 menit
+        o.Events.OnValidatePrincipal = SessionRevalidation.ValidateAsync;
     });
 
 builder.Services.AddControllersWithViews(o =>

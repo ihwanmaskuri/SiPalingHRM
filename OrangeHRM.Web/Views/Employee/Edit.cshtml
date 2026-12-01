@@ -25,7 +25,14 @@
             </div>
             <div class="col-md-4">
                 <label asp-for="EmployeeId" class="form-label"></label>
-                <input asp-for="EmployeeId" class="form-control" placeholder="(otomatis bila kosong)" />
+                @if (ViewBag.CanEditJob == true)
+                {
+                    <input asp-for="EmployeeId" class="form-control" placeholder="(otomatis bila kosong)" />
+                }
+                else
+                {
+                    <input asp-for="EmployeeId" class="form-control" readonly />
+                }
                 <span asp-validation-for="EmployeeId"></span>
             </div>
             <div class="col-md-4">
@@ -49,18 +56,27 @@
                     <option>Other</option>
                 </select>
             </div>
-            <div class="col-md-4">
-                <label asp-for="JobTitleId" class="form-label"></label>
-                <select asp-for="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select"><option value="">-- Select --</option></select>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="SubunitId" class="form-label"></label>
-                <select asp-for="SubunitId" asp-items="ViewBag.Subunits" class="form-select"><option value="">-- Select --</option></select>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="JoinedDate" class="form-label"></label>
-                <input asp-for="JoinedDate" type="date" class="form-control" />
-            </div>
+            @if (ViewBag.CanEditJob == true)
+            {
+                <div class="col-md-4">
+                    <label asp-for="JobTitleId" class="form-label"></label>
+                    <select asp-for="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select"><option value="">-- Select --</option></select>
+                </div>
+            }
+            @if (ViewBag.CanEditJob == true)
+            {
+                <div class="col-md-4">
+                    <label asp-for="SubunitId" class="form-label"></label>
+                    <select asp-for="SubunitId" asp-items="ViewBag.Subunits" class="form-select"><option value="">-- Select --</option></select>
+                </div>
+            }
+            @if (ViewBag.CanEditJob == true)
+            {
+                <div class="col-md-4">
+                    <label asp-for="JoinedDate" class="form-label"></label>
+                    <input asp-for="JoinedDate" type="date" class="form-control" />
+                </div>
+            }
             <div class="col-md-4">
                 <label asp-for="WorkEmail" class="form-label"></label>
                 <input asp-for="WorkEmail" class="form-control" />

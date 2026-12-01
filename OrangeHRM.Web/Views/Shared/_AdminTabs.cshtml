@@ -1,0 +1,14 @@
+@inject UserAccess Access
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<ul class="nav nav-tabs mb-3">
+    @if (await Access.CanAsync("viewSystemUsers"))
+    {
+        <li class="nav-item"><a class="nav-link @(controller == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index">User Management</a></li>
+    }
+    @if (await Access.CanAsync("viewAdminModule"))
+    {
+        <li class="nav-item"><a class="nav-link @(controller == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index">Job &amp; Organization</a></li>
+    }
+</ul>

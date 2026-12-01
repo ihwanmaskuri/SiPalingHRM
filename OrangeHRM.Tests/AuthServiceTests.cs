@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Caching.Memory;
+using OrangeHRM.Core.Security;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Entities;
 
@@ -30,13 +32,14 @@ public class AuthServiceTests
         db.Users.Add(new User { Id = 2, UserName = "Disabled", UserPassword = PhpStyleHash("pw"), UserRoleId = 1, Status = false });
         db.Users.Add(new User { Id = 3, UserName = "Deleted", UserPassword = PhpStyleHash("pw"), UserRoleId = 1, Deleted = true });
         await db.SaveChangesAsync();
-        var svc = new AuthService(db);
+        var svc = new AuthService(db, new PermissionService(db, new MemoryCache(new MemoryCacheOptions())));
 
         var ok = await svc.ValidateAsync("Admin", "pw");
         Assert.NotNull(ok);
         Assert.True(ok!.IsAdmin);
         Assert.Equal(1, ok.EmpNumber);
         Assert.Equal("OrangeHRM Admin", ok.DisplayName);
+        Assert.Contains(Roles.Ess, ok.Roles); // user yang terhubung ke employee juga mendapat role ESS
 
         Assert.Null(await svc.ValidateAsync("Admin", "salah"));
         Assert.Null(await svc.ValidateAsync("Disabled", "pw"));

@@ -9,14 +9,18 @@ public interface ILeaveService
 {
     Task<List<LeaveType>> GetActiveLeaveTypesAsync(CancellationToken ct = default);
 
-    /// <summary>Daftar pengajuan cuti. empNumber null = semua employee (untuk Admin).</summary>
-    Task<List<LeaveRequestSummary>> GetRequestsAsync(int? empNumber, bool canApprove = false, CancellationToken ct = default);
+    /// <summary>Daftar pengajuan cuti. empNumbers null = semua employee (Admin).</summary>
+    /// <param name="canApprove">Menentukan apakah user boleh approve/reject cuti milik emp_number tertentu.</param>
+    Task<List<LeaveRequestSummary>> GetRequestsAsync(IReadOnlyCollection<int>? empNumbers, Func<int, bool> canApprove, CancellationToken ct = default);
 
     /// <summary>Ajukan cuti; membuat 1 baris ohrm_leave per hari (weekend/libur ditandai otomatis).</summary>
     Task<LeaveRequest> ApplyAsync(int empNumber, LeaveApplyModel model, int? userId, CancellationToken ct = default);
 
     /// <summary>Batalkan cuti. ownerEmpNumber diisi agar ESS hanya bisa membatalkan miliknya.</summary>
     Task<bool> CancelAsync(long requestId, int? ownerEmpNumber, CancellationToken ct = default);
+
+    /// <summary>emp_number pemilik pengajuan cuti, null bila tidak ada.</summary>
+    Task<int?> GetRequestOwnerAsync(long requestId, CancellationToken ct = default);
 
     Task<bool> ApproveAsync(long requestId, CancellationToken ct = default);
     Task<bool> RejectAsync(long requestId, CancellationToken ct = default);
@@ -29,7 +33,7 @@ public class LeaveService(OrangeHRMContext db) : ILeaveService
     public Task<List<LeaveType>> GetActiveLeaveTypesAsync(CancellationToken ct = default) =>
         db.LeaveTypes.AsNoTracking().Where(t => !t.Deleted).OrderBy(t => t.Name).ToListAsync(ct);
 
-    public async Task<List<LeaveRequestSummary>> GetRequestsAsync(int? empNumber, bool canApprove = false, CancellationToken ct = default)
+    public async Task<List<LeaveRequestSummary>> GetRequestsAsync(IReadOnlyCollection<int>? empNumbers, Func<int, bool> canApprove, CancellationToken ct = default)
     {
         var q = db.LeaveRequests.AsNoTracking()
             .Include(r => r.LeaveType)
@@ -39,11 +43,11 @@ public class LeaveService(OrangeHRMContext db) : ILeaveService
             .AsQueryable();
         if (db.Database.IsRelational()) q = q.AsSplitQuery();
 
-        if (empNumber.HasValue)
-            q = q.Where(r => r.EmpNumber == empNumber.Value);
+        if (empNumbers is not null)
+            q = q.Where(r => empNumbers.Contains(r.EmpNumber));
 
         var list = await q.OrderByDescending(r => r.DateApplied).ThenByDescending(r => r.Id).Take(500).ToListAsync(ct);
-        return list.Select(r => Summarize(r, canApprove)).ToList();
+        return list.Select(r => Summarize(r, canApprove(r.EmpNumber))).ToList();
     }
 
     public static LeaveRequestSummary Summarize(LeaveRequest r, bool canApprove)
@@ -187,6 +191,9 @@ public class LeaveService(OrangeHRMContext db) : ILeaveService
         await db.SaveChangesAsync(ct);
         return true;
     }
+
+    public async Task<int?> GetRequestOwnerAsync(long requestId, CancellationToken ct = default) =>
+        await db.LeaveRequests.Where(r => r.Id == requestId).Select(r => (int?)r.EmpNumber).FirstOrDefaultAsync(ct);
 
     public Task<bool> ApproveAsync(long requestId, CancellationToken ct = default) =>
         ChangePendingAsync(requestId, LeaveStatusCode.Scheduled, ct);

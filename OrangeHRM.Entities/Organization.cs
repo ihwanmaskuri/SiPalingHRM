@@ -135,3 +135,14 @@ public class Holiday
     [Column("operational_country_id")]
     public long? OperationalCountryId { get; set; }
 }
+
+/// <summary>Konfigurasi aplikasi key-value (hs_hr_config).</summary>
+[Table("hs_hr_config")]
+public class ConfigEntry
+{
+    [Key, Column("name"), StringLength(100)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required, Column("value")]
+    public string Value { get; set; } = string.Empty;
+}

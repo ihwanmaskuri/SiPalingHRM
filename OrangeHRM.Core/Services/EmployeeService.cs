@@ -6,16 +6,20 @@ namespace OrangeHRM.Core.Services;
 
 public interface IEmployeeService
 {
-    Task<List<Employee>> GetAllAsync(string? search = null, bool includePast = false, CancellationToken ct = default);
+    /// <param name="onlyEmpNumbers">null = semua employee; selain itu hanya employee dalam daftar (scope Supervisor).</param>
+    Task<List<Employee>> GetAllAsync(string? search = null, bool includePast = false, CancellationToken ct = default,
+        IReadOnlyCollection<int>? onlyEmpNumbers = null);
     Task<Employee?> GetByIdAsync(int empNumber, CancellationToken ct = default);
     Task<Employee> CreateAsync(Employee employee, CancellationToken ct = default);
-    Task<bool> UpdateAsync(Employee employee, CancellationToken ct = default);
+    /// <param name="updateJob">false = Employee Id dan field Job (job title, sub unit, joined date) tidak diubah (mis. ESS edit data sendiri).</param>
+    Task<bool> UpdateAsync(Employee employee, CancellationToken ct = default, bool updateJob = true);
     Task<bool> DeleteAsync(int empNumber, CancellationToken ct = default);
 }
 
 public class EmployeeService(OrangeHRMContext db) : IEmployeeService
 {
-    public async Task<List<Employee>> GetAllAsync(string? search = null, bool includePast = false, CancellationToken ct = default)
+    public async Task<List<Employee>> GetAllAsync(string? search = null, bool includePast = false, CancellationToken ct = default,
+        IReadOnlyCollection<int>? onlyEmpNumbers = null)
     {
         var q = db.Employees.AsNoTracking()
             .Include(e => e.JobTitle)
@@ -24,6 +28,9 @@ public class EmployeeService(OrangeHRMContext db) : IEmployeeService
 
         if (!includePast)
             q = q.Where(e => e.TerminationId == null);
+
+        if (onlyEmpNumbers is not null)
+            q = q.Where(e => onlyEmpNumbers.Contains(e.EmpNumber));
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -56,30 +63,34 @@ public class EmployeeService(OrangeHRMContext db) : IEmployeeService
         return employee;
     }
 
-    public async Task<bool> UpdateAsync(Employee employee, CancellationToken ct = default)
+    public async Task<bool> UpdateAsync(Employee employee, CancellationToken ct = default, bool updateJob = true)
     {
         var existing = await db.Employees.FirstOrDefaultAsync(e => e.EmpNumber == employee.EmpNumber, ct);
         if (existing is null) return false;
 
-        if (!string.IsNullOrWhiteSpace(employee.EmployeeId) &&
+        if (updateJob && !string.IsNullOrWhiteSpace(employee.EmployeeId) &&
             await db.Employees.AnyAsync(e => e.EmployeeId == employee.EmployeeId && e.EmpNumber != employee.EmpNumber, ct))
             throw new BusinessRuleException($"Employee Id '{employee.EmployeeId}' sudah dipakai.");
 
         // Hanya field yang bisa diedit dari form; kolom lain di DB tidak disentuh.
-        existing.EmployeeId = employee.EmployeeId;
+        // Employee Id ikut aturan field Job: ESS tidak bisa mengubah Employee Id-nya sendiri.
+        if (updateJob) existing.EmployeeId = employee.EmployeeId;
         existing.FirstName = employee.FirstName;
         existing.MiddleName = employee.MiddleName ?? string.Empty;
         existing.LastName = employee.LastName;
         existing.Birthday = employee.Birthday;
         existing.Gender = employee.Gender;
         existing.MaritalStatus = employee.MaritalStatus;
-        existing.JobTitleId = employee.JobTitleId;
-        existing.SubunitId = employee.SubunitId;
+        if (updateJob)
+        {
+            existing.JobTitleId = employee.JobTitleId;
+            existing.SubunitId = employee.SubunitId;
+            existing.JoinedDate = employee.JoinedDate;
+        }
         existing.Mobile = employee.Mobile;
         existing.WorkTelephone = employee.WorkTelephone;
         existing.WorkEmail = employee.WorkEmail;
         existing.OtherEmail = employee.OtherEmail;
-        existing.JoinedDate = employee.JoinedDate;
 
         await db.SaveChangesAsync(ct);
         return true;

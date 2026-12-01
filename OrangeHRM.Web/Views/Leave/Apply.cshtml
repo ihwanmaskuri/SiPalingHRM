@@ -4,11 +4,11 @@
 <div class="card p-4" style="max-width: 720px">
     @if ((ViewBag.LeaveTypes as Microsoft.AspNetCore.Mvc.Rendering.SelectList)?.Any() != true)
     {
-        <div class="alert alert-warning">Belum ada Leave Type. @(User.IsAdmin() ? "Tambahkan di menu Admin." : "Hubungi Admin.")</div>
+        <div class="alert alert-warning">Belum ada Leave Type. Tambahkan di menu Admin (Leave Types).</div>
     }
     <form asp-action="Apply" method="post">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
-        @if (User.IsAdmin())
+        @if (ViewBag.CanAssign == true)
         {
             <div class="mb-3">
                 <label asp-for="EmpNumber" class="form-label"></label>

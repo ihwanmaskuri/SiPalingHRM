@@ -11,7 +11,7 @@ namespace OrangeHRM.Api.Controllers;
 public class AuthController(IAuthService auth, JwtTokenService tokens) : ControllerBase
 {
     public record LoginRequest([Required] string UserName, [Required] string Password);
-    public record LoginResponse(string AccessToken, DateTime ExpiresUtc, string UserName, string Role, int? EmpNumber);
+    public record LoginResponse(string AccessToken, DateTime ExpiresUtc, string UserName, string Role, IReadOnlyList<string> Roles, int? EmpNumber);
 
     /// <summary>Login dengan akun ohrm_user, menghasilkan JWT Bearer token.</summary>
     [AllowAnonymous, HttpPost("login")]
@@ -21,6 +21,6 @@ public class AuthController(IAuthService auth, JwtTokenService tokens) : Control
         if (user is null) return Unauthorized(new ProblemDetails { Title = "Invalid credentials", Status = 401 });
 
         var (token, expires) = tokens.Create(user);
-        return new LoginResponse(token, expires, user.UserName, user.Role, user.EmpNumber);
+        return new LoginResponse(token, expires, user.UserName, user.Role, user.Roles, user.EmpNumber);
     }
 }

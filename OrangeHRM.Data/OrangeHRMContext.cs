@@ -18,6 +18,16 @@ public class OrangeHRMContext : DbContext
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<User> Users => Set<User>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
+    public DbSet<ConfigEntry> Config => Set<ConfigEntry>();
+    public DbSet<Module> Modules => Set<Module>();
+    public DbSet<Screen> Screens => Set<Screen>();
+    public DbSet<UserRoleScreen> UserRoleScreens => Set<UserRoleScreen>();
+    public DbSet<DataGroup> DataGroups => Set<DataGroup>();
+    public DbSet<UserRoleDataGroup> UserRoleDataGroups => Set<UserRoleDataGroup>();
+    public DbSet<EmpReportTo> EmpReportTos => Set<EmpReportTo>();
+    public DbSet<JobInterviewInterviewer> JobInterviewInterviewers => Set<JobInterviewInterviewer>();
+    public DbSet<ProjectAdmin> ProjectAdmins => Set<ProjectAdmin>();
+    public DbSet<PerformanceTrackerReviewer> PerformanceTrackerReviewers => Set<PerformanceTrackerReviewer>();
 
     public DbSet<JobTitle> JobTitles => Set<JobTitle>();
     public DbSet<Subunit> Subunits => Set<Subunit>();
@@ -62,6 +72,23 @@ public class OrangeHRMContext : DbContext
             e.HasOne(x => x.UserRole).WithMany().HasForeignKey(x => x.UserRoleId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmpNumber).OnDelete(DeleteBehavior.ClientSetNull);
         });
+
+        // ---- Security / role ----
+        b.Entity<Screen>().HasOne(x => x.Module).WithMany().HasForeignKey(x => x.ModuleId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<UserRoleScreen>(e =>
+        {
+            e.HasOne(x => x.UserRole).WithMany().HasForeignKey(x => x.UserRoleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Screen).WithMany().HasForeignKey(x => x.ScreenId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<UserRoleDataGroup>(e =>
+        {
+            e.HasOne(x => x.UserRole).WithMany().HasForeignKey(x => x.UserRoleId).OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne(x => x.DataGroup).WithMany().HasForeignKey(x => x.DataGroupId).OnDelete(DeleteBehavior.ClientSetNull);
+        });
+        // Tabel relasi tanpa PK tunggal -> composite key
+        b.Entity<EmpReportTo>().HasKey(x => new { x.SupervisorEmpNumber, x.SubordinateEmpNumber, x.ReportingMode });
+        b.Entity<JobInterviewInterviewer>().HasKey(x => new { x.InterviewId, x.InterviewerEmpNumber });
+        b.Entity<ProjectAdmin>().HasKey(x => new { x.ProjectId, x.EmpNumber });
 
         b.Entity<LeaveRequest>(e =>
         {

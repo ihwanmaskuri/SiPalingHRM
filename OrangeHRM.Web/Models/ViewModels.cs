@@ -49,12 +49,26 @@ public class EmployeeSalaryViewModel
     public Employee Employee { get; set; } = null!;
     public List<EmpBasicSalary> Salaries { get; set; } = new();
     public SalaryInput Input { get; set; } = new();
+    public OrangeHRM.Core.Security.CrudPermission Permission { get; set; }
 }
 
 public class RecruitmentIndexViewModel
 {
     public List<JobVacancy> Vacancies { get; set; } = new();
     public List<JobCandidate> Candidates { get; set; } = new();
+}
+
+public class ChangePasswordViewModel
+{
+    [Required, DataType(DataType.Password), Display(Name = "Current Password")]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    [Required, DataType(DataType.Password), Display(Name = "New Password")]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [Required, DataType(DataType.Password), Display(Name = "Confirm New Password")]
+    [Compare(nameof(NewPassword), ErrorMessage = "Konfirmasi password tidak sama.")]
+    public string ConfirmPassword { get; set; } = string.Empty;
 }
 
 public class ErrorViewModel

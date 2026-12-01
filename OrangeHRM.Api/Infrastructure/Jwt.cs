@@ -26,8 +26,8 @@ public class JwtTokenService(JwtOptions options)
             new(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
             new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
             new(ClaimTypes.Name, user.UserName),
-            new(ClaimTypes.Role, user.Role),
         };
+        claims.AddRange(user.Roles.Select(r => new Claim(ClaimTypes.Role, r)));
         if (user.EmpNumber.HasValue) claims.Add(new Claim(EmpNumberClaim, user.EmpNumber.Value.ToString()));
 
         var descriptor = new SecurityTokenDescriptor
@@ -52,4 +52,9 @@ public static class ClaimsPrincipalExtensions
         int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var n) ? n : null;
 
     public static bool IsAdmin(this ClaimsPrincipal user) => user.IsInRole("Admin");
+
+    public static bool IsSupervisor(this ClaimsPrincipal user) => user.IsInRole("Supervisor");
+
+    public static IReadOnlyList<string> GetRoles(this ClaimsPrincipal user) =>
+        user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
 }

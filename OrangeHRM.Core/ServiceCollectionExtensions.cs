@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using OrangeHRM.Core.Security;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Data;
 
@@ -10,6 +12,14 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddOrangeHrmCore(this IServiceCollection services, string connectionString)
     {
         services.AddOrangeHrmData(connectionString);
+        services.AddMemoryCache();
+
+        // Hak akses berbasis ohrm_user_role_screen / ohrm_user_role_data_group
+        services.AddScoped<IPermissionService, PermissionService>();
+        services.AddSingleton<IAuthorizationPolicyProvider, ScreenPolicyProvider>();
+        services.AddScoped<IAuthorizationHandler, ScreenAuthorizationHandler>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<UserAccess>();
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
@@ -20,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRecruitmentService, RecruitmentService>();
         services.AddScoped<IPayrollService, PayrollService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IUserService, UserService>();
         return services;
     }
 }

@@ -3,6 +3,10 @@
     <RootNamespace>OrangeHRM.Core</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Authorization handler & IMemoryCache untuk hak akses dipakai bersama oleh Web dan Api -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\OrangeHRM.Data\OrangeHRM.Data.csproj" />
   </ItemGroup>
   <ItemGroup>

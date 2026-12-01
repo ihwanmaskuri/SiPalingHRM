@@ -1,6 +1,6 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrangeHRM.Core;
+using OrangeHRM.Core.Security;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Entities;
 using OrangeHRM.Web.Infrastructure;
@@ -8,12 +8,12 @@ using OrangeHRM.Web.Models;
 
 namespace OrangeHRM.Web.Controllers;
 
-[Authorize(Roles = AppClaims.AdminRole)]
 public class AdminController(IAdminService admin) : Controller
 {
+    [RequireScreen("viewAdminModule")]
     public async Task<IActionResult> Index(CancellationToken ct) => View(await BuildAsync(null, ct));
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequireScreen("saveJobTitle")]
     public async Task<IActionResult> CreateJobTitle([Bind(Prefix = "NewJobTitle")] JobTitle jobTitle, CancellationToken ct)
     {
         if (ModelState.IsValid)
@@ -32,7 +32,7 @@ public class AdminController(IAdminService admin) : Controller
         return View(nameof(Index), await BuildAsync(jobTitle, ct));
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequireScreen("deleteJobTitle")]
     public async Task<IActionResult> DeleteJobTitle(int id, CancellationToken ct)
     {
         if (!await admin.DeleteJobTitleAsync(id, ct)) return NotFound();
@@ -40,7 +40,7 @@ public class AdminController(IAdminService admin) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequireScreen("defineLeaveType")]
     public async Task<IActionResult> CreateLeaveType(string name, CancellationToken ct)
     {
         var lt = await admin.CreateLeaveTypeAsync(name, ct); // error -> BusinessRuleExceptionFilter
@@ -48,7 +48,7 @@ public class AdminController(IAdminService admin) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequireScreen("deleteLeaveType")]
     public async Task<IActionResult> DeleteLeaveType(long id, CancellationToken ct)
     {
         if (!await admin.DeleteLeaveTypeAsync(id, ct)) return NotFound();

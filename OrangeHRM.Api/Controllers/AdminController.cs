@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OrangeHRM.Core.Security;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Entities;
 
@@ -9,13 +9,14 @@ namespace OrangeHRM.Api.Controllers;
 [Route("api/admin")]
 public class AdminController(IAdminService admin) : ControllerBase
 {
+    /// <summary>Daftar job title (lookup, semua user login).</summary>
     [HttpGet("jobtitles")]
     public Task<List<JobTitle>> GetJobTitles(CancellationToken ct) => admin.GetActiveJobTitlesAsync(ct);
 
-    [HttpPost("jobtitles"), Authorize(Roles = "Admin")]
+    [HttpPost("jobtitles"), RequireScreen("saveJobTitle")]
     public Task<JobTitle> CreateJobTitle(JobTitle jobTitle, CancellationToken ct) => admin.CreateJobTitleAsync(jobTitle, ct);
 
-    [HttpDelete("jobtitles/{id:int}"), Authorize(Roles = "Admin")]
+    [HttpDelete("jobtitles/{id:int}"), RequireScreen("deleteJobTitle")]
     public async Task<IActionResult> DeleteJobTitle(int id, CancellationToken ct) =>
         await admin.DeleteJobTitleAsync(id, ct) ? NoContent() : NotFound();
 

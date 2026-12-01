@@ -2,10 +2,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace OrangeHRM.Core.Models;
 
-/// <summary>User yang berhasil login.</summary>
-public record AuthenticatedUser(int UserId, string UserName, string Role, int? EmpNumber, string DisplayName)
+/// <summary>
+/// User yang berhasil login. <see cref="Role"/> = role yang di-assign di ohrm_user;
+/// <see cref="Roles"/> = role efektif (termasuk ESS dan role dinamis seperti Supervisor).
+/// </summary>
+public record AuthenticatedUser(int UserId, string UserName, string Role, int? EmpNumber, string DisplayName, IReadOnlyList<string> Roles)
 {
-    public bool IsAdmin => string.Equals(Role, "Admin", StringComparison.OrdinalIgnoreCase);
+    public bool IsAdmin => Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase);
 }
 
 public class LeaveApplyModel : IValidatableObject

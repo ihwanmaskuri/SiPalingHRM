@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Attendance"; }
 <h3>Attendance</h3>
 <div class="row g-3">
-    @if (User.GetEmpNumber() is not null)
+    @if (ViewBag.CanPunch == true)
     {
         <div class="col-lg-4">
             <div class="card p-4">
@@ -36,11 +36,11 @@
             <form method="get" class="row g-2 align-items-end mb-3">
                 <div class="col-auto"><label class="form-label small mb-0">From</label><input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
                 <div class="col-auto"><label class="form-label small mb-0">To</label><input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
-                @if (User.IsAdmin())
+                @if (ViewBag.CanEmployee == true)
                 {
                     <div class="col-auto form-check ms-2 mb-1">
                         <input type="checkbox" class="form-check-input" name="all" value="true" id="all" @(Model.ShowAll ? "checked" : "") />
-                        <label for="all" class="form-check-label small">Semua employee</label>
+                        <label for="all" class="form-check-label small">Data employee</label>
                     </div>
                 }
                 <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">View</button></div>

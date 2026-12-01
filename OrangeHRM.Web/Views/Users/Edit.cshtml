@@ -1,0 +1,63 @@
+@model UserInput
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add User" : "Edit User";
+    var policy = ViewBag.PasswordPolicy as PasswordPolicy;
+}
+<h3>Admin</h3>
+<partial name="_AdminTabs" />
+<h4>@ViewData["Title"]</h4>
+<div class="card p-4" style="max-width: 760px">
+    <form asp-action="Save" method="post" autocomplete="off">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="UserRoleId" class="form-label"></label>
+                <select asp-for="UserRoleId" asp-items="ViewBag.Roles" class="form-select"><option value="">-- Select --</option></select>
+                <span asp-validation-for="UserRoleId"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EmpNumber" class="form-label"></label>
+                <select asp-for="EmpNumber" asp-items="ViewBag.Employees" class="form-select"><option value="">-- Select --</option></select>
+                <span asp-validation-for="EmpNumber"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="UserName" class="form-label"></label>
+                <input asp-for="UserName" class="form-control" autocomplete="off" />
+                <span asp-validation-for="UserName"></span>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch mb-2">
+                    <input asp-for="Enabled" class="form-check-input" />
+                    <label asp-for="Enabled" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label"></label> @if (isNew) { <span class="text-danger">*</span> }
+                <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="@(isNew ? "" : "(kosongkan bila tidak diganti)")" />
+                <span asp-validation-for="Password"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword"></span>
+            </div>
+        </div>
+        @if (policy is not null)
+        {
+            <p class="small text-muted mt-2 mb-0">
+                Aturan password: minimal @policy.MinLength karakter
+                @if (policy.Enforce)
+                {
+                    <text>, @policy.MinUppercase huruf besar, @policy.MinLowercase huruf kecil, @policy.MinNumbers angka, @policy.MinSpecial karakter khusus</text>
+                }
+            </p>
+        }
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
