@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using OrangeHRM.Api.Infrastructure;
 using OrangeHRM.Core;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,7 +49,11 @@ builder.Services
         o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
     });
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(o =>
+{
+    o.AddDocumentTransformer<OpenApiDocumentInfoTransformer>();
+    o.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+});
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
@@ -56,7 +61,13 @@ var app = builder.Build();
 app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi(); // dokumen OpenAPI: /openapi/v1.json
+    // Dokumen OpenAPI: /openapi/v1.json  |  UI dokumentasi Scalar: /scalar
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference(options => options
+            .WithTitle("SiPalingHRM API")
+            .AddPreferredSecuritySchemes(BearerSecuritySchemeTransformer.SchemeName)
+            .DisableAgent())
+        .AllowAnonymous();
 }
 
 app.UseHttpsRedirection();
