@@ -36,7 +36,10 @@ public class SubunitTreeTests
         // Setiap anak berada di dalam interval induknya
         foreach (var n in tree.InOrder().Where(n => n.Parent is not null))
             Assert.True(n.Parent!.Unit.Lft < n.Unit.Lft && n.Unit.Rgt < n.Parent.Unit.Rgt);
-        Assert.Equal(3, data.Single(s => s.Id == 17).Level);
+        // Software Dev (14) tidak punya induk level 1 sehingga ditempel ke root -> level 1,
+        // maka anaknya Frontend (17) menjadi level 2 setelah renumber.
+        Assert.Equal(1, data.Single(s => s.Id == 14).Level);
+        Assert.Equal(2, data.Single(s => s.Id == 17).Level);
     }
 
     [Fact]
