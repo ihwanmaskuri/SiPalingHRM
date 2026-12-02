@@ -1,0 +1,72 @@
+@model List<CustomField>
+@{
+    ViewData["Title"] = "Custom Fields";
+    var edit = (CustomField)ViewBag.Edit;
+}
+<partial name="_PimConfigNav" />
+<p class="text-muted small">Maksimal @CustomField.MaxFields custom field (tersisa @(CustomField.MaxFields - Model.Count)). Field tampil di tab PIM sesuai Screen.</p>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Field Name</th><th>Screen</th><th>Type</th><th>Options</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr class="@(f.FieldNum == edit.FieldNum ? "table-warning" : "")">
+                        <td>@f.Name</td>
+                        <td>@(PimSections.Find(f.Screen)?.Title ?? f.Screen)</td>
+                        <td>@(f.Type == 1 ? "Drop Down" : "Text or Number")</td>
+                        <td class="small">@f.ExtraData</td>
+                        <td class="text-end text-nowrap">
+                            @if (ViewBag.CanSave == true) { <a asp-action="CustomFields" asp-route-edit="@f.FieldNum" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a> }
+                            @if (ViewBag.CanDelete == true)
+                            {
+                                <form asp-action="DeleteCustomField" method="post" class="d-inline" onsubmit="return confirm('Hapus field ini? Nilainya di semua employee ikut terhapus.');">
+                                    <input type="hidden" name="fieldNum" value="@f.FieldNum" />
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-4">Belum ada custom field.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (ViewBag.CanSave == true && (edit.FieldNum != 0 || Model.Count < CustomField.MaxFields))
+    {
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h5>@(edit.FieldNum == 0 ? "Add" : "Edit") Custom Field</h5>
+                <form asp-action="SaveCustomField" method="post">
+                    <input type="hidden" name="FieldNum" value="@edit.FieldNum" />
+                    <div class="mb-2"><label class="form-label">Field Name *</label><input name="Name" value="@edit.Name" class="form-control" required maxlength="250" /></div>
+                    <div class="mb-2">
+                        <label class="form-label">Screen *</label>
+                        <select name="Screen" class="form-select">
+                            @foreach (var s in PimSections.All)
+                            {
+                                <option value="@s.Key" selected="@(s.Key == edit.Screen)">@s.Title</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Type *</label>
+                        <select name="Type" class="form-select">
+                            <option value="0" selected="@(edit.Type == 0)">Text or Number</option>
+                            <option value="1" selected="@(edit.Type == 1)">Drop Down</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Options (untuk Drop Down, pisahkan dengan koma)</label>
+                        <input name="ExtraData" value="@edit.ExtraData" class="form-control" maxlength="250" placeholder="mis. S,M,L,XL" />
+                    </div>
+                    <button class="btn btn-primary">Save</button>
+                    @if (edit.FieldNum != 0) { <a asp-action="CustomFields" class="btn btn-outline-secondary">Cancel</a> }
+                </form>
+            </div>
+        </div>
+    }
+</div>

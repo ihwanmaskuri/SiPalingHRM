@@ -42,6 +42,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<AppFormat>();
         services.AddScoped<IEmployeeProfileService, EmployeeProfileService>();
+        services.AddScoped<IEmployeeFileService, EmployeeFileService>();
+        services.AddScoped<ICustomFieldService, CustomFieldService>();
+        services.AddScoped<IEmployeeImportService, EmployeeImportService>();
         return services;
     }
 }

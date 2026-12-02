@@ -1,0 +1,24 @@
+@model ImportResult
+@{ ViewData["Title"] = "Data Import"; }
+<partial name="_PimConfigNav" />
+<div class="card p-4" style="max-width: 820px">
+    <h5>Hasil Import</h5>
+    <p>
+        <span class="badge bg-success">@Model.Imported berhasil</span>
+        <span class="badge @(Model.Failed > 0 ? "bg-danger" : "bg-secondary")">@Model.Failed gagal</span>
+    </p>
+    @if (Model.Errors.Count > 0)
+    {
+        <table class="table table-sm">
+            <thead><tr><th>Baris</th><th>Error</th></tr></thead>
+            <tbody>
+            @foreach (var e in Model.Errors)
+            {
+                <tr><td>@e.Row</td><td>@e.Message</td></tr>
+            }
+            </tbody>
+        </table>
+    }
+    <a asp-action="Import" class="btn btn-outline-secondary">Import lagi</a>
+    <a asp-controller="Employee" asp-action="Index" class="btn btn-link">Employee List</a>
+</div>

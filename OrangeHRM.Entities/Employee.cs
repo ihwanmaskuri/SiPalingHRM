@@ -106,6 +106,43 @@ public class Employee
     [Column("termination_id")]
     public int? TerminationId { get; set; }
 
+    // ---- Custom fields (definisi di hs_hr_custom_fields) ----
+    [Column("custom1"), StringLength(250)] public string? Custom1 { get; set; }
+    [Column("custom2"), StringLength(250)] public string? Custom2 { get; set; }
+    [Column("custom3"), StringLength(250)] public string? Custom3 { get; set; }
+    [Column("custom4"), StringLength(250)] public string? Custom4 { get; set; }
+    [Column("custom5"), StringLength(250)] public string? Custom5 { get; set; }
+    [Column("custom6"), StringLength(250)] public string? Custom6 { get; set; }
+    [Column("custom7"), StringLength(250)] public string? Custom7 { get; set; }
+    [Column("custom8"), StringLength(250)] public string? Custom8 { get; set; }
+    [Column("custom9"), StringLength(250)] public string? Custom9 { get; set; }
+    [Column("custom10"), StringLength(250)] public string? Custom10 { get; set; }
+
+    public string? GetCustom(int fieldNum) => fieldNum switch
+    {
+        1 => Custom1, 2 => Custom2, 3 => Custom3, 4 => Custom4, 5 => Custom5,
+        6 => Custom6, 7 => Custom7, 8 => Custom8, 9 => Custom9, 10 => Custom10,
+        _ => throw new ArgumentOutOfRangeException(nameof(fieldNum)),
+    };
+
+    public void SetCustom(int fieldNum, string? value)
+    {
+        switch (fieldNum)
+        {
+            case 1: Custom1 = value; break;
+            case 2: Custom2 = value; break;
+            case 3: Custom3 = value; break;
+            case 4: Custom4 = value; break;
+            case 5: Custom5 = value; break;
+            case 6: Custom6 = value; break;
+            case 7: Custom7 = value; break;
+            case 8: Custom8 = value; break;
+            case 9: Custom9 = value; break;
+            case 10: Custom10 = value; break;
+            default: throw new ArgumentOutOfRangeException(nameof(fieldNum));
+        }
+    }
+
     [Column("purged_at")]
     public DateTime? PurgedAt { get; set; }
 

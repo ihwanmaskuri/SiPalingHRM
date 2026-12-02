@@ -31,6 +31,9 @@ public class OrangeHRMContext : DbContext
     public DbSet<EmpTermination> EmpTerminations => Set<EmpTermination>();
     public DbSet<TerminationReason> TerminationReasons => Set<TerminationReason>();
     public DbSet<ReportingMethod> ReportingMethods => Set<ReportingMethod>();
+    public DbSet<EmpAttachment> EmpAttachments => Set<EmpAttachment>();
+    public DbSet<EmpPicture> EmpPictures => Set<EmpPicture>();
+    public DbSet<CustomField> CustomFields => Set<CustomField>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<ConfigEntry> Config => Set<ConfigEntry>();
     public DbSet<OrganizationInfo> OrganizationInfos => Set<OrganizationInfo>();
@@ -128,6 +131,8 @@ public class OrangeHRMContext : DbContext
         b.Entity<EmpMembership>().HasOne(x => x.Membership).WithMany().HasForeignKey(x => x.MembershipId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<EmpTermination>().HasOne(x => x.Reason).WithMany().HasForeignKey(x => x.ReasonId).OnDelete(DeleteBehavior.ClientSetNull);
         b.Entity<TerminationReason>().Property(x => x.Name).IsRequired(false);
+        b.Entity<EmpAttachment>().HasKey(x => new { x.EmpNumber, x.AttachId });
+        b.Entity<EmpAttachment>().Property(x => x.AttachId).ValueGeneratedNever();
 
         b.Entity<User>(e =>
         {

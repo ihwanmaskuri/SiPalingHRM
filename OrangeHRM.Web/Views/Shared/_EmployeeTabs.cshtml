@@ -24,7 +24,17 @@
         ("Memberships", "Pim", "Memberships", await Can("viewMemberships", "membership")),
     };
 }
+@{
+    var canPhoto = managed && (await Access.DataGroupAsync("photograph", emp.EmpNumber)).Read;
+}
 <div class="d-flex align-items-center gap-2 mb-2">
+    @if (canPhoto)
+    {
+        <a asp-controller="Pim" asp-action="EditPhoto" asp-route-empNumber="@emp.EmpNumber" title="Foto profil">
+            <img src="@Url.Action("Photo", "Pim", new { empNumber = emp.EmpNumber })" alt="" class="rounded-circle border"
+                 style="width:48px;height:48px;object-fit:cover" />
+        </a>
+    }
     <h3 class="mb-0">@emp.FullName</h3>
     <span class="text-muted">#@emp.EmployeeId</span>
     @if (!emp.IsActive) { <span class="badge bg-secondary">Past Employee</span> }

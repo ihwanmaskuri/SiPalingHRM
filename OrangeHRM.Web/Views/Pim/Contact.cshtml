@@ -38,4 +38,5 @@
         </fieldset>
     </form>
 </div>
+@await Component.InvokeAsync("PimExtras", new { section = "contact", empNumber = emp.EmpNumber })
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

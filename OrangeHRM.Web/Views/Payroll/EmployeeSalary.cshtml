@@ -87,4 +87,5 @@
         </form>
     </div>
 }
+@await Component.InvokeAsync("PimExtras", new { section = "salary", empNumber = Model.Employee.EmpNumber })
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -12,7 +12,8 @@ namespace OrangeHRM.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/employees/{empNumber:int}")]
-public class PimController(IEmployeeProfileService profile, UserAccess access) : ControllerBase
+public class PimController(IEmployeeProfileService profile, IEmployeeFileService files, ICustomFieldService customFields,
+    UserAccess access) : ControllerBase
 {
     public record ReportToRequest(int OtherEmpNumber, int MethodId);
 
@@ -284,6 +285,96 @@ public class PimController(IEmployeeProfileService profile, UserAccess access) :
     {
         if (await Deny(empNumber, "viewMemberships", "membership", p => p.Delete) is { } d) return d;
         return await profile.DeleteMembershipAsync(empNumber, rowId, ct) ? NoContent() : NotFound();
+    }
+
+    // ---- Attachments ----
+    [HttpGet("attachments/{section}")]
+    public async Task<ActionResult<List<AttachmentInfo>>> GetAttachments(int empNumber, string section, CancellationToken ct)
+    {
+        var s = PimSections.Find(section);
+        if (s is null) return NotFound();
+        if (await Deny(empNumber, s.Screen, s.AttachmentDataGroup, p => p.Read) is { } d) return d;
+        return await files.GetAttachmentsAsync(empNumber, s.Key, ct);
+    }
+
+    [HttpPost("attachments/{section}"), RequestSizeLimit(2 * 1024 * 1024)]
+    public async Task<ActionResult<AttachmentInfo>> Upload(int empNumber, string section, IFormFile file, [FromForm] string? description, CancellationToken ct)
+    {
+        var s = PimSections.Find(section);
+        if (s is null) return NotFound();
+        if (await Deny(empNumber, s.Screen, s.AttachmentDataGroup, p => p.Create) is { } d) return d;
+        using var ms = new MemoryStream();
+        await file.CopyToAsync(ms, ct);
+        return await files.AddAttachmentAsync(empNumber, s.Key, file.FileName, file.ContentType, ms.ToArray(), description,
+            access.UserId, User.Identity?.Name, ct);
+    }
+
+    [HttpGet("attachments/file/{attachId:int}")]
+    public async Task<IActionResult> Download(int empNumber, int attachId, CancellationToken ct)
+    {
+        var s = PimSections.Find(await files.GetAttachmentScreenAsync(empNumber, attachId, ct));
+        if (s is null) return NotFound();
+        if (await Deny(empNumber, s.Screen, s.AttachmentDataGroup, p => p.Read) is { } d) return d;
+        var f = await files.GetAttachmentContentAsync(empNumber, attachId, ct);
+        return f is null ? NotFound() : File(f.Content, "application/octet-stream", f.FileName);
+    }
+
+    [HttpDelete("attachments/file/{attachId:int}")]
+    public async Task<IActionResult> DeleteAttachment(int empNumber, int attachId, CancellationToken ct)
+    {
+        var s = PimSections.Find(await files.GetAttachmentScreenAsync(empNumber, attachId, ct));
+        if (s is null) return NotFound();
+        if (await Deny(empNumber, s.Screen, s.AttachmentDataGroup, p => p.Delete) is { } d) return d;
+        await files.DeleteAttachmentAsync(empNumber, attachId, ct);
+        return NoContent();
+    }
+
+    // ---- Photo ----
+    [HttpGet("photo")]
+    public async Task<IActionResult> GetPhoto(int empNumber, CancellationToken ct)
+    {
+        if (await Deny(empNumber, "viewPhotograph", "photograph", p => p.Read) is { } d) return d;
+        var f = await files.GetPhotoAsync(empNumber, ct);
+        return f is null ? NotFound() : File(f.Content, f.ContentType);
+    }
+
+    [HttpPut("photo"), RequestSizeLimit(2 * 1024 * 1024)]
+    public async Task<IActionResult> PutPhoto(int empNumber, IFormFile file, CancellationToken ct)
+    {
+        if (await Deny(empNumber, "viewPhotograph", "photograph", p => p.Update) is { } d) return d;
+        using var ms = new MemoryStream();
+        await file.CopyToAsync(ms, ct);
+        await files.SetPhotoAsync(empNumber, file.FileName, ms.ToArray(), ct);
+        return NoContent();
+    }
+
+    [HttpDelete("photo")]
+    public async Task<IActionResult> DeletePhoto(int empNumber, CancellationToken ct)
+    {
+        if (await Deny(empNumber, "viewPhotograph", "photograph", p => p.Delete) is { } d) return d;
+        await files.DeletePhotoAsync(empNumber, ct);
+        return NoContent();
+    }
+
+    // ---- Custom field values ----
+    [HttpGet("custom/{section}")]
+    public async Task<ActionResult<Dictionary<int, string?>>> GetCustom(int empNumber, string section, CancellationToken ct)
+    {
+        var s = PimSections.Find(section);
+        if (s is null) return NotFound();
+        if (await Deny(empNumber, s.Screen, s.CustomFieldDataGroup, p => p.Read) is { } d) return d;
+        return await customFields.GetValuesAsync(empNumber, s.Key, ct);
+    }
+
+    /// <summary>Body: { "1": "nilai", "3": "pilihan" } (key = field_num).</summary>
+    [HttpPut("custom/{section}")]
+    public async Task<IActionResult> PutCustom(int empNumber, string section, Dictionary<int, string?> values, CancellationToken ct)
+    {
+        var s = PimSections.Find(section);
+        if (s is null) return NotFound();
+        if (await Deny(empNumber, s.Screen, s.CustomFieldDataGroup, p => p.Update) is { } d) return d;
+        await customFields.SaveValuesAsync(empNumber, s.Key, values, ct);
+        return NoContent();
     }
 
     /// <summary>Null = boleh; selain itu 403.</summary>

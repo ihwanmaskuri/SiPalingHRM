@@ -48,3 +48,4 @@
 {
     <a asp-controller="Employee" asp-action="Index" class="btn btn-link mt-2"><i class="bi bi-arrow-left"></i> Back to list</a>
 }
+@await Component.InvokeAsync("PimExtras", new { section = "personal", empNumber = Model.EmpNumber })

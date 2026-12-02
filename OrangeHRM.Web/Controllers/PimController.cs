@@ -15,7 +15,8 @@ namespace OrangeHRM.Web.Controllers;
 /// </summary>
 [Route("Pim/{empNumber:int}")]
 public class PimController(IEmployeeProfileService profile, IEmployeeService employees, IAdminService admin,
-    IOrganizationService org, IServiceProvider services, UserAccess access) : Controller
+    IOrganizationService org, IEmployeeFileService files, ICustomFieldService customFields,
+    IServiceProvider services, UserAccess access) : Controller
 {
     // ======================= Contact =======================
     [HttpGet("contact")]
@@ -339,6 +340,124 @@ public class PimController(IEmployeeProfileService profile, IEmployeeService emp
         await profile.DeleteMembershipAsync(empNumber, membershipRowId, ct);
         return Deleted(nameof(Memberships), empNumber);
     }
+
+    // ======================= Attachments (semua tab) =======================
+    [HttpPost("attachments/{section}"), ValidateAntiForgeryToken, RequestSizeLimit(2 * 1024 * 1024)]
+    public async Task<IActionResult> UploadAttachment(int empNumber, string section, IFormFile? file, string? description, CancellationToken ct)
+    {
+        var s = PimSections.Find(section);
+        if (s is null) return NotFound();
+        if (await GuardAsync(empNumber, s.Screen, s.AttachmentDataGroup, p => p.Create) is { } deny) return deny;
+        if (file is null || file.Length == 0) throw new BusinessRuleException("Pilih file yang akan diunggah.");
+        if (file.Length > EmployeeFileService.MaxAttachmentBytes) throw new BusinessRuleException("Ukuran file maksimal 1 MB.");
+
+        using var ms = new MemoryStream();
+        await file.CopyToAsync(ms, ct);
+        await files.AddAttachmentAsync(empNumber, s.Key, file.FileName, file.ContentType, ms.ToArray(), description,
+            User.GetUserId(), User.GetDisplayName(), ct);
+        TempData[Alerts.Success] = $"Lampiran {file.FileName} diunggah.";
+        return RedirectToSection(s, empNumber);
+    }
+
+    [HttpGet("attachments/{attachId:int}/download")]
+    public async Task<IActionResult> DownloadAttachment(int empNumber, int attachId, CancellationToken ct)
+    {
+        var s = PimSections.Find(await files.GetAttachmentScreenAsync(empNumber, attachId, ct));
+        if (s is null) return NotFound();
+        if (await GuardAsync(empNumber, s.Screen, s.AttachmentDataGroup, p => p.Read) is { } deny) return deny;
+        var f = await files.GetAttachmentContentAsync(empNumber, attachId, ct);
+        if (f is null) return NotFound();
+        // Selalu sebagai unduhan (Content-Disposition: attachment) agar file HTML/SVG tidak dieksekusi di browser.
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(f.Content, "application/octet-stream", f.FileName);
+    }
+
+    [HttpPost("attachments/{attachId:int}/delete"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteAttachment(int empNumber, int attachId, CancellationToken ct)
+    {
+        var s = PimSections.Find(await files.GetAttachmentScreenAsync(empNumber, attachId, ct));
+        if (s is null) return NotFound();
+        if (await GuardAsync(empNumber, s.Screen, s.AttachmentDataGroup, p => p.Delete) is { } deny) return deny;
+        await files.DeleteAttachmentAsync(empNumber, attachId, ct);
+        TempData[Alerts.Success] = "Lampiran dihapus.";
+        return RedirectToSection(s, empNumber);
+    }
+
+    // ======================= Custom fields (semua tab) =======================
+    [HttpPost("custom/{section}"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveCustomFields(int empNumber, string section, IFormCollection form, CancellationToken ct)
+    {
+        var s = PimSections.Find(section);
+        if (s is null) return NotFound();
+        if (await GuardAsync(empNumber, s.Screen, s.CustomFieldDataGroup, p => p.Update) is { } deny) return deny;
+
+        var values = new Dictionary<int, string?>();
+        for (var n = 1; n <= CustomField.MaxFields; n++)
+            if (form.TryGetValue("custom_" + n, out var v)) values[n] = v.ToString();
+        await customFields.SaveValuesAsync(empNumber, s.Key, values, ct);
+        TempData[Alerts.Success] = "Custom field disimpan.";
+        return RedirectToSection(s, empNumber);
+    }
+
+    // ======================= Photo =======================
+    [HttpGet("photo")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> Photo(int empNumber, CancellationToken ct)
+    {
+        if (empNumber != access.EmpNumber && !await access.ManagesAsync(empNumber)) return Forbid();
+        if (!(await access.DataGroupAsync("photograph", empNumber)).Read) return Forbid();
+        var p = await files.GetPhotoAsync(empNumber, ct);
+        if (p is null)
+            return Content("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='#e9ecef'/>" +
+                           "<circle cx='32' cy='24' r='12' fill='#adb5bd'/><path d='M10 60c2-14 12-20 22-20s20 6 22 20z' fill='#adb5bd'/></svg>",
+                           "image/svg+xml");
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(p.Content, p.ContentType);
+    }
+
+    [HttpGet("photo/edit")]
+    public async Task<IActionResult> EditPhoto(int empNumber, CancellationToken ct)
+    {
+        if (await GuardAsync(empNumber, "viewPhotograph", "photograph", p => p.Read) is { } deny) return deny;
+        ViewBag.HasPhoto = await files.HasPhotoAsync(empNumber, ct);
+        return View("Photo");
+    }
+
+    [HttpPost("photo"), ValidateAntiForgeryToken, RequestSizeLimit(2 * 1024 * 1024)]
+    public async Task<IActionResult> UploadPhoto(int empNumber, IFormFile? file, CancellationToken ct)
+    {
+        if (await GuardAsync(empNumber, "viewPhotograph", "photograph", p => p.Update) is { } deny) return deny;
+        if (file is null || file.Length == 0) throw new BusinessRuleException("Pilih file foto.");
+        if (file.Length > EmployeeFileService.MaxPhotoBytes) throw new BusinessRuleException("Ukuran foto maksimal 1 MB.");
+        using var ms = new MemoryStream();
+        await file.CopyToAsync(ms, ct);
+        await files.SetPhotoAsync(empNumber, file.FileName, ms.ToArray(), ct);
+        TempData[Alerts.Success] = "Foto profil diperbarui.";
+        return RedirectToAction(nameof(EditPhoto), new { empNumber });
+    }
+
+    [HttpPost("photo/delete"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeletePhoto(int empNumber, CancellationToken ct)
+    {
+        if (await GuardAsync(empNumber, "viewPhotograph", "photograph", p => p.Delete) is { } deny) return deny;
+        await files.DeletePhotoAsync(empNumber, ct);
+        TempData[Alerts.Success] = "Foto profil dihapus.";
+        return RedirectToAction(nameof(EditPhoto), new { empNumber });
+    }
+
+    private IActionResult RedirectToSection(PimSection s, int empNumber) => s.Key switch
+    {
+        "personal" => RedirectToAction("Details", "Employee", new { id = empNumber }),
+        "salary" => RedirectToAction("EmployeeSalary", "Payroll", new { id = empNumber }),
+        "contact" => RedirectToAction(nameof(Contact), new { empNumber }),
+        "emergency" => RedirectToAction(nameof(Emergency), new { empNumber }),
+        "dependents" => RedirectToAction(nameof(Dependents), new { empNumber }),
+        "immigration" => RedirectToAction(nameof(Immigration), new { empNumber }),
+        "job" => RedirectToAction(nameof(Job), new { empNumber }),
+        "report-to" => RedirectToAction(nameof(ReportTo), new { empNumber }),
+        "qualifications" => RedirectToAction(nameof(Qualifications), new { empNumber }),
+        _ => RedirectToAction(nameof(Memberships), new { empNumber }),
+    };
 
     // ======================= Helpers =======================
     /// <summary>

@@ -51,3 +51,4 @@
     }
 </div>
 <p class="small text-muted mt-2">Perubahan atasan/bawahan berlaku untuk hak akses Supervisor dalam ±5 menit (atau setelah login ulang).</p>
+@await Component.InvokeAsync("PimExtras", new { section = "report-to", empNumber = emp.EmpNumber })

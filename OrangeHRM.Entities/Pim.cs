@@ -165,7 +165,7 @@ public class TerminationReason : INamedLookup
 }
 
 [Table("ohrm_emp_reporting_method")]
-public class ReportingMethod
+public class ReportingMethod : INamedLookup
 {
     [Key, Column("reporting_method_id")] public int Id { get; set; }
     [Required, Column("reporting_method_name"), StringLength(100)] public string Name { get; set; } = string.Empty;

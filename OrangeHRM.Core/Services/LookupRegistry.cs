@@ -31,6 +31,8 @@ public static class LookupRegistry
         new LookupKind("language", "Languages", "Qualifications", typeof(Language), "viewLanguages", "saveLanguages", null),
         new LookupKind("membership", "Memberships", "Qualifications", typeof(Membership), "membership", "saveMemberships", null),
         new LookupKind("nationality", "Nationalities", "Nationalities", typeof(Nationality), "nationality", "saveNationality", null),
+        new LookupKind("termination-reason", "Termination Reasons", "PIM", typeof(TerminationReason), "viewTerminationReasons", "saveTerminationReasons", null),
+        new LookupKind("reporting-method", "Reporting Methods", "PIM", typeof(ReportingMethod), "viewReportingMethods", "saveReportingMethod", null),
     };
 
     public static LookupKind? Find(string? key) =>
