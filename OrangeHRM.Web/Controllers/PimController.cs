@@ -6,6 +6,7 @@ using OrangeHRM.Core.Security;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Entities;
 using OrangeHRM.Web.Infrastructure;
+using OrangeHRM.Web.Models;
 
 namespace OrangeHRM.Web.Controllers;
 

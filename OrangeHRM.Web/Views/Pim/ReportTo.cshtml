@@ -7,9 +7,9 @@
 }
 <partial name="_EmployeeTabs" model="emp" />
 <div class="row g-3">
-    @foreach (var section in new[] { "supervisor", "subordinate" })
+    @foreach (var kind in new[] { "supervisor", "subordinate" })
     {
-        var isSup = section == "supervisor";
+        var isSup = kind == "supervisor";
         var items = isSup ? Model.Supervisors : Model.Subordinates;
         var perm = isSup ? supPerm : subPerm;
         <div class="col-lg-6">
@@ -40,7 +40,7 @@
                 @if (perm.Create)
                 {
                     <form asp-action="AddReportTo" asp-route-empNumber="@emp.EmpNumber" method="post" class="row g-2">
-                        <input type="hidden" name="type" value="@section" />
+                        <input type="hidden" name="type" value="@kind" />
                         <div class="col-md-6"><select name="otherEmpNumber" class="form-select form-select-sm" asp-items="ViewBag.Employees" required><option value="">-- @(isSup ? "Supervisor" : "Subordinate") --</option></select></div>
                         <div class="col-md-4"><select name="methodId" class="form-select form-select-sm" asp-items="ViewBag.Methods" required></select></div>
                         <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Add</button></div>
