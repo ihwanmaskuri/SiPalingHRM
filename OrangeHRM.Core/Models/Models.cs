@@ -105,3 +105,12 @@ public class PerformanceReviewInput
     [Required, DataType(DataType.Date), Display(Name = "Due Date")]
     public DateTime? DueDate { get; set; }
 }
+
+public record LeaveDayInfo(int LeaveId, DateTime? Date, decimal LengthDays, short? Status, string StatusName, IReadOnlyList<string> Comments)
+{
+    public bool IsPending => Status == OrangeHRM.Entities.LeaveStatusCode.PendingApproval;
+    public bool IsCancellable => Status == OrangeHRM.Entities.LeaveStatusCode.PendingApproval
+                                 || (Status == OrangeHRM.Entities.LeaveStatusCode.Scheduled && Date >= DateTime.Today);
+}
+
+public record LeaveRequestDetail(LeaveRequestSummary Summary, IReadOnlyList<LeaveDayInfo> Days, IReadOnlyList<string> RequestComments);

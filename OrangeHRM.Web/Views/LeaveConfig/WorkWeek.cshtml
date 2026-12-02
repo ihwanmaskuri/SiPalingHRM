@@ -1,0 +1,32 @@
+@model WorkWeek
+@{
+    ViewData["Title"] = "Work Week";
+    var days = new (string Name, string Field, byte Value)[]
+    {
+        ("Monday", "Mon", Model.Mon), ("Tuesday", "Tue", Model.Tue), ("Wednesday", "Wed", Model.Wed), ("Thursday", "Thu", Model.Thu),
+        ("Friday", "Fri", Model.Fri), ("Saturday", "Sat", Model.Sat), ("Sunday", "Sun", Model.Sun),
+    };
+    var options = new (byte Value, string Text)[] { (0, "Full Day"), (4, "Half Day"), (8, "Non-working Day") };
+}
+<h3>Leave</h3>
+<partial name="_LeaveNav" />
+<div class="card p-4" style="max-width: 520px">
+    <h5>Work Week</h5>
+    <form asp-action="WorkWeek" method="post">
+        @foreach (var d in days)
+        {
+            <div class="row mb-2 align-items-center">
+                <label class="col-5 col-form-label" for="@d.Field">@d.Name</label>
+                <div class="col-7">
+                    <select class="form-select" id="@d.Field" name="@d.Field">
+                        @foreach (var o in options)
+                        {
+                            <option value="@o.Value" selected="@(o.Value == d.Value)">@o.Text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+        <button class="btn btn-primary mt-2">Save</button>
+    </form>
+</div>

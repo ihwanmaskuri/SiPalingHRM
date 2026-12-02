@@ -1,0 +1,70 @@
+@model List<LeaveEntitlement>
+@{
+    ViewData["Title"] = "Leave Entitlements";
+    var period = (LeavePeriod)ViewBag.Period;
+    var balances = ViewBag.Balances as List<LeaveBalance>;
+    int? empNumber = ViewBag.EmpNumber;
+}
+<h3>Leave</h3>
+<partial name="_LeaveNav" />
+<form method="get" class="row g-2 mb-3">
+    @if (ViewBag.CanOthers == true)
+    {
+        <div class="col-md-4"><select name="empNumber" asp-items="ViewBag.Employees" class="form-select"><option value="">-- Semua employee --</option></select></div>
+    }
+    <div class="col-md-3"><select name="leaveTypeId" asp-items="ViewBag.LeaveTypes" class="form-select"><option value="">-- Semua leave type --</option></select></div>
+    <div class="col-md-3"><select name="period" asp-items="ViewBag.Periods" class="form-select"></select></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary"><i class="bi bi-search"></i> Search</button></div>
+    @if (ViewBag.CanAdd == true)
+    {
+        <div class="col-auto ms-auto"><a asp-action="Edit" asp-route-empNumber="@empNumber" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Entitlement</a></div>
+    }
+</form>
+
+@if (balances is not null)
+{
+    <div class="card p-3 mb-3">
+        <h6 class="text-muted">Leave Balance · periode @period</h6>
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Leave Type</th><th class="text-end">Entitled</th><th class="text-end">Pending Approval</th><th class="text-end">Scheduled</th><th class="text-end">Taken</th><th class="text-end">Available</th></tr></thead>
+            <tbody>
+            @foreach (var b in balances)
+            {
+                <tr><td>@b.LeaveTypeName</td><td class="text-end">@b.Entitled.ToString("0.##")</td><td class="text-end">@b.Pending.ToString("0.##")</td>
+                    <td class="text-end">@b.Scheduled.ToString("0.##")</td><td class="text-end">@b.Taken.ToString("0.##")</td>
+                    <td class="text-end fw-semibold @(b.Available < 0 ? "text-danger" : "")">@b.Available.ToString("0.##")</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Employee</th><th>Leave Type</th><th>Entitlement Type</th><th>Valid From</th><th>Valid To</th><th class="text-end">Days</th><th class="text-end">Used</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.Employee?.FullName</td>
+                <td>@e.LeaveType?.Name</td>
+                <td>Added</td>
+                <td>@Fmt.Date(e.FromDate)</td>
+                <td>@Fmt.Date(e.ToDate)</td>
+                <td class="text-end">@e.NoOfDays.ToString("0.##")</td>
+                <td class="text-end">@e.DaysUsed.ToString("0.##")</td>
+                <td class="text-end text-nowrap">
+                    @if (ViewBag.CanEdit == true) { <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a> }
+                    @if (ViewBag.CanDelete == true && e.DaysUsed == 0)
+                    {
+                        <form asp-action="Delete" asp-route-id="@e.Id" method="post" class="d-inline" onsubmit="return confirm('Hapus entitlement ini?');">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="8" class="text-center text-muted py-4">Belum ada entitlement pada periode ini.</td></tr> }
+        </tbody>
+    </table>
+</div>

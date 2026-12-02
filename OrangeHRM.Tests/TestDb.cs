@@ -18,6 +18,12 @@ internal static class TestDb
         db.Employees.Add(new Employee { EmpNumber = 2, EmployeeId = "0002", FirstName = "Budi", LastName = "Santoso" });
         db.LeaveTypes.Add(new LeaveType { Id = 1, Name = "Annual Leave" });
         db.WorkWeeks.Add(new WorkWeek { Id = 1, Sat = 8, Sun = 8 });
+        // Jatah cuti Annual Leave 2026 untuk employee 2 (dibutuhkan ApplyAsync)
+        db.LeaveEntitlements.Add(new LeaveEntitlement
+        {
+            Id = 1, EmpNumber = 2, LeaveTypeId = 1, NoOfDays = 12,
+            FromDate = new DateTime(2026, 1, 1), ToDate = new DateTime(2026, 12, 31),
+        });
         db.CurrencyTypes.Add(new CurrencyType { CurrencyId = "IDR", Code = 64, CurrencyName = "Indonesian Rupiah" });
         db.PayPeriods.Add(new PayPeriod { Code = "4", Name = "Monthly" });
         db.UserRoles.Add(new UserRole { Id = 1, Name = "Admin", DisplayName = "Admin" });

@@ -1,0 +1,71 @@
+@model List<Holiday>
+@{
+    ViewData["Title"] = "Holidays";
+    var edit = (Holiday)ViewBag.Edit;
+    DateTime from = ViewBag.From;
+    DateTime to = ViewBag.To;
+}
+<h3>Leave</h3>
+<partial name="_LeaveNav" />
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><label class="form-label small mb-0">From</label><input type="date" name="from" value="@from.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-auto"><label class="form-label small mb-0">To</label><input type="date" name="to" value="@to.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-sm btn-outline-secondary">Search</button></div>
+</form>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Name</th><th>Date</th><th>Full Day/Half Day</th><th>Repeats Annually</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var h in Model)
+                {
+                    <tr class="@(h.Id == edit.Id ? "table-warning" : "")">
+                        <td>@h.Description</td>
+                        <td>@(h.Recurring == 1 ? h.Date?.ToString("dd MMM") : Fmt.Date(h.Date))</td>
+                        <td>@(h.Length == 4 ? "Half Day" : "Full Day")</td>
+                        <td>@(h.Recurring == 1 ? "Yes" : "No")</td>
+                        <td class="text-end text-nowrap">
+                            @if (ViewBag.CanSave == true) { <a asp-action="Holidays" asp-route-edit="@h.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a> }
+                            @if (ViewBag.CanDelete == true)
+                            {
+                                <form asp-action="DeleteHoliday" method="post" class="d-inline" onsubmit="return confirm('Hapus hari libur ini?');">
+                                    <input type="hidden" name="id" value="@h.Id" />
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-4">Tidak ada hari libur pada rentang ini.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (ViewBag.CanSave == true)
+    {
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h5>@(edit.Id == 0 ? "Add" : "Edit") Holiday</h5>
+                <form asp-action="SaveHoliday" method="post">
+                    <input type="hidden" name="id" value="@edit.Id" />
+                    <div class="mb-2"><label class="form-label">Name *</label><input name="name" value="@edit.Description" class="form-control" required maxlength="200" /></div>
+                    <div class="mb-2"><label class="form-label">Date *</label><input type="date" name="date" value="@edit.Date?.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+                    <div class="mb-2">
+                        <label class="form-label">Full Day/Half Day</label>
+                        <select name="length" class="form-select">
+                            <option value="0" selected="@(edit.Length != 4)">Full Day</option>
+                            <option value="4" selected="@(edit.Length == 4)">Half Day</option>
+                        </select>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="recurring" name="recurring" value="true" checked="@(edit.Recurring == 1)" />
+                        <label class="form-check-label" for="recurring">Repeats Annually</label>
+                    </div>
+                    <button class="btn btn-primary">Save</button>
+                    @if (edit.Id != 0) { <a asp-action="Holidays" class="btn btn-outline-secondary">Cancel</a> }
+                </form>
+            </div>
+        </div>
+    }
+</div>

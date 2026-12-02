@@ -76,6 +76,10 @@ public class OrangeHRMContext : DbContext
     public DbSet<Leave> Leaves => Set<Leave>();
     public DbSet<LeaveRequestComment> LeaveRequestComments => Set<LeaveRequestComment>();
     public DbSet<LeaveStatus> LeaveStatuses => Set<LeaveStatus>();
+    public DbSet<LeaveEntitlement> LeaveEntitlements => Set<LeaveEntitlement>();
+    public DbSet<LeaveLeaveEntitlement> LeaveLeaveEntitlements => Set<LeaveLeaveEntitlement>();
+    public DbSet<LeavePeriodHistory> LeavePeriodHistories => Set<LeavePeriodHistory>();
+    public DbSet<LeaveComment> LeaveComments => Set<LeaveComment>();
 
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
 
@@ -180,6 +184,17 @@ public class OrangeHRMContext : DbContext
             e.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmpNumber).OnDelete(DeleteBehavior.Restrict);
             e.HasMany(x => x.Leaves).WithOne(x => x.LeaveRequest).HasForeignKey(x => x.LeaveRequestId).OnDelete(DeleteBehavior.Restrict);
             e.HasMany(x => x.Comments).WithOne().HasForeignKey(x => x.LeaveRequestId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<LeaveLeaveEntitlement>(e =>
+        {
+            e.HasOne(x => x.Leave).WithMany().HasForeignKey(x => x.LeaveId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Entitlement).WithMany().HasForeignKey(x => x.EntitlementId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<LeaveEntitlement>(e =>
+        {
+            e.HasOne(x => x.LeaveType).WithMany().HasForeignKey(x => x.LeaveTypeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmpNumber).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<Kpi>()

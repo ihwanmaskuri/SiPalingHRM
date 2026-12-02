@@ -65,6 +65,40 @@ public class LeaveController(ILeaveService leave, UserAccess access) : Controlle
     [HttpPost("requests/{id:long}/reject"), RequireScreen("changeLeaveStatus")]
     public Task<IActionResult> Reject(long id, CancellationToken ct) => ChangeAsync(id, false, ct);
 
+    public record CommentRequest(string Comment);
+
+    [HttpGet("requests/{id:long}"), RequireScreen("viewLeaveRequest")]
+    public async Task<ActionResult<LeaveRequestDetail>> GetRequest(long id, CancellationToken ct)
+    {
+        var owner = await leave.GetRequestOwnerAsync(id, ct);
+        if (owner is null) return NotFound();
+        if (owner != access.EmpNumber && !await access.ManagesAsync(owner.Value)) return Forbid();
+        return (await leave.GetRequestDetailAsync(id, ct))!;
+    }
+
+    /// <summary>Aksi per hari cuti: approve | reject | cancel.</summary>
+    [HttpPost("days/{leaveId:int}/{dayAction}"), RequireScreen("changeLeaveStatus")]
+    public async Task<IActionResult> DayAction(int leaveId, string dayAction, CancellationToken ct)
+    {
+        var owner = await leave.GetLeaveOwnerAsync(leaveId, ct);
+        if (owner is null) return NotFound();
+        var mine = owner == access.EmpNumber;
+        var allowed = dayAction == "cancel" ? mine || await access.ManagesAsync(owner.Value) : !mine && await access.ManagesAsync(owner.Value);
+        if (!allowed) return Forbid();
+        await leave.ChangeLeaveDayAsync(leaveId, dayAction, ct);
+        return NoContent();
+    }
+
+    [HttpPost("requests/{id:long}/comments"), RequireScreen("viewLeaveRequest")]
+    public async Task<IActionResult> AddComment(long id, CommentRequest req, CancellationToken ct)
+    {
+        var owner = await leave.GetRequestOwnerAsync(id, ct);
+        if (owner is null) return NotFound();
+        if (owner != access.EmpNumber && !await access.ManagesAsync(owner.Value)) return Forbid();
+        await leave.AddRequestCommentAsync(id, req.Comment, access.UserId, access.EmpNumber, ct);
+        return NoContent();
+    }
+
     private async Task<IActionResult> ChangeAsync(long id, bool approve, CancellationToken ct)
     {
         var owner = await leave.GetRequestOwnerAsync(id, ct);

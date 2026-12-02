@@ -13,7 +13,8 @@ namespace OrangeHRM.Web.Controllers;
 /// Leave. "My Leave" (viewMyLeaveList) = cuti sendiri; "Leave List" (viewLeaveList) = Admin semua employee,
 /// Supervisor bawahannya. Approve/reject hanya oleh Admin atau atasan employee tsb.
 /// </summary>
-public class LeaveController(ILeaveService leave, IEmployeeService employees, UserAccess access) : Controller
+public class LeaveController(ILeaveService leave, IEmployeeService employees, ILeaveEntitlementService entitlements,
+    UserAccess access) : Controller
 {
     [RequireScreen("viewLeaveList", "viewMyLeaveList")]
     public async Task<IActionResult> Index(string? scope, CancellationToken ct)
@@ -100,11 +101,65 @@ public class LeaveController(ILeaveService leave, IEmployeeService employees, Us
         return RedirectToAction(nameof(Index), new { scope = "team" });
     }
 
+    /// <summary>Detail pengajuan: per hari + komentar; approve/reject/cancel per hari.</summary>
+    [RequireScreen("viewLeaveRequest")]
+    public async Task<IActionResult> Detail(long id, CancellationToken ct)
+    {
+        var owner = await leave.GetRequestOwnerAsync(id, ct);
+        if (owner is null) return NotFound();
+        var mine = owner == access.EmpNumber;
+        if (!mine && !await access.ManagesAsync(owner.Value)) return Forbid();
+
+        var detail = await leave.GetRequestDetailAsync(id, ct);
+        if (detail is null) return NotFound();
+        var canChange = await access.CanAsync("changeLeaveStatus");
+        ViewBag.CanApprove = canChange && !mine && await access.ManagesAsync(owner.Value);
+        ViewBag.CanCancel = canChange;
+        ViewBag.Scope = mine ? "my" : "team";
+        return View(detail);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, RequireScreen("changeLeaveStatus")]
+    public async Task<IActionResult> DayAction(long requestId, int leaveId, string dayAction, CancellationToken ct)
+    {
+        var owner = await leave.GetLeaveOwnerAsync(leaveId, ct);
+        if (owner is null) return NotFound();
+        var mine = owner == access.EmpNumber;
+        var allowed = dayAction == "cancel"
+            ? mine || await access.ManagesAsync(owner.Value)
+            : !mine && await access.ManagesAsync(owner.Value);
+        if (!allowed) return Forbid();
+
+        await leave.ChangeLeaveDayAsync(leaveId, dayAction, ct);
+        TempData[Alerts.Success] = "Status hari cuti diperbarui.";
+        return RedirectToAction(nameof(Detail), new { id = requestId });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, RequireScreen("viewLeaveRequest")]
+    public async Task<IActionResult> Comment(long requestId, int? leaveId, string comment, CancellationToken ct)
+    {
+        var owner = await leave.GetRequestOwnerAsync(requestId, ct);
+        if (owner is null) return NotFound();
+        if (owner != access.EmpNumber && !await access.ManagesAsync(owner.Value)) return Forbid();
+
+        if (leaveId is int lid)
+        {
+            if (await leave.GetLeaveOwnerAsync(lid, ct) != owner) return BadRequest();
+            await leave.AddLeaveCommentAsync(lid, comment, User.GetUserId(), access.EmpNumber, ct);
+        }
+        else await leave.AddRequestCommentAsync(requestId, comment, User.GetUserId(), access.EmpNumber, ct);
+        TempData[Alerts.Success] = "Komentar ditambahkan.";
+        return RedirectToAction(nameof(Detail), new { id = requestId });
+    }
+
     private async Task LoadLookupsAsync(CancellationToken ct)
     {
         ViewBag.LeaveTypes = new SelectList(await leave.GetActiveLeaveTypesAsync(ct), nameof(LeaveType.Id), nameof(LeaveType.Name));
         ViewBag.CanAssign = await access.CanAsync("assignLeave");
         ViewBag.CanApplySelf = await access.CanAsync("applyLeave") && access.EmpNumber is not null;
+        ViewBag.Balances = access.EmpNumber is int me
+            ? await entitlements.GetBalancesAsync(me, DateTime.Today, ct)
+            : new List<LeaveBalance>();
         if (ViewBag.CanAssign == true)
         {
             var scope = await access.VisibleEmployeesAsync(includeSelf: true);

@@ -45,6 +45,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEmployeeFileService, EmployeeFileService>();
         services.AddScoped<ICustomFieldService, CustomFieldService>();
         services.AddScoped<IEmployeeImportService, EmployeeImportService>();
+        services.AddScoped<ILeavePeriodService, LeavePeriodService>();
+        services.AddScoped<ILeaveEntitlementService, LeaveEntitlementService>();
+        services.AddScoped<ILeaveConfigService, LeaveConfigService>();
         return services;
     }
 }
