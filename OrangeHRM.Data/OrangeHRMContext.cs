@@ -19,6 +19,11 @@ public class OrangeHRMContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<ConfigEntry> Config => Set<ConfigEntry>();
+    public DbSet<OrganizationInfo> OrganizationInfos => Set<OrganizationInfo>();
+    public DbSet<EmailConfiguration> EmailConfigurations => Set<EmailConfiguration>();
+    public DbSet<EmailNotification> EmailNotifications => Set<EmailNotification>();
+    public DbSet<EmailSubscriber> EmailSubscribers => Set<EmailSubscriber>();
+    public DbSet<I18nLanguage> I18nLanguages => Set<I18nLanguage>();
     public DbSet<Module> Modules => Set<Module>();
     public DbSet<Screen> Screens => Set<Screen>();
     public DbSet<UserRoleScreen> UserRoleScreens => Set<UserRoleScreen>();
@@ -112,6 +117,8 @@ public class OrangeHRMContext : DbContext
         });
         b.Entity<PayGrade>()
             .HasMany(x => x.Currencies).WithOne().HasForeignKey(x => x.PayGradeId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<EmailNotification>()
+            .HasMany(x => x.Subscribers).WithOne().HasForeignKey(x => x.NotificationId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<EmpLocation>().HasKey(x => new { x.EmpNumber, x.LocationId });
         // Kolom name nullable di DB (warisan MySQL); validasi wajib-isi dilakukan di service.
         b.Entity<JobCategory>().Property(x => x.Name).IsRequired(false);

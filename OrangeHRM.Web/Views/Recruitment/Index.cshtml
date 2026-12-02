@@ -16,7 +16,7 @@
                 <td>@(v.HiringManager?.FullName ?? "-")</td>
                 <td>@v.NumberOfPositions</td>
                 <td>@if (v.Status) { <span class="badge bg-success">Active</span> } else { <span class="badge bg-secondary">Closed</span> }</td>
-                <td>@v.DefinedTime.ToString("dd MMM yyyy")</td>
+                <td>@Fmt.Date(v.DefinedTime)</td>
             </tr>
         }
         @if (Model.Vacancies.Count == 0)
@@ -38,7 +38,7 @@
                 <td>@c.FirstName @c.MiddleName @c.LastName</td>
                 <td>@c.Email</td>
                 <td>@c.ContactNumber</td>
-                <td>@c.DateOfApplication.ToString("dd MMM yyyy")</td>
+                <td>@Fmt.Date(c.DateOfApplication)</td>
             </tr>
         }
         @if (Model.Candidates.Count == 0)

@@ -32,11 +32,11 @@
             <tr>
                 @if (isAdmin) { <td>@r.EmployeeName</td> }
                 <td>@r.LeaveTypeName</td>
-                <td class="text-nowrap">@r.FromDate?.ToString("dd MMM yyyy")@(r.ToDate != r.FromDate ? $" – {r.ToDate:dd MMM yyyy}" : "")</td>
+                <td class="text-nowrap">@Fmt.Date(r.FromDate)@(r.ToDate != r.FromDate ? " – " + Fmt.Date(r.ToDate) : "")</td>
                 <td>@r.TotalDays.ToString("0.##")</td>
                 <td>@r.Status</td>
                 <td>@r.Comment</td>
-                <td>@r.DateApplied.ToString("dd MMM yyyy")</td>
+                <td>@Fmt.Date(r.DateApplied)</td>
                 <td class="text-end text-nowrap">
                     @if (r.CanApprove)
                     {

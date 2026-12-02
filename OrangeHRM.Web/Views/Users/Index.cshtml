@@ -40,7 +40,7 @@
                 <td>@u.Role</td>
                 <td>@(u.EmployeeName ?? "-")</td>
                 <td>@if (u.Enabled) { <span class="badge bg-success">Enabled</span> } else { <span class="badge bg-secondary">Disabled</span> }</td>
-                <td>@u.DateEntered?.ToString("dd MMM yyyy")</td>
+                <td>@Fmt.Date(u.DateEntered)</td>
                 <td class="text-end text-nowrap">
                     @if (ViewBag.CanSave == true)
                     {

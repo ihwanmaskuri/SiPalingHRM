@@ -1,0 +1,52 @@
+@model List<EmailNotification>
+@{
+    ViewData["Title"] = "Email Subscriptions";
+    var canSave = ViewBag.CanSave == true;
+}
+<h3>Admin</h3>
+<partial name="_AdminTabs" />
+<h4>Email Subscriptions</h4>
+<p class="text-muted small">Subscriber menerima salinan email untuk setiap kejadian. Pengiriman memakai Email Configuration.</p>
+<div class="row g-3">
+    @foreach (var n in Model)
+    {
+        <div class="col-lg-6">
+            <div class="card p-3 h-100">
+                <div class="d-flex align-items-center mb-2">
+                    <h5 class="mb-0">@n.Name</h5>
+                    <form asp-action="ToggleNotification" method="post" class="ms-auto">
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <input type="hidden" name="enabled" value="@(n.IsEnable == 1 ? "false" : "true")" />
+                        <button class="btn btn-sm @(n.IsEnable == 1 ? "btn-success" : "btn-outline-secondary")">
+                            @(n.IsEnable == 1 ? "Enabled" : "Disabled")
+                        </button>
+                    </form>
+                </div>
+                <ul class="list-group list-group-flush mb-2">
+                    @foreach (var s in n.Subscribers.OrderBy(s => s.Name))
+                    {
+                        <li class="list-group-item d-flex align-items-center px-0">
+                            <span>@s.Name <span class="text-muted small">&lt;@s.Email&gt;</span></span>
+                            @if (canSave)
+                            {
+                                <form asp-action="DeleteSubscriber" asp-route-id="@s.Id" method="post" class="ms-auto">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </li>
+                    }
+                    @if (n.Subscribers.Count == 0) { <li class="list-group-item px-0 text-muted small">Belum ada subscriber.</li> }
+                </ul>
+                @if (canSave)
+                {
+                    <form asp-action="AddSubscriber" method="post" class="row g-2">
+                        <input type="hidden" name="notificationId" value="@n.Id" />
+                        <div class="col"><input name="name" class="form-control form-control-sm" placeholder="Nama" required maxlength="100" /></div>
+                        <div class="col"><input name="email" type="email" class="form-control form-control-sm" placeholder="Email" required maxlength="100" /></div>
+                        <div class="col-auto"><button class="btn btn-sm btn-primary">Add</button></div>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>

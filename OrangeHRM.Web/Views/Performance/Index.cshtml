@@ -19,8 +19,8 @@
             <tr>
                 <td>@r.Employee?.FullName</td>
                 <td>@r.JobTitle?.Title</td>
-                <td>@r.WorkPeriodStart?.ToString("dd MMM yyyy") – @r.WorkPeriodEnd?.ToString("dd MMM yyyy")</td>
-                <td>@r.DueDate?.ToString("dd MMM yyyy")</td>
+                <td>@Fmt.Date(r.WorkPeriodStart) – @Fmt.Date(r.WorkPeriodEnd)</td>
+                <td>@Fmt.Date(r.DueDate)</td>
                 <td>@PerformanceReviewStatus.Name(r.StatusId)</td>
                 <td>@(r.FinalRate?.ToString("0.##") ?? "-")</td>
             </tr>

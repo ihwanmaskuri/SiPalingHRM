@@ -37,6 +37,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPayGradeService, PayGradeService>();
         services.AddScoped<IWorkShiftService, WorkShiftService>();
         services.AddScoped<IOrganizationService, OrganizationService>();
+        services.AddScoped<IConfigService, ConfigService>();
+        services.AddScoped<ISettingsService, SettingsService>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<AppFormat>();
         return services;
     }
 }
