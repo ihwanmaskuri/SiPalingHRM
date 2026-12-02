@@ -9,7 +9,8 @@ using OrangeHRM.Web.Infrastructure;
 namespace OrangeHRM.Web.Controllers;
 
 /// <summary>PIM. Admin: semua employee; Supervisor: bawahannya; ESS: data sendiri lewat My Info.</summary>
-public class EmployeeController(IEmployeeService employees, IAdminService admin, UserAccess access) : Controller
+public class EmployeeController(IEmployeeService employees, IAdminService admin, ILookupService<Nationality> nationalities,
+    UserAccess access) : Controller
 {
     [RequireScreen("viewEmployeeList")]
     public async Task<IActionResult> Index(string? search, bool includePast, CancellationToken ct)
@@ -79,7 +80,7 @@ public class EmployeeController(IEmployeeService employees, IAdminService admin,
         {
             try
             {
-                if (!await employees.UpdateAsync(employee, ct, updateJob: canEditJob)) return NotFound();
+                if (!await employees.UpdateAsync(employee, ct, canChangeEmployeeId: canEditJob)) return NotFound();
                 TempData[Alerts.Success] = "Data employee berhasil disimpan.";
                 return id == access.EmpNumber && !access.IsAdmin
                     ? RedirectToAction("Index", "MyInfo")
@@ -121,5 +122,6 @@ public class EmployeeController(IEmployeeService employees, IAdminService admin,
         ViewBag.CanEditJob = canEditJob;
         ViewBag.JobTitles = new SelectList(await admin.GetActiveJobTitlesAsync(ct), nameof(JobTitle.Id), nameof(JobTitle.Title), emp?.JobTitleId);
         ViewBag.Subunits = new SelectList(await admin.GetAllSubunitsAsync(ct), nameof(Subunit.Id), nameof(Subunit.Name), emp?.SubunitId);
+        ViewBag.Nationalities = new SelectList(await nationalities.GetAllAsync(ct), nameof(Nationality.Id), nameof(Nationality.Name), emp?.NationalityId);
     }
 }

@@ -17,6 +17,20 @@ public class OrangeHRMContext : DbContext
 
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<User> Users => Set<User>();
+    // ---- PIM detail ----
+    public DbSet<EmergencyContact> EmergencyContacts => Set<EmergencyContact>();
+    public DbSet<Dependent> Dependents => Set<Dependent>();
+    public DbSet<ImmigrationRecord> ImmigrationRecords => Set<ImmigrationRecord>();
+    public DbSet<WorkExperience> WorkExperiences => Set<WorkExperience>();
+    public DbSet<EmpEducation> EmpEducations => Set<EmpEducation>();
+    public DbSet<EmpSkill> EmpSkills => Set<EmpSkill>();
+    public DbSet<EmpLanguage> EmpLanguages => Set<EmpLanguage>();
+    public DbSet<EmpLicense> EmpLicenses => Set<EmpLicense>();
+    public DbSet<EmpMembership> EmpMemberships => Set<EmpMembership>();
+    public DbSet<EmpContract> EmpContracts => Set<EmpContract>();
+    public DbSet<EmpTermination> EmpTerminations => Set<EmpTermination>();
+    public DbSet<TerminationReason> TerminationReasons => Set<TerminationReason>();
+    public DbSet<ReportingMethod> ReportingMethods => Set<ReportingMethod>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<ConfigEntry> Config => Set<ConfigEntry>();
     public DbSet<OrganizationInfo> OrganizationInfos => Set<OrganizationInfo>();
@@ -84,7 +98,36 @@ public class OrangeHRMContext : DbContext
         {
             e.HasOne(x => x.JobTitle).WithMany().HasForeignKey(x => x.JobTitleId).OnDelete(DeleteBehavior.ClientSetNull);
             e.HasOne(x => x.Subunit).WithMany().HasForeignKey(x => x.SubunitId).OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne(x => x.EmploymentStatus).WithMany().HasForeignKey(x => x.EmploymentStatusId).OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne(x => x.Nationality).WithMany().HasForeignKey(x => x.NationalityId).OnDelete(DeleteBehavior.ClientSetNull);
+            e.HasOne(x => x.Termination).WithMany().HasForeignKey(x => x.TerminationId).OnDelete(DeleteBehavior.ClientSetNull);
         });
+
+        // ---- PIM detail ----
+        b.Entity<EmergencyContact>().HasKey(x => new { x.EmpNumber, x.SeqNo });
+        b.Entity<Dependent>().HasKey(x => new { x.EmpNumber, x.SeqNo });
+        b.Entity<ImmigrationRecord>().HasKey(x => new { x.EmpNumber, x.SeqNo });
+        b.Entity<WorkExperience>().HasKey(x => new { x.EmpNumber, x.SeqNo });
+        b.Entity<EmpContract>().HasKey(x => new { x.EmpNumber, x.SeqNo });
+        b.Entity<EmpSkill>(e =>
+        {
+            e.HasKey(x => new { x.EmpNumber, x.SkillId });
+            e.HasOne(x => x.Skill).WithMany().HasForeignKey(x => x.SkillId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<EmpLanguage>(e =>
+        {
+            e.HasKey(x => new { x.EmpNumber, x.LanguageId, x.Fluency });
+            e.HasOne(x => x.Language).WithMany().HasForeignKey(x => x.LanguageId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<EmpLicense>(e =>
+        {
+            e.HasKey(x => new { x.EmpNumber, x.LicenseId });
+            e.HasOne(x => x.License).WithMany().HasForeignKey(x => x.LicenseId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<EmpEducation>().HasOne(x => x.Education).WithMany().HasForeignKey(x => x.EducationId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<EmpMembership>().HasOne(x => x.Membership).WithMany().HasForeignKey(x => x.MembershipId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<EmpTermination>().HasOne(x => x.Reason).WithMany().HasForeignKey(x => x.ReasonId).OnDelete(DeleteBehavior.ClientSetNull);
+        b.Entity<TerminationReason>().Property(x => x.Name).IsRequired(false);
 
         b.Entity<User>(e =>
         {

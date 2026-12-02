@@ -39,16 +39,50 @@ public class Employee
     [Display(Name = "Marital Status")]
     public string? MaritalStatus { get; set; }
 
+    [Column("emp_nick_name"), StringLength(100), Display(Name = "Nickname")]
+    public string? NickName { get; set; }
+
+    /// <summary>1 = perokok.</summary>
+    [Column("emp_smoker")]
+    public short? Smoker { get; set; }
+
+    [Column("nation_code"), Display(Name = "Nationality")]
+    public int? NationalityId { get; set; }
+
+    [Column("emp_other_id"), StringLength(100), Display(Name = "Other Id")]
+    public string? OtherId { get; set; }
+
+    [Column("emp_dri_lice_num"), StringLength(100), Display(Name = "Driver's License Number")]
+    public string? DriverLicenseNumber { get; set; }
+
+    [Column("emp_dri_lice_exp_date", TypeName = "date"), DataType(DataType.Date), Display(Name = "License Expiry Date")]
+    public DateTime? DriverLicenseExpiry { get; set; }
+
+    [Column("emp_military_service"), StringLength(100), Display(Name = "Military Service")]
+    public string? MilitaryService { get; set; }
+
     [Column("job_title_code")]
     [Display(Name = "Job Title")]
     public int? JobTitleId { get; set; }
 
-    [Column("emp_status")]
+    [Column("emp_status"), Display(Name = "Employment Status")]
     public int? EmploymentStatusId { get; set; }
+
+    [Column("eeo_cat_code"), Display(Name = "Job Category")]
+    public int? JobCategoryId { get; set; }
 
     [Column("work_station")]
     [Display(Name = "Sub Unit")]
     public int? SubunitId { get; set; }
+
+    // ---- Contact details ----
+    [Column("emp_street1"), StringLength(100), Display(Name = "Street 1")] public string? Street1 { get; set; }
+    [Column("emp_street2"), StringLength(100), Display(Name = "Street 2")] public string? Street2 { get; set; }
+    [Column("city_code"), StringLength(100)] public string? City { get; set; }
+    [Column("provin_code"), StringLength(100), Display(Name = "State/Province")] public string? Province { get; set; }
+    [Column("emp_zipcode"), StringLength(20), Display(Name = "Zip/Postal Code")] public string? ZipCode { get; set; }
+    [Column("coun_code"), StringLength(100), Display(Name = "Country")] public string? CountryCode { get; set; }
+    [Column("emp_hm_telephone"), StringLength(50), Display(Name = "Home Telephone")] public string? HomeTelephone { get; set; }
 
     [Column("emp_mobile"), StringLength(50)]
     public string? Mobile { get; set; }
@@ -77,6 +111,9 @@ public class Employee
 
     public JobTitle? JobTitle { get; set; }
     public Subunit? Subunit { get; set; }
+    public EmploymentStatus? EmploymentStatus { get; set; }
+    public Nationality? Nationality { get; set; }
+    public EmpTermination? Termination { get; set; }
 
     [NotMapped]
     public string FullName => string.Join(' ', new[] { FirstName, MiddleName, LastName }.Where(s => !string.IsNullOrWhiteSpace(s)));

@@ -4,7 +4,7 @@
     var editing = Model.Input.Id != 0;
     var perm = Model.Permission;
 }
-<h3>Salary: @Model.Employee.FullName <small class="text-muted">#@Model.Employee.EmployeeId</small></h3>
+<partial name="_EmployeeTabs" model="Model.Employee" />
 
 <div class="card mb-4">
     <table class="table table-striped mb-0">

@@ -45,8 +45,8 @@ public class EmployeeController(IEmployeeService employees, UserAccess access) :
         if (id != access.EmpNumber && !await access.ManagesAsync(id)) return Forbid();
         if (!(await access.DataGroupAsync("personal_information", id)).Update) return Forbid();
 
-        var updateJob = (await access.DataGroupAsync("job_details", id)).Update;
-        return await employees.UpdateAsync(employee, ct, updateJob) ? NoContent() : NotFound();
+        var canChangeId = (await access.DataGroupAsync("job_details", id)).Update;
+        return await employees.UpdateAsync(employee, ct, canChangeId) ? NoContent() : NotFound();
     }
 
     [HttpDelete("{id:int}"), RequireScreen("deleteEmployees")]

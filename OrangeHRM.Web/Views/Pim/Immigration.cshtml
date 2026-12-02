@@ -1,0 +1,71 @@
+@model List<ImmigrationRecord>
+@{
+    var emp = (Employee)ViewBag.Employee;
+    var perm = (CrudPermission)ViewBag.Perm;
+    var edit = (ImmigrationRecord)ViewBag.Edit;
+    ViewData["Title"] = "Immigration - " + emp.FullName;
+}
+<partial name="_EmployeeTabs" model="emp" />
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Document</th><th>Number</th><th>Issued By</th><th>Issued</th><th>Expiry</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr class="@(r.SeqNo == edit.SeqNo ? "table-warning" : "")">
+                        <td>@(r.Type == 2 ? "Visa" : "Passport")</td><td>@r.Number</td><td>@r.CountryCode</td>
+                        <td>@Fmt.Date(r.IssuedDate)</td><td>@Fmt.Date(r.ExpiryDate)</td>
+                        <td class="text-end text-nowrap">
+                            @if (perm.Update) { <a asp-action="Immigration" asp-route-empNumber="@emp.EmpNumber" asp-route-edit="@r.SeqNo" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a> }
+                            @if (perm.Delete)
+                            {
+                                <form asp-action="DeleteImmigration" asp-route-empNumber="@emp.EmpNumber" method="post" class="d-inline" onsubmit="return confirm('Hapus dokumen ini?');">
+                                    <input type="hidden" name="seq" value="@r.SeqNo" />
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">Belum ada dokumen imigrasi.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (edit.SeqNo == 0 ? perm.Create : perm.Update)
+    {
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h5>@(edit.SeqNo == 0 ? "Add" : "Edit") Immigration</h5>
+                <form asp-action="SaveImmigration" asp-route-empNumber="@emp.EmpNumber" method="post">
+                    <input type="hidden" name="SeqNo" value="@edit.SeqNo" />
+                    <div class="mb-2">
+                        <label class="form-label">Document *</label>
+                        <select name="Type" class="form-select">
+                            <option value="1" selected="@(edit.Type != 2)">Passport</option>
+                            <option value="2" selected="@(edit.Type == 2)">Visa</option>
+                        </select>
+                    </div>
+                    <div class="mb-2"><label class="form-label">Number *</label><input name="Number" value="@edit.Number" class="form-control" required maxlength="100" /></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col"><label class="form-label">Issued Date</label><input type="date" name="IssuedDate" value="@edit.IssuedDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                        <div class="col"><label class="form-label">Expiry Date</label><input type="date" name="ExpiryDate" value="@edit.ExpiryDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col"><label class="form-label">Eligible Status</label><input name="EligibleStatus" value="@edit.EligibleStatus" class="form-control" maxlength="100" /></div>
+                        <div class="col"><label class="form-label">Eligible Review Date</label><input type="date" name="ReviewDate" value="@edit.ReviewDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Issued By</label>
+                        <select name="CountryCode" class="form-select" asp-items="ViewBag.Countries"><option value="">-- Select --</option></select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Comments</label><textarea name="Comments" class="form-control" rows="2" maxlength="255">@edit.Comments</textarea></div>
+                    <button class="btn btn-primary">Save</button>
+                    @if (edit.SeqNo != 0) { <a asp-action="Immigration" asp-route-empNumber="@emp.EmpNumber" class="btn btn-outline-secondary">Cancel</a> }
+                </form>
+            </div>
+        </div>
+    }
+</div>

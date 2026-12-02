@@ -75,3 +75,17 @@ public class ErrorViewModel
 {
     public string? RequestId { get; set; }
 }
+
+public class QualificationsViewModel
+{
+    public List<WorkExperience> Work { get; set; } = new();
+    public List<EmpEducation> Education { get; set; } = new();
+    public List<EmpSkill> Skills { get; set; } = new();
+    public List<EmpLanguage> Languages { get; set; } = new();
+    public List<EmpLicense> Licenses { get; set; } = new();
+    public OrangeHRM.Core.Security.CrudPermission WorkPerm { get; set; }
+    public OrangeHRM.Core.Security.CrudPermission EducationPerm { get; set; }
+    public OrangeHRM.Core.Security.CrudPermission SkillPerm { get; set; }
+    public OrangeHRM.Core.Security.CrudPermission LanguagePerm { get; set; }
+    public OrangeHRM.Core.Security.CrudPermission LicensePerm { get; set; }
+}

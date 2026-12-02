@@ -1,0 +1,53 @@
+@model ReportToInfo
+@{
+    var emp = (Employee)ViewBag.Employee;
+    var supPerm = (CrudPermission)ViewBag.SupPerm;
+    var subPerm = (CrudPermission)ViewBag.SubPerm;
+    ViewData["Title"] = "Report-to - " + emp.FullName;
+}
+<partial name="_EmployeeTabs" model="emp" />
+<div class="row g-3">
+    @foreach (var section in new[] { "supervisor", "subordinate" })
+    {
+        var isSup = section == "supervisor";
+        var items = isSup ? Model.Supervisors : Model.Subordinates;
+        var perm = isSup ? supPerm : subPerm;
+        <div class="col-lg-6">
+            <div class="card p-3 h-100">
+                <h5>@(isSup ? "Assigned Supervisors" : "Assigned Subordinates")</h5>
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Name</th><th>Reporting Method</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var r in items)
+                    {
+                        <tr>
+                            <td>@r.Name</td><td>@r.Method</td>
+                            <td class="text-end">
+                                @if (perm.Delete)
+                                {
+                                    <form asp-action="RemoveReportTo" asp-route-empNumber="@emp.EmpNumber" method="post" onsubmit="return confirm('Hapus relasi ini?');">
+                                        <input type="hidden" name="supervisor" value="@(isSup ? r.EmpNumber : emp.EmpNumber)" />
+                                        <input type="hidden" name="subordinate" value="@(isSup ? emp.EmpNumber : r.EmpNumber)" />
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (items.Count == 0) { <tr><td colspan="3" class="text-muted small">Tidak ada.</td></tr> }
+                    </tbody>
+                </table>
+                @if (perm.Create)
+                {
+                    <form asp-action="AddReportTo" asp-route-empNumber="@emp.EmpNumber" method="post" class="row g-2">
+                        <input type="hidden" name="type" value="@section" />
+                        <div class="col-md-6"><select name="otherEmpNumber" class="form-select form-select-sm" asp-items="ViewBag.Employees" required><option value="">-- @(isSup ? "Supervisor" : "Subordinate") --</option></select></div>
+                        <div class="col-md-4"><select name="methodId" class="form-select form-select-sm" asp-items="ViewBag.Methods" required></select></div>
+                        <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Add</button></div>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>
+<p class="small text-muted mt-2">Perubahan atasan/bawahan berlaku untuk hak akses Supervisor dalam ±5 menit (atau setelah login ulang).</p>
