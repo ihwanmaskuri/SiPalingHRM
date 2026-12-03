@@ -1,0 +1,39 @@
+@model List<BuzzItem>
+@{
+    ViewData["Title"] = "Buzz";
+    string sort = ViewBag.Sort;
+    int page = ViewBag.Page, pages = ViewBag.Pages;
+    int? me = ViewBag.Me;
+}
+<h3>Buzz</h3>
+<div class="row">
+    <div class="col-lg-8">
+        @if (me is not null)
+        {
+            <div class="card p-3 mb-3">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <textarea name="text" rows="3" class="form-control mb-2" placeholder="Apa yang sedang terjadi?"></textarea>
+                    <div class="d-flex gap-2 align-items-center">
+                        <input type="file" name="photos" accept="image/*" multiple class="form-control form-control-sm" style="max-width: 320px" />
+                        <span class="small text-muted">maks. 5 foto, 2 MB/foto</span>
+                        <button class="btn btn-primary btn-sm ms-auto">Post</button>
+                    </div>
+                </form>
+            </div>
+        }
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a class="nav-link @(sort == "recent" ? "active" : "")" asp-action="Index">Most Recent</a></li>
+            <li class="nav-item"><a class="nav-link @(sort == "likes" ? "active" : "")" asp-action="Index" asp-route-sort="likes">Most Liked</a></li>
+            <li class="nav-item"><a class="nav-link @(sort == "comments" ? "active" : "")" asp-action="Index" asp-route-sort="comments">Most Commented</a></li>
+        </ul>
+        @foreach (var item in Model) { <partial name="_Item" model="item" /> }
+        @if (Model.Count == 0) { <div class="text-muted">Belum ada post.</div> }
+        @if (pages > 1)
+        {
+            <div class="d-flex justify-content-between">
+                @if (page > 1) { <a asp-action="Index" asp-route-sort="@sort" asp-route-page="@(page - 1)" class="btn btn-sm btn-outline-secondary">« Newer</a> } else { <span></span> }
+                @if (page < pages) { <a asp-action="Index" asp-route-sort="@sort" asp-route-page="@(page + 1)" class="btn btn-sm btn-outline-secondary">Older »</a> }
+            </div>
+        }
+    </div>
+</div>

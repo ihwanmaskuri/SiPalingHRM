@@ -1,0 +1,80 @@
+@model BuzzItem
+@{
+    ViewData["Title"] = "Buzz";
+    ViewData["Detail"] = true;
+    var comments = (List<BuzzCommentItem>)ViewBag.Comments;
+    int? me = ViewBag.Me;
+    var isAdmin = ViewBag.IsAdmin == true;
+    long? editComment = ViewBag.EditComment;
+    var editing = Context.Request.Query["edit"] == "true" && me == Model.EmpNumber;
+}
+<h3>Buzz</h3>
+<div class="row"><div class="col-lg-8">
+    @if (editing)
+    {
+        <div class="card p-3 mb-3">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" name="id" value="@Model.ShareId" />
+                <textarea name="text" rows="4" class="form-control mb-2">@(Model.IsShare ? Model.ShareText : Model.PostText)</textarea>
+                <button class="btn btn-primary btn-sm">Save</button>
+                <a asp-action="Post" asp-route-id="@Model.ShareId" class="btn btn-outline-secondary btn-sm">Cancel</a>
+            </form>
+        </div>
+    }
+    else
+    {
+        <partial name="_Item" model="Model" />
+    }
+    <div class="card p-3">
+        <h6>Comments</h6>
+        @foreach (var c in comments)
+        {
+            <div class="border-bottom py-2">
+                <div class="d-flex">
+                    <div class="flex-grow-1">
+                        <span class="fw-semibold">@c.AuthorName</span> <span class="small text-muted">@Fmt.DateAndTime(c.Time) @(c.Edited ? "(edited)" : "")</span>
+                        @if (editComment == c.Id && me == c.EmpNumber)
+                        {
+                            <form asp-action="EditComment" method="post" class="d-flex gap-2 mt-1">
+                                <input type="hidden" name="id" value="@Model.ShareId" /><input type="hidden" name="commentId" value="@c.Id" />
+                                <input name="text" value="@c.Text" class="form-control form-control-sm" required />
+                                <button class="btn btn-sm btn-primary">Save</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div style="white-space: pre-wrap">@c.Text</div>
+                        }
+                    </div>
+                    <div class="text-nowrap small">
+                        @if (me is not null)
+                        {
+                            <form asp-action="LikeComment" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.ShareId" /><input type="hidden" name="commentId" value="@c.Id" />
+                                <button class="btn btn-sm btn-link text-danger p-0"><i class="bi @(c.LikedByMe ? "bi-heart-fill" : "bi-heart")"></i> @c.Likes</button>
+                            </form>
+                        }
+                        @if (me == c.EmpNumber) { <a asp-action="Post" asp-route-id="@Model.ShareId" asp-route-editComment="@c.Id" class="ms-2">Edit</a> }
+                        @if (me == c.EmpNumber || isAdmin)
+                        {
+                            <form asp-action="DeleteComment" method="post" class="d-inline" onsubmit="return confirm('Hapus komentar?');">
+                                <input type="hidden" name="id" value="@Model.ShareId" /><input type="hidden" name="commentId" value="@c.Id" />
+                                <button class="btn btn-sm btn-link text-danger p-0 ms-2">Delete</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        @if (comments.Count == 0) { <div class="text-muted small">Belum ada komentar.</div> }
+        @if (me is not null)
+        {
+            <form asp-action="Comment" method="post" class="d-flex gap-2 mt-2">
+                <input type="hidden" name="id" value="@Model.ShareId" />
+                <input name="text" class="form-control form-control-sm" placeholder="Tulis komentar..." required />
+                <button class="btn btn-sm btn-primary">Comment</button>
+            </form>
+        }
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary mt-3">Back</a>
+</div></div>

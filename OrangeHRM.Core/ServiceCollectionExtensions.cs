@@ -31,6 +31,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPerformanceTrackerService, PerformanceTrackerService>();
         services.AddScoped<IRecruitmentService, RecruitmentService>();
         services.AddScoped<IClaimService, ClaimService>();
+        services.AddScoped<IDirectoryService, DirectoryService>();
+        services.AddScoped<IBuzzService, BuzzService>();
+        services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IPayrollService, PayrollService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IUserService, UserService>();

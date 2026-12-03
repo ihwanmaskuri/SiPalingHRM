@@ -1,0 +1,12 @@
+@model string?
+@{ ViewData["Title"] = "Administrator Access"; }
+<div class="card p-4 mx-auto mt-4" style="max-width: 420px">
+    <h5>Administrator Access</h5>
+    <p class="small text-muted">Masukkan kembali password Anda untuk membuka modul Maintenance (berlaku 15 menit).</p>
+    <form asp-action="Verify" method="post">
+        <input type="hidden" name="returnUrl" value="@Model" />
+        <input class="form-control mb-2" value="@User.Identity?.Name" disabled />
+        <input type="password" name="password" class="form-control mb-3" placeholder="Password" required autofocus autocomplete="current-password" />
+        <button class="btn btn-primary w-100">Confirm</button>
+    </form>
+</div>

@@ -1,0 +1,28 @@
+@model List<PurgeCandidateItem>
+@{ ViewData["Title"] = "Purge Employee Records"; }
+<partial name="_MaintenanceNav" />
+<div class="alert alert-warning small">Purge menganonimkan data pribadi <b>past employee</b> (nama, kontak, identitas, custom field) dan menghapus data detail PIM (kontak darurat, dependents, imigrasi, kualifikasi, lampiran, foto). User login dinonaktifkan. Tindakan ini tidak bisa dibatalkan.</div>
+<form method="get" class="d-flex gap-2 mb-3" style="max-width: 480px">
+    <input name="name" value="@ViewBag.Name" placeholder="Nama / Employee Id past employee" class="form-control form-control-sm" />
+    <button class="btn btn-sm btn-primary">Search</button>
+</form>
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Employee Id</th><th>Name</th><th>Terminated On</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.EmployeeId</td><td>@e.Name</td><td>@Fmt.Date(e.TerminatedOn)</td>
+                <td class="text-end">
+                    <form asp-action="PurgeEmployee" method="post" onsubmit="return confirm('Purge data @e.Name? Tindakan ini permanen.');">
+                        <input type="hidden" name="empNumber" value="@e.EmpNumber" />
+                        <button class="btn btn-sm btn-outline-danger">Purge</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="4" class="text-center text-muted py-4">Tidak ada past employee yang bisa di-purge.</td></tr> }
+        </tbody>
+    </table>
+</div>

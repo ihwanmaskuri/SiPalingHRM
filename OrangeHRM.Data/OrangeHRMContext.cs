@@ -112,6 +112,12 @@ public class OrangeHRMContext : DbContext
     public DbSet<ClaimRequest> ClaimRequests => Set<ClaimRequest>();
     public DbSet<ClaimExpense> ClaimExpenses => Set<ClaimExpense>();
     public DbSet<ClaimAttachment> ClaimAttachments => Set<ClaimAttachment>();
+    public DbSet<BuzzPost> BuzzPosts => Set<BuzzPost>();
+    public DbSet<BuzzShare> BuzzShares => Set<BuzzShare>();
+    public DbSet<BuzzComment> BuzzComments => Set<BuzzComment>();
+    public DbSet<BuzzLikeOnShare> BuzzLikesOnShare => Set<BuzzLikeOnShare>();
+    public DbSet<BuzzLikeOnComment> BuzzLikesOnComment => Set<BuzzLikeOnComment>();
+    public DbSet<BuzzPhoto> BuzzPhotos => Set<BuzzPhoto>();
 
     public DbSet<PayPeriod> PayPeriods => Set<PayPeriod>();
     public DbSet<CurrencyType> CurrencyTypes => Set<CurrencyType>();
@@ -264,6 +270,13 @@ public class OrangeHRMContext : DbContext
         b.Entity<JobInterview>().HasOne<JobCandidate>().WithMany().HasForeignKey(x => x.CandidateId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<JobInterview>().HasOne<JobCandidateVacancy>().WithMany().HasForeignKey(x => x.CandidateVacancyId).OnDelete(DeleteBehavior.NoAction);
         b.Entity<JobInterviewInterviewer>().HasOne<JobInterview>().WithMany().HasForeignKey(x => x.InterviewId).OnDelete(DeleteBehavior.NoAction);
+
+        // Buzz: relasi tanpa navigasi agar urutan DELETE mengikuti FK
+        b.Entity<BuzzShare>().HasOne<BuzzPost>().WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.NoAction);
+        b.Entity<BuzzPhoto>().HasOne<BuzzPost>().WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<BuzzComment>().HasOne<BuzzShare>().WithMany().HasForeignKey(x => x.ShareId).OnDelete(DeleteBehavior.NoAction);
+        b.Entity<BuzzLikeOnShare>().HasOne<BuzzShare>().WithMany().HasForeignKey(x => x.ShareId).OnDelete(DeleteBehavior.NoAction);
+        b.Entity<BuzzLikeOnComment>().HasOne<BuzzComment>().WithMany().HasForeignKey(x => x.CommentId).OnDelete(DeleteBehavior.NoAction);
 
         b.Entity<ClaimAttachment>().HasKey(x => new { x.RequestId, x.AttachId });
         b.Entity<ClaimAttachment>().Property(x => x.AttachId).ValueGeneratedNever();
