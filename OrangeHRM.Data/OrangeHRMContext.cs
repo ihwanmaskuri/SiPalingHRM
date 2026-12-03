@@ -96,9 +96,17 @@ public class OrangeHRMContext : DbContext
 
     public DbSet<Kpi> Kpis => Set<Kpi>();
     public DbSet<PerformanceReview> PerformanceReviews => Set<PerformanceReview>();
+    public DbSet<Reviewer> Reviewers => Set<Reviewer>();
+    public DbSet<ReviewerRating> ReviewerRatings => Set<ReviewerRating>();
+    public DbSet<PerformanceTracker> PerformanceTrackers => Set<PerformanceTracker>();
+    public DbSet<PerformanceTrackerLog> PerformanceTrackerLogs => Set<PerformanceTrackerLog>();
 
     public DbSet<JobVacancy> JobVacancies => Set<JobVacancy>();
     public DbSet<JobCandidate> JobCandidates => Set<JobCandidate>();
+    public DbSet<JobCandidateVacancy> JobCandidateVacancies => Set<JobCandidateVacancy>();
+    public DbSet<JobCandidateHistory> JobCandidateHistories => Set<JobCandidateHistory>();
+    public DbSet<JobCandidateAttachment> JobCandidateAttachments => Set<JobCandidateAttachment>();
+    public DbSet<JobInterview> JobInterviews => Set<JobInterview>();
 
     public DbSet<PayPeriod> PayPeriods => Set<PayPeriod>();
     public DbSet<CurrencyType> CurrencyTypes => Set<CurrencyType>();
@@ -241,6 +249,16 @@ public class OrangeHRMContext : DbContext
             e.HasOne(x => x.JobTitle).WithMany().HasForeignKey(x => x.JobTitleId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.HiringManager).WithMany().HasForeignKey(x => x.HiringManagerId).OnDelete(DeleteBehavior.ClientSetNull);
         });
+
+        // Recruitment: relasi tanpa navigasi agar EF mengurutkan DELETE sesuai FK (history/interview -> candidate)
+        b.Entity<JobCandidateVacancy>().HasOne<JobCandidate>().WithMany().HasForeignKey(x => x.CandidateId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<JobCandidateVacancy>().HasOne<JobVacancy>().WithMany().HasForeignKey(x => x.VacancyId).OnDelete(DeleteBehavior.NoAction);
+        b.Entity<JobCandidateHistory>().HasOne<JobCandidate>().WithMany().HasForeignKey(x => x.CandidateId).OnDelete(DeleteBehavior.NoAction);
+        b.Entity<JobCandidateHistory>().HasOne<JobInterview>().WithMany().HasForeignKey(x => x.InterviewId).OnDelete(DeleteBehavior.NoAction);
+        b.Entity<JobCandidateAttachment>().HasOne<JobCandidate>().WithMany().HasForeignKey(x => x.CandidateId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<JobInterview>().HasOne<JobCandidate>().WithMany().HasForeignKey(x => x.CandidateId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<JobInterview>().HasOne<JobCandidateVacancy>().WithMany().HasForeignKey(x => x.CandidateVacancyId).OnDelete(DeleteBehavior.NoAction);
+        b.Entity<JobInterviewInterviewer>().HasOne<JobInterview>().WithMany().HasForeignKey(x => x.InterviewId).OnDelete(DeleteBehavior.NoAction);
 
         b.Entity<EmpBasicSalary>(e =>
         {

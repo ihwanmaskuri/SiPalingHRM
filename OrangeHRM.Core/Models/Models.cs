@@ -104,6 +104,10 @@ public class PerformanceReviewInput
 
     [Required, DataType(DataType.Date), Display(Name = "Due Date")]
     public DateTime? DueDate { get; set; }
+
+    /// <summary>Supervisor yang menjadi reviewer (harus atasan employee di Report-to).</summary>
+    [Required, Display(Name = "Supervisor Reviewer")]
+    public int? SupervisorEmpNumber { get; set; }
 }
 
 public record LeaveDayInfo(int LeaveId, DateTime? Date, decimal LengthDays, short? Status, string StatusName, IReadOnlyList<string> Comments)

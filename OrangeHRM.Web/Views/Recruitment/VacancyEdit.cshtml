@@ -1,0 +1,25 @@
+@model JobVacancy
+@{ ViewData["Title"] = Model.Id == 0 ? "Add Vacancy" : "Edit Vacancy"; }
+<partial name="_RecruitmentNav" />
+<div class="card p-4" style="max-width: 760px">
+    <h5>@ViewData["Title"]</h5>
+    <form asp-action="@(Model.Id == 0 ? "Create" : "EditVacancy")" asp-route-id="@(Model.Id == 0 ? (int?)null : Model.Id)" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><label asp-for="Name" class="form-label"></label><input asp-for="Name" maxlength="100" class="form-control" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+            <div class="col-md-6"><label asp-for="JobTitleId" class="form-label"></label>
+                <select asp-for="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select"><option value="0">-- Select --</option></select>
+                <span asp-validation-for="JobTitleId" class="text-danger small"></span></div>
+        </div>
+        <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="4" class="form-control"></textarea></div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><label asp-for="HiringManagerId" class="form-label"></label>
+                <select asp-for="HiringManagerId" asp-items="ViewBag.Employees" class="form-select"><option value="">-- Select --</option></select></div>
+            <div class="col-md-3"><label asp-for="NumberOfPositions" class="form-label"></label><input asp-for="NumberOfPositions" type="number" min="1" max="99" class="form-control" /></div>
+        </div>
+        <div class="form-check form-switch mb-2"><input asp-for="Status" class="form-check-input" role="switch" /><label asp-for="Status" class="form-check-label"></label></div>
+        <div class="form-check form-switch mb-3"><input asp-for="PublishedInFeed" class="form-check-input" role="switch" /><label asp-for="PublishedInFeed" class="form-check-label"></label></div>
+        <button class="btn btn-primary">Save</button>
+        <a asp-action="Vacancies" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

@@ -1,0 +1,121 @@
+@model CandidateDetail
+@{
+    ViewData["Title"] = "Candidate";
+    var actions = (List<int>)ViewBag.Actions;
+    var c = Model.Candidate;
+    var simple = actions.Where(a => a != RecruitmentAction.ScheduleInterview).ToList();
+}
+<partial name="_RecruitmentNav" />
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card p-3 mb-3">
+            <div class="d-flex align-items-start">
+                <div>
+                    <h5 class="mb-1">@Model.FullName</h5>
+                    <div class="small text-muted">@c.Email @(string.IsNullOrEmpty(c.ContactNumber) ? "" : " · " + c.ContactNumber)</div>
+                </div>
+                @if (ViewBag.CanEdit == true) { <a asp-action="EditCandidate" asp-route-id="@c.Id" class="btn btn-sm btn-outline-warning ms-auto"><i class="bi bi-pencil"></i> Edit</a> }
+            </div>
+            <dl class="row small mt-3 mb-0">
+                <dt class="col-sm-4">Vacancy</dt><dd class="col-sm-8">@(Model.Vacancy?.Name ?? "-") @if (Model.Vacancy is { Status: false }) { <span class="badge bg-secondary">Closed</span> }</dd>
+                <dt class="col-sm-4">Job Title</dt><dd class="col-sm-8">@Model.Vacancy?.JobTitle?.Title</dd>
+                <dt class="col-sm-4">Hiring Manager</dt><dd class="col-sm-8">@Model.HiringManager</dd>
+                <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><span class="fw-semibold">@(Model.Application?.Status ?? "-")</span></dd>
+                <dt class="col-sm-4">Date of Application</dt><dd class="col-sm-8">@Fmt.Date(c.DateOfApplication)</dd>
+                <dt class="col-sm-4">Resume</dt><dd class="col-sm-8">@if (Model.Resume is not null) { <a asp-action="Resume" asp-route-id="@c.Id"><i class="bi bi-download"></i> @Model.Resume.FileName</a> } else { <span>-</span> }</dd>
+                <dt class="col-sm-4">Keywords</dt><dd class="col-sm-8">@c.Keywords</dd>
+                <dt class="col-sm-4">Notes</dt><dd class="col-sm-8" style="white-space: pre-wrap">@c.Comment</dd>
+                <dt class="col-sm-4">Consent to keep data</dt><dd class="col-sm-8">@(c.ConsentToKeepData ? "Yes" : "No")</dd>
+            </dl>
+        </div>
+
+        @if (Model.Interviews.Count > 0)
+        {
+            <div class="card p-3 mb-3">
+                <h6>Interviews</h6>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Title</th><th>Date</th><th>Time</th><th>Interviewers</th></tr></thead>
+                    <tbody>
+                    @foreach (var i in Model.Interviews)
+                    {
+                        <tr><td>@i.Name</td><td>@Fmt.Date(i.Date)</td><td>@(i.Time?.ToString("hh\\:mm"))</td><td>@string.Join(", ", i.Interviewers)</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (ViewBag.CanHistory == true)
+        {
+            <div class="card p-3">
+                <h6>History</h6>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Date</th><th>Action</th><th>Vacancy</th><th>Performed By</th><th>Note</th></tr></thead>
+                    <tbody>
+                    @foreach (var h in Model.History)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@Fmt.DateAndTime(h.PerformedDate)</td>
+                            <td>@h.ActionLabel @if (!string.IsNullOrEmpty(h.Interviewers)) { <div class="small text-muted">Interviewer: @h.Interviewers</div> }</td>
+                            <td>@h.VacancyName</td>
+                            <td>@h.PerformedBy</td>
+                            <td class="small" style="white-space: pre-wrap">@h.Note</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        @if (actions.Count > 0)
+        {
+            <div class="card p-3 mb-3">
+                <h6>Change Status</h6>
+                @if (simple.Count > 0)
+                {
+                    <form asp-action="Action" method="post">
+                        <input type="hidden" name="id" value="@c.Id" />
+                        <textarea name="note" rows="2" class="form-control mb-2" placeholder="Note (optional)"></textarea>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var a in simple)
+                            {
+                                var css = a switch { RecruitmentAction.Reject or RecruitmentAction.MarkFailed or RecruitmentAction.DeclineOffer => "btn-outline-danger", RecruitmentAction.Hire => "btn-success", _ => "btn-outline-primary" };
+                                <button name="act" value="@a" class="btn btn-sm @css"
+                                        onclick="@(a == RecruitmentAction.Hire ? "return confirm('Hire kandidat ini? Employee baru akan dibuat.');" : "")">@RecruitmentAction.Button(a)</button>
+                            }
+                        </div>
+                    </form>
+                }
+            </div>
+        }
+        @if (actions.Contains(RecruitmentAction.ScheduleInterview))
+        {
+            <div class="card p-3 mb-3">
+                <h6>Schedule Interview</h6>
+                <form asp-action="Action" method="post">
+                    <input type="hidden" name="id" value="@c.Id" /><input type="hidden" name="act" value="@RecruitmentAction.ScheduleInterview" />
+                    <input name="interviewName" maxlength="100" class="form-control mb-2" placeholder="Interview Title" required />
+                    <div class="row g-2 mb-2">
+                        <div class="col"><input type="date" name="interviewDate" class="form-control" required /></div>
+                        <div class="col"><input type="time" name="interviewTime" class="form-control" /></div>
+                    </div>
+                    <label class="form-label small mb-0">Interviewer (maks. 5, Ctrl/Cmd untuk pilih lebih dari satu)</label>
+                    <select name="interviewers" asp-items="ViewBag.Employees" multiple size="6" class="form-select mb-2" required></select>
+                    <textarea name="note" rows="2" class="form-control mb-2" placeholder="Note (optional)"></textarea>
+                    <button class="btn btn-primary btn-sm">Schedule</button>
+                </form>
+            </div>
+        }
+        @if (actions.Count == 0 && Model.Application is not null && Model.Vacancy is { Status: false })
+        {
+            <div class="alert alert-light">Vacancy sudah ditutup; status kandidat tidak bisa diubah.</div>
+        }
+        @if (Model.Application is null)
+        {
+            <div class="alert alert-light">Kandidat belum ditautkan ke vacancy. Edit kandidat untuk memilih vacancy.</div>
+        }
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Back</a>

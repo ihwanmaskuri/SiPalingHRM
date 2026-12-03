@@ -1,0 +1,95 @@
+@model ReviewDetail
+@{
+    ViewData["Title"] = "Performance Review";
+    var r = Model.Review;
+    var canSup = ViewBag.CanSupervise == true;
+    var canSelf = ViewBag.CanSelfEvaluate == true;
+    var showSup = ViewBag.ShowSupervisor == true;
+    string RStatus(int s) => s switch { Reviewer.StatusCompleted => "Completed", Reviewer.StatusInProgress => "In Progress", _ => "Activated" };
+    var supEditable = canSup && !Model.Supervisor.IsCompleted;
+}
+<partial name="_PerformanceNav" />
+<div class="card p-3 mb-3">
+    <div class="row g-2 small">
+        <div class="col-md-3"><span class="text-muted">Employee</span><div class="fw-semibold">@r.EmployeeName</div></div>
+        <div class="col-md-3"><span class="text-muted">Job Title</span><div>@r.JobTitle</div></div>
+        <div class="col-md-2"><span class="text-muted">Review Period</span><div>@Fmt.Date(r.PeriodStart) – @Fmt.Date(r.PeriodEnd)</div></div>
+        <div class="col-md-2"><span class="text-muted">Due Date</span><div>@Fmt.Date(r.DueDate)</div></div>
+        <div class="col-md-2"><span class="text-muted">Status</span><div class="fw-semibold">@r.Status</div></div>
+    </div>
+</div>
+
+<div class="card p-3 mb-3">
+    <h6>Self Evaluation · @Model.Self.Name <span class="badge bg-light text-dark">@RStatus(Model.Self.Status)</span></h6>
+    @if (canSelf)
+    {
+        <form asp-action="Evaluate" method="post">
+            <input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="who" value="self" />
+            <partial name="_Ratings" model='(Model.Self, true, "self")' />
+            <label class="form-label small">General Comment</label>
+            <textarea name="comment" rows="2" class="form-control mb-2">@Model.Self.Comment</textarea>
+            <button class="btn btn-outline-primary">Save</button>
+            <button name="complete" value="true" class="btn btn-primary" onclick="return confirm('Selesaikan self evaluation? Setelah ini tidak bisa diubah.');">Complete</button>
+        </form>
+    }
+    else
+    {
+        <partial name="_Ratings" model='(Model.Self, false, "self")' />
+        @if (!string.IsNullOrEmpty(Model.Self.Comment)) { <p class="small mb-0"><span class="text-muted">General Comment:</span> @Model.Self.Comment</p> }
+    }
+</div>
+
+@if (showSup)
+{
+    <div class="card p-3 mb-3">
+        <h6>Supervisor Evaluation · @Model.Supervisor.Name <span class="badge bg-light text-dark">@RStatus(Model.Supervisor.Status)</span></h6>
+        @if (supEditable)
+        {
+            <form asp-action="Evaluate" method="post">
+                <input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="who" value="supervisor" />
+                <partial name="_Ratings" model='(Model.Supervisor, true, "supervisor")' />
+                <label class="form-label small">General Comment</label>
+                <textarea name="comment" rows="2" class="form-control mb-2">@Model.Supervisor.Comment</textarea>
+                <button class="btn btn-outline-primary">Save</button>
+            </form>
+        }
+        else
+        {
+            <partial name="_Ratings" model='(Model.Supervisor, false, "supervisor")' />
+            @if (!string.IsNullOrEmpty(Model.Supervisor.Comment)) { <p class="small mb-0"><span class="text-muted">General Comment:</span> @Model.Supervisor.Comment</p> }
+        }
+    </div>
+
+    <div class="card p-3 mb-3" style="max-width: 760px">
+        <h6>Finalize Review</h6>
+        @if (canSup)
+        {
+            <form asp-action="Finalize" method="post">
+                <input type="hidden" name="id" value="@r.Id" />
+                <div class="row g-2 mb-2">
+                    <div class="col-md-4"><label class="form-label small mb-0">Final Rating</label>
+                        <input name="finalRate" type="number" step="0.01" min="0" max="100" value="@Model.FinalRate?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label small mb-0">Completed Date</label>
+                        <input name="completedDate" type="date" value="@((Model.CompletedDate ?? DateTime.Today).ToString("yyyy-MM-dd"))" class="form-control" /></div>
+                </div>
+                <label class="form-label small mb-0">Final Comment</label>
+                <textarea name="finalComment" rows="3" class="form-control mb-2">@Model.FinalComment</textarea>
+                <button class="btn btn-outline-primary">Save</button>
+                <button name="complete" value="true" class="btn btn-success" onclick="return confirm('Selesaikan review ini? Status menjadi Completed dan tidak bisa diubah.');">Complete</button>
+            </form>
+        }
+        else
+        {
+            <dl class="row small mb-0">
+                <dt class="col-sm-3">Final Rating</dt><dd class="col-sm-9">@(Model.FinalRate?.ToString("0.##") ?? "-")</dd>
+                <dt class="col-sm-3">Completed Date</dt><dd class="col-sm-9">@Fmt.Date(Model.CompletedDate)</dd>
+                <dt class="col-sm-3">Final Comment</dt><dd class="col-sm-9">@Model.FinalComment</dd>
+            </dl>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-light">Penilaian supervisor dan hasil akhir akan tampil setelah review selesai (Completed).</div>
+}
+<a asp-action="Index" class="btn btn-outline-secondary">Back</a>

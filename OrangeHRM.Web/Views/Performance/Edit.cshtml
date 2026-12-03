@@ -1,0 +1,65 @@
+@model PerformanceReviewInput
+@{
+    int? id = ViewBag.Id;
+    ViewData["Title"] = id is null ? "Add Performance Review" : "Edit Performance Review";
+    var sups = (List<EmployeeOption>)ViewBag.Supervisors;
+}
+<partial name="_PerformanceNav" />
+<div class="card p-4" style="max-width: 760px">
+    <h5>@ViewData["Title"]</h5>
+    <form asp-action="@(id is null ? "Create" : "Edit")" asp-route-id="@id" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="EmpNumber" class="form-label"></label>
+                <select asp-for="EmpNumber" asp-items="ViewBag.Employees" class="form-select" id="emp"><option value="">-- Select --</option></select>
+                <span asp-validation-for="EmpNumber"></span>
+                <div class="form-text">Job title &amp; sub unit diambil dari data employee. KPI mengikuti job title.</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="SupervisorEmpNumber" class="form-label"></label>
+                <select asp-for="SupervisorEmpNumber" class="form-select" id="sup">
+                    <option value="">-- Select --</option>
+                    @foreach (var s in sups) { <option value="@s.EmpNumber" selected="@(s.EmpNumber == Model.SupervisorEmpNumber)">@s.Name</option> }
+                </select>
+                <span asp-validation-for="SupervisorEmpNumber"></span>
+                <div class="form-text">Diambil dari Report-to employee.</div>
+            </div>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col">
+                <label asp-for="WorkPeriodStart" class="form-label"></label>
+                <input asp-for="WorkPeriodStart" type="date" class="form-control" />
+            </div>
+            <div class="col">
+                <label asp-for="WorkPeriodEnd" class="form-label"></label>
+                <input asp-for="WorkPeriodEnd" type="date" class="form-control" />
+            </div>
+            <div class="col">
+                <label asp-for="DueDate" class="form-label"></label>
+                <input asp-for="DueDate" type="date" class="form-control" />
+            </div>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Save</button>
+        <button type="submit" name="activate" value="true" class="btn btn-primary">Activate</button>
+        <a asp-action="Index" asp-route-mode="manage" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('emp').addEventListener('change', async e => {
+            const sup = document.getElementById('sup');
+            sup.innerHTML = '<option value="">-- Select --</option>';
+            if (!e.target.value) return;
+            const res = await fetch('@Url.Action("Supervisors")?empNumber=' + encodeURIComponent(e.target.value));
+            if (!res.ok) return;
+            for (const s of await res.json()) {
+                const o = document.createElement('option');
+                o.value = s.empNumber; o.textContent = s.name;
+                sup.appendChild(o);
+            }
+            if (sup.options.length === 1) sup.options[0].textContent = '-- Employee belum punya supervisor --';
+        });
+    </script>
+}

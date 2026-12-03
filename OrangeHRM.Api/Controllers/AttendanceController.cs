@@ -11,6 +11,7 @@ namespace OrangeHRM.Api.Controllers;
 [Route("api/attendance")]
 public class AttendanceController(IAttendanceService attendance, IAttendanceConfigService config, UserAccess access) : ControllerBase
 {
+    /// <param name="Note">Catatan punch (opsional).</param>
     /// <param name="At">Waktu lokal; hanya dipakai bila konfigurasi "Employee can change current time" aktif.</param>
     public record PunchRequest(string? Note, DateTime? At = null);
     public record UpdateRecordRequest(DateTime PunchIn, string? PunchInNote, DateTime? PunchOut, string? PunchOutNote);

@@ -1,0 +1,70 @@
+@model TrackerDetail
+@{
+    ViewData["Title"] = "Performance Tracker";
+    var logs = (List<TrackerLogItem>)ViewBag.Logs;
+    var canWrite = ViewBag.CanWrite == true;
+    int? me = ViewBag.Me;
+    var isAdmin = ViewBag.IsAdmin == true;
+    var edit = ViewBag.EditLog as PerformanceTrackerLog;
+}
+<partial name="_PerformanceNav" />
+<div class="card p-3 mb-3">
+    <div class="row small">
+        <div class="col-md-4"><span class="text-muted">Tracker</span><div class="fw-semibold">@Model.Name</div></div>
+        <div class="col-md-4"><span class="text-muted">Employee</span><div>@Model.EmployeeName</div></div>
+        <div class="col-md-4"><span class="text-muted">Reviewers</span><div>@string.Join(", ", Model.ReviewerNames)</div></div>
+    </div>
+</div>
+<div class="row g-3">
+    @if (canWrite)
+    {
+        <div class="col-lg-4">
+            <div class="card p-3">
+                <h6>@(edit is null ? "Add Log" : "Edit Log")</h6>
+                <form asp-action="SaveLog" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="logId" value="@(edit?.Id ?? 0)" />
+                    <input name="log" maxlength="150" class="form-control mb-2" placeholder="Log" value="@edit?.Log" required />
+                    <div class="btn-group mb-2" role="group">
+                        <input type="radio" class="btn-check" name="positive" value="true" id="pos" @(edit?.Achievement != PerformanceTrackerLog.Negative ? "checked" : "") />
+                        <label class="btn btn-outline-success btn-sm" for="pos"><i class="bi bi-hand-thumbs-up"></i> Positive</label>
+                        <input type="radio" class="btn-check" name="positive" value="false" id="neg" @(edit?.Achievement == PerformanceTrackerLog.Negative ? "checked" : "") />
+                        <label class="btn btn-outline-danger btn-sm" for="neg"><i class="bi bi-hand-thumbs-down"></i> Negative</label>
+                    </div>
+                    <textarea name="comment" maxlength="3000" rows="4" class="form-control mb-2" placeholder="Comment" required>@edit?.Comment</textarea>
+                    <button class="btn btn-primary btn-sm">Save</button>
+                    @if (edit is not null) { <a asp-action="Logs" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">Cancel</a> }
+                </form>
+            </div>
+        </div>
+    }
+    <div class="col">
+        @foreach (var l in logs)
+        {
+            <div class="card p-3 mb-2">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="bi @(l.Positive ? "bi-hand-thumbs-up text-success" : "bi-hand-thumbs-down text-danger") fs-5"></i>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">@l.Log</div>
+                        <div class="small text-muted">@l.ReviewerName · @Fmt.DateAndTime(l.AddedDate)@(l.ModifiedDate > l.AddedDate ? " (diubah " + Fmt.DateAndTime(l.ModifiedDate) + ")" : "")</div>
+                        <div class="mt-1" style="white-space: pre-wrap">@l.Comment</div>
+                    </div>
+                    <div class="text-nowrap">
+                        @if (canWrite && l.ReviewerEmpNumber == me)
+                        {
+                            <a asp-action="Logs" asp-route-id="@Model.Id" asp-route-editLog="@l.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                        }
+                        @if (isAdmin || (l.ReviewerEmpNumber == me && me is not null))
+                        {
+                            <form asp-action="DeleteLog" method="post" class="d-inline" onsubmit="return confirm('Hapus log ini?');">
+                                <input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="logId" value="@l.Id" />
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+        @if (logs.Count == 0) { <div class="text-muted">Belum ada log.</div> }
+    </div>
+</div>
