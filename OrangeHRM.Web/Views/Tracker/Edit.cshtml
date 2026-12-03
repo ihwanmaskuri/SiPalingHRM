@@ -1,0 +1,27 @@
+@model OrangeHRM.Web.Controllers.TrackerController.TrackerForm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add Performance Tracker" : "Edit Performance Tracker";
+    var all = (SelectList)ViewBag.AllEmployees;
+}
+<partial name="_PerformanceNav" />
+<div class="card p-4" style="max-width: 680px">
+    <h5>@ViewData["Title"]</h5>
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3"><label class="form-label">Tracker Name</label><input asp-for="Name" maxlength="200" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Employee</label>
+            <select asp-for="EmpNumber" asp-items="ViewBag.Employees" class="form-select" required><option value="">-- Select --</option></select></div>
+        <div class="mb-3"><label class="form-label">Reviewers</label>
+            <select name="Reviewers" multiple size="8" class="form-select">
+                @foreach (var e in all)
+                {
+                    <option value="@e.Value" selected="@Model.Reviewers.Contains(int.Parse(e.Value))">@e.Text</option>
+                }
+            </select>
+            <div class="form-text">Tahan Ctrl/Cmd untuk memilih lebih dari satu. Employee tidak boleh menjadi reviewer tracker-nya sendiri.</div>
+        </div>
+        <button class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

@@ -96,6 +96,10 @@ public class OrangeHRMContext : DbContext
 
     public DbSet<Kpi> Kpis => Set<Kpi>();
     public DbSet<PerformanceReview> PerformanceReviews => Set<PerformanceReview>();
+    public DbSet<Reviewer> Reviewers => Set<Reviewer>();
+    public DbSet<ReviewerRating> ReviewerRatings => Set<ReviewerRating>();
+    public DbSet<PerformanceTracker> PerformanceTrackers => Set<PerformanceTracker>();
+    public DbSet<PerformanceTrackerLog> PerformanceTrackerLogs => Set<PerformanceTrackerLog>();
 
     public DbSet<JobVacancy> JobVacancies => Set<JobVacancy>();
     public DbSet<JobCandidate> JobCandidates => Set<JobCandidate>();

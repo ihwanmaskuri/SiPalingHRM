@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAttendanceService, AttendanceService>();
         services.AddScoped<IAttendanceConfigService, AttendanceConfigService>();
         services.AddScoped<IPerformanceService, PerformanceService>();
+        services.AddScoped<IPerformanceTrackerService, PerformanceTrackerService>();
         services.AddScoped<IRecruitmentService, RecruitmentService>();
         services.AddScoped<IPayrollService, PayrollService>();
         services.AddScoped<IDashboardService, DashboardService>();

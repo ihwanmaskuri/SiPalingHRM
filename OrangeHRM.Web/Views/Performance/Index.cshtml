@@ -1,34 +1,74 @@
-@model List<PerformanceReview>
+@model List<ReviewListItem>
 @{
-    ViewData["Title"] = "Performance Reviews";
-    var showAll = ViewBag.ShowAll == true;
+    string mode = ViewBag.Mode;
+    var s = (ReviewSearch)ViewBag.Search;
+    ViewData["Title"] = mode switch { "manage" => "Manage Performance Reviews", "employee" => "Employee Reviews", _ => "My Reviews" };
+    var canDelete = ViewBag.CanDelete == true;
+    string Badge(int st) => st switch { 1 => "bg-secondary", 2 => "bg-info", 3 => "bg-warning text-dark", _ => "bg-success" };
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">@(showAll ? "Employee Reviews" : "My Reviews")</h3>
+<partial name="_PerformanceNav" />
+@if (mode != "my")
+{
+    <div class="card p-3 mb-3">
+        <form method="get" class="row g-2 align-items-end">
+            <input type="hidden" name="mode" value="@mode" />
+            <div class="col-md-3"><label class="form-label small mb-0">Employee</label>
+                <select name="EmpNumber" asp-items="ViewBag.Employees" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+            <div class="col-md-2"><label class="form-label small mb-0">Job Title</label>
+                <select name="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+            <div class="col-md-2"><label class="form-label small mb-0">Sub Unit</label>
+                <select name="SubunitId" asp-items="ViewBag.Subunits" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+            <div class="col-md-2"><label class="form-label small mb-0">Review Status</label>
+                <select name="StatusId" asp-items="ViewBag.Statuses" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+            <div class="col-md-auto"><label class="form-label small mb-0">From</label><input type="date" name="From" value="@s.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+            <div class="col-md-auto"><label class="form-label small mb-0">To</label><input type="date" name="To" value="@s.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+            <div class="col-auto form-check ms-2 mb-1">
+                <input type="checkbox" class="form-check-input" name="IncludePast" value="true" id="past" @(s.IncludePast ? "checked" : "") />
+                <label class="form-check-label small" for="past">Past employees</label>
+            </div>
+            <div class="col-auto"><button class="btn btn-sm btn-primary">Search</button></div>
+        </form>
+    </div>
+}
+<div class="d-flex align-items-center mb-2">
+    <h5 class="mb-0">@ViewData["Title"]</h5>
     @if (ViewBag.CanAdd == true)
     {
-        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Review</a>
+        <a asp-action="Create" class="btn btn-primary btn-sm ms-auto"><i class="bi bi-plus-lg"></i> Add</a>
     }
 </div>
+<form asp-action="Delete" method="post" onsubmit="return confirm('Hapus review terpilih? Rating ikut terhapus.');">
 <div class="card">
-    <table class="table table-hover mb-0">
-        <thead><tr><th>Employee</th><th>Job Title</th><th>Review Period</th><th>Due Date</th><th>Status</th><th>Final Rating</th></tr></thead>
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr>@if (canDelete) { <th style="width: 28px"></th> }<th>Employee</th><th>Job Title</th><th>Sub Unit</th><th>Review Period</th><th>Due Date</th><th>Reviewer</th><th>Status</th><th>Rating</th><th></th></tr></thead>
         <tbody>
         @foreach (var r in Model)
         {
             <tr>
-                <td>@r.Employee?.FullName</td>
-                <td>@r.JobTitle?.Title</td>
-                <td>@Fmt.Date(r.WorkPeriodStart) – @Fmt.Date(r.WorkPeriodEnd)</td>
+                @if (canDelete) { <td><input type="checkbox" name="ids" value="@r.Id" class="form-check-input" /></td> }
+                <td>@r.EmployeeName @if (r.PastEmployee) { <span class="badge bg-secondary">Past</span> }</td>
+                <td>@r.JobTitle</td>
+                <td>@r.Subunit</td>
+                <td class="text-nowrap">@Fmt.Date(r.PeriodStart) – @Fmt.Date(r.PeriodEnd)</td>
                 <td>@Fmt.Date(r.DueDate)</td>
-                <td>@PerformanceReviewStatus.Name(r.StatusId)</td>
+                <td>@r.SupervisorName</td>
+                <td><span class="badge @Badge(r.StatusId)">@r.Status</span></td>
                 <td>@(r.FinalRate?.ToString("0.##") ?? "-")</td>
+                <td class="text-end text-nowrap">
+                    @if (mode == "manage" && r.StatusId == PerformanceReviewStatus.Inactive)
+                    {
+                        <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                    }
+                    else
+                    {
+                        <a asp-action="Review" asp-route-id="@r.Id" class="btn btn-sm btn-outline-info">@(mode == "manage" || r.StatusId == PerformanceReviewStatus.Completed ? "View" : "Evaluate")</a>
+                    }
+                </td>
             </tr>
         }
-        @if (Model.Count == 0)
-        {
-            <tr><td colspan="6" class="text-center text-muted py-4">Belum ada performance review.</td></tr>
-        }
+        @if (Model.Count == 0) { <tr><td colspan="10" class="text-center text-muted py-4">Tidak ada review.</td></tr> }
         </tbody>
     </table>
 </div>
+@if (canDelete && Model.Count > 0) { <button class="btn btn-sm btn-outline-danger mt-2"><i class="bi bi-trash"></i> Delete Selected</button> }
+</form>

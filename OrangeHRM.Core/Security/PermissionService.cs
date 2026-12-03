@@ -45,7 +45,9 @@ public class PermissionService(OrangeHRMContext db, IMemoryCache cache) : IPermi
         if (await db.JobVacancies.AnyAsync(v => v.HiringManagerId == emp, ct)) roles.Add(Roles.HiringManager);
         if (await db.JobInterviewInterviewers.AnyAsync(i => i.InterviewerEmpNumber == emp, ct)) roles.Add(Roles.Interviewer);
         if (await db.ProjectAdmins.AnyAsync(p => p.EmpNumber == emp, ct)) roles.Add(Roles.ProjectAdmin);
-        if (await db.PerformanceTrackerReviewers.AnyAsync(p => p.ReviewerEmpNumber == emp, ct)) roles.Add(Roles.Reviewer);
+        if (await db.PerformanceTrackerReviewers.AnyAsync(p => p.ReviewerEmpNumber == emp
+                && db.PerformanceTrackers.Any(t => t.Id == p.PerformanceTrackId && t.Status != Entities.PerformanceTracker.StatusDeleted), ct))
+            roles.Add(Roles.Reviewer);
 
         return roles;
     }

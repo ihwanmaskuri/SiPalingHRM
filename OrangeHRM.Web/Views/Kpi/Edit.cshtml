@@ -1,0 +1,23 @@
+@model OrangeHRM.Web.Controllers.KpiController.KpiForm
+@{ ViewData["Title"] = Model.Id == 0 ? "Add Key Performance Indicator" : "Edit Key Performance Indicator"; }
+<partial name="_PerformanceNav" />
+<div class="card p-4" style="max-width: 640px">
+    <h5>@ViewData["Title"]</h5>
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3"><label class="form-label">Key Performance Indicator</label><input asp-for="Indicator" maxlength="100" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Job Title</label>
+            <select asp-for="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select" required><option value="">-- Select --</option></select></div>
+        <div class="row g-3 mb-3">
+            <div class="col"><label class="form-label">Minimum Rating</label><input asp-for="MinRating" type="number" min="0" max="100" class="form-control" /></div>
+            <div class="col"><label class="form-label">Maximum Rating</label><input asp-for="MaxRating" type="number" min="0" max="100" class="form-control" /></div>
+        </div>
+        <div class="form-check form-switch mb-3">
+            <input asp-for="IsDefault" class="form-check-input" role="switch" />
+            <label asp-for="IsDefault" class="form-check-label">Make Default Scale</label>
+        </div>
+        <button class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

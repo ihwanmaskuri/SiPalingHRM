@@ -76,9 +76,9 @@
                         {
                             <li class="nav-item"><a class="nav-link @Active("MyInfo")" asp-controller="MyInfo" asp-action="Index"><i class="bi bi-person-vcard"></i> My Info</a></li>
                         }
-                        @if (await Access.CanAnyAsync("myPerformanceReview", "searchPerformanceReview", "searchEvaluatePerformanceReview"))
+                        @if (await Access.CanAnyAsync("myPerformanceReview", "searchPerformanceReview", "searchEvaluatePerformanceReview", "searchKpi", "viewPerformanceTracker", "viewMyPerformanceTrackerList", "viewEmployeePerformanceTrackerList"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Performance")" asp-controller="Performance" asp-action="Index"><i class="bi bi-graph-up-arrow"></i> Performance</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Performance", "Kpi", "Tracker")" asp-controller="Performance" asp-action="Index"><i class="bi bi-graph-up-arrow"></i> Performance</a></li>
                         }
                         @* Salary employee lain: butuh hak baca salary_details untuk data orang lain (self = false) *@
                         @if (await Access.CanAsync("viewEmployeeList") && await Access.CanAsync("viewSalaryList")

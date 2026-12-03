@@ -1,0 +1,43 @@
+@model List<TrackerListItem>
+@{
+    string mode = ViewBag.Mode;
+    ViewData["Title"] = mode switch { "manage" => "Performance Trackers", "employee" => "Employee Trackers", _ => "My Trackers" };
+}
+<partial name="_PerformanceNav" />
+<div class="d-flex align-items-end gap-2 mb-2">
+    <h5 class="mb-0 me-3">@ViewData["Title"]</h5>
+    @if (mode != "my")
+    {
+        <form method="get" class="d-flex gap-2 align-items-end">
+            <select name="empNumber" asp-items="ViewBag.Employees" class="form-select form-select-sm" onchange="this.form.submit()"><option value="">-- All employees --</option></select>
+        </form>
+    }
+    @if (mode == "manage") { <a asp-action="Edit" class="btn btn-primary btn-sm ms-auto"><i class="bi bi-plus-lg"></i> Add Tracker</a> }
+</div>
+<form asp-action="Delete" method="post" onsubmit="return confirm('Hapus tracker terpilih?');">
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr>@if (mode == "manage") { <th style="width: 28px"></th> }<th>Tracker</th><th>Employee</th><th>Reviewers</th><th>Added</th><th>Modified</th><th class="text-end">Logs</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var t in Model)
+        {
+            <tr>
+                @if (mode == "manage") { <td><input type="checkbox" name="ids" value="@t.Id" class="form-check-input" /></td> }
+                <td>@t.Name</td>
+                <td>@t.EmployeeName</td>
+                <td class="small">@string.Join(", ", t.Reviewers)</td>
+                <td>@Fmt.Date(t.AddedDate)</td>
+                <td>@Fmt.Date(t.ModifiedDate)</td>
+                <td class="text-end">@t.LogCount</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Logs" asp-route-id="@t.Id" class="btn btn-sm btn-outline-info">View</a>
+                    @if (mode == "manage") { <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a> }
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="8" class="text-center text-muted py-4">Tidak ada tracker.</td></tr> }
+        </tbody>
+    </table>
+</div>
+@if (mode == "manage" && Model.Count > 0) { <button class="btn btn-sm btn-outline-danger mt-2"><i class="bi bi-trash"></i> Delete Selected</button> }
+</form>
