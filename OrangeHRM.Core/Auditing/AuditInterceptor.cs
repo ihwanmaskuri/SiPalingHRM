@@ -144,7 +144,7 @@ public sealed class AuditInterceptor(IHttpContextAccessor http, AuditState state
         var logs = items.Select(p => new AuditLog
         {
             OccurredAt = now, UserId = userId, UserName = Trunc(user?.Identity?.Name, 100), EmpNumber = emp,
-            Action = p.Action, EntityName = p.Entry.Metadata.ClrType.Name, TableName = p.Entry.Metadata.GetTableName(),
+            Action = p.Action, EntityName = p.Entry.Metadata.ClrType.Name, TableName = TableOf(p.Entry),
             EntityKey = Trunc(p.KeyBefore ?? Key(p.Entry), 200), Changes = JsonSerializer.Serialize(p.Changes),
             IpAddress = Trunc(http.HttpContext?.Connection.RemoteIpAddress?.ToString(), 45),
             RequestPath = Trunc(http.HttpContext is { } h ? $"{h.Request.Method} {h.Request.Path}" : null, 400),
@@ -166,6 +166,11 @@ public sealed class AuditInterceptor(IHttpContextAccessor http, AuditState state
             box.Writing = false;
         }
     }
+
+    /// <summary>Nama tabel dari [Table] (berlaku juga untuk provider non-relasional seperti InMemory), fallback ke model relasional.</summary>
+    private static string? TableOf(EntityEntry e) =>
+        System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.ComponentModel.DataAnnotations.Schema.TableAttribute>(e.Metadata.ClrType)?.Name
+        ?? e.Metadata.GetTableName();
 
     private static string? Key(EntityEntry e)
     {
