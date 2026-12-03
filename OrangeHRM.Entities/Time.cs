@@ -54,7 +54,7 @@ public class AttendanceRecord
 [Table("ohrm_workflow_state_machine")]
 public class WorkflowStateMachine
 {
-    public const string FlowTimesheet = "0", FlowAttendance = "1", FlowRecruitment = "2";
+    public const string FlowTimesheet = "0", FlowAttendance = "1", FlowRecruitment = "2", FlowClaim = "7";
 
     [Key, Column("id")] public long Id { get; set; }
     [Column("workflow"), StringLength(255)] public string Workflow { get; set; } = "";

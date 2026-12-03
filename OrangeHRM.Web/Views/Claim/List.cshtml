@@ -1,0 +1,59 @@
+@model List<ClaimListItem>
+@{
+    string mode = ViewBag.Mode;
+    ViewData["Title"] = mode == "my" ? "My Claims" : "Employee Claims";
+    var s = (ClaimSearch)ViewBag.Search;
+    var statuses = new[] { ClaimStatus.Initiated, ClaimStatus.Submitted, ClaimStatus.Approved, ClaimStatus.Rejected, ClaimStatus.Cancelled, ClaimStatus.Paid };
+    string Badge(string? st) => st switch { "PAID" => "bg-success", "APPROVED" => "bg-info", "SUBMITTED" => "bg-primary", "REJECTED" => "bg-danger", "CANCELLED" => "bg-secondary", _ => "bg-light text-dark" };
+}
+<partial name="_ClaimNav" />
+<div class="card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        @if (mode != "my")
+        {
+            <div class="col-md-3"><label class="form-label small mb-0">Employee</label>
+                <select name="EmpNumber" asp-items="ViewBag.Employees" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+        }
+        <div class="col-md-2"><label class="form-label small mb-0">Reference Id</label><input name="ReferenceId" value="@s.ReferenceId" class="form-control form-control-sm" /></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Event</label>
+            <select name="EventId" asp-items="ViewBag.Events" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Status</label>
+            <select name="Status" class="form-select form-select-sm"><option value="">-- All --</option>
+                @foreach (var st in statuses) { <option value="@st" selected="@(st == s.Status)">@st</option> }
+            </select></div>
+        <div class="col-md-auto"><label class="form-label small mb-0">From</label><input type="date" name="From" value="@s.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        <div class="col-md-auto"><label class="form-label small mb-0">To</label><input type="date" name="To" value="@s.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        @if (mode != "my")
+        {
+            <div class="col-auto form-check ms-2 mb-1"><input type="checkbox" class="form-check-input" name="IncludePast" value="true" id="past" @(s.IncludePast ? "checked" : "") /><label class="form-check-label small" for="past">Past employees</label></div>
+        }
+        <div class="col-auto"><button class="btn btn-sm btn-primary">Search</button></div>
+    </form>
+</div>
+<div class="d-flex align-items-center mb-2">
+    <h5 class="mb-0">@ViewData["Title"]</h5>
+    @if (mode == "my" && ViewBag.CanSubmit == true) { <a asp-action="Submit" class="btn btn-primary btn-sm ms-auto"><i class="bi bi-plus-lg"></i> Submit Claim</a> }
+    @if (mode != "my" && ViewBag.CanAssign == true) { <a asp-action="Assign" class="btn btn-primary btn-sm ms-auto"><i class="bi bi-plus-lg"></i> Assign Claim</a> }
+</div>
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Reference Id</th>@if (mode != "my") { <th>Employee</th> }<th>Event</th><th>Description</th><th>Currency</th><th>Submitted</th><th>Status</th><th class="text-end">Amount</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.ReferenceId</td>
+                @if (mode != "my") { <td>@c.EmployeeName</td> }
+                <td>@c.EventName</td>
+                <td class="small">@c.Description</td>
+                <td>@c.CurrencyId</td>
+                <td>@Fmt.Date(c.SubmittedDate)</td>
+                <td><span class="badge @Badge(c.Status)">@c.Status</span></td>
+                <td class="text-end">@c.Amount.ToString("N2")</td>
+                <td class="text-end"><a asp-action="Detail" asp-route-id="@c.Id" class="btn btn-sm btn-outline-info">View</a></td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="9" class="text-center text-muted py-4">Tidak ada claim.</td></tr> }
+        </tbody>
+    </table>
+</div>

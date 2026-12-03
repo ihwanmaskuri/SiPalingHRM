@@ -107,6 +107,11 @@ public class OrangeHRMContext : DbContext
     public DbSet<JobCandidateHistory> JobCandidateHistories => Set<JobCandidateHistory>();
     public DbSet<JobCandidateAttachment> JobCandidateAttachments => Set<JobCandidateAttachment>();
     public DbSet<JobInterview> JobInterviews => Set<JobInterview>();
+    public DbSet<ClaimEvent> ClaimEvents => Set<ClaimEvent>();
+    public DbSet<ExpenseType> ExpenseTypes => Set<ExpenseType>();
+    public DbSet<ClaimRequest> ClaimRequests => Set<ClaimRequest>();
+    public DbSet<ClaimExpense> ClaimExpenses => Set<ClaimExpense>();
+    public DbSet<ClaimAttachment> ClaimAttachments => Set<ClaimAttachment>();
 
     public DbSet<PayPeriod> PayPeriods => Set<PayPeriod>();
     public DbSet<CurrencyType> CurrencyTypes => Set<CurrencyType>();
@@ -259,6 +264,9 @@ public class OrangeHRMContext : DbContext
         b.Entity<JobInterview>().HasOne<JobCandidate>().WithMany().HasForeignKey(x => x.CandidateId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<JobInterview>().HasOne<JobCandidateVacancy>().WithMany().HasForeignKey(x => x.CandidateVacancyId).OnDelete(DeleteBehavior.NoAction);
         b.Entity<JobInterviewInterviewer>().HasOne<JobInterview>().WithMany().HasForeignKey(x => x.InterviewId).OnDelete(DeleteBehavior.NoAction);
+
+        b.Entity<ClaimAttachment>().HasKey(x => new { x.RequestId, x.AttachId });
+        b.Entity<ClaimAttachment>().Property(x => x.AttachId).ValueGeneratedNever();
 
         b.Entity<EmpBasicSalary>(e =>
         {
