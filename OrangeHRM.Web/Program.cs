@@ -7,6 +7,7 @@ using OrangeHRM.Web.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOrangeHrmCore(builder.Configuration.GetConnectionString("OrangeHRM") ?? string.Empty);
+builder.Services.AddOrangeHrmMailQueueWorker();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

@@ -47,6 +47,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IConfigService, ConfigService>();
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IMailQueueProcessor, MailQueueProcessor>();
         services.AddScoped<AppFormat>();
         services.AddScoped<IEmployeeProfileService, EmployeeProfileService>();
         services.AddScoped<IEmployeeFileService, EmployeeFileService>();
@@ -62,4 +64,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITimeReportService, TimeReportService>();
         return services;
     }
+
+    /// <summary>Pengirim email antrian (ohrm_mail_queue) di background. Daftarkan hanya di satu aplikasi (Web).</summary>
+    public static IServiceCollection AddOrangeHrmMailQueueWorker(this IServiceCollection services) =>
+        services.AddHostedService<MailQueueWorker>();
 }

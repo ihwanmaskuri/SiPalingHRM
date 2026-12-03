@@ -74,3 +74,22 @@ public class I18nLanguage
     [Column("added")] public int? Added { get; set; }
     [Column("modified_at")] public DateTime? ModifiedAt { get; set; }
 }
+
+/// <summary>Antrian email keluar; dikirim oleh MailQueueWorker (pengganti cron OrangeHRM).</summary>
+[Table("ohrm_mail_queue")]
+public class MailQueueItem
+{
+    public const string Pending = "pending", Sent = "sent", Failed = "failed";
+
+    [Key, Column("id")] public int Id { get; set; }
+    /// <summary>Alamat penerima dipisah koma.</summary>
+    [Column("to_list")] public string ToList { get; set; } = "";
+    [Column("cc_list")] public string? CcList { get; set; }
+    [Column("bcc_list")] public string? BccList { get; set; }
+    [Column("subject"), StringLength(1000)] public string? Subject { get; set; }
+    [Column("body")] public string Body { get; set; } = "";
+    [Column("created_at")] public DateTime CreatedAt { get; set; }
+    [Column("sent_at")] public DateTime? SentAt { get; set; }
+    [Column("status"), StringLength(12)] public string? Status { get; set; }
+    [Column("content_type"), StringLength(20)] public string? ContentType { get; set; }
+}
