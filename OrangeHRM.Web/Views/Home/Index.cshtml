@@ -1,84 +1,176 @@
-@model DashboardStats
-@{ ViewData["Title"] = "Dashboard"; }
+@model DashboardData
+@inject UserAccess Access
+@{
+    ViewData["Title"] = "Dashboard";
+    string[] days = { "Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min" };
+    var quick = new List<(string Screen, string Icon, string Label, string Controller, string Action)>
+    {
+        ("assignLeave", "bi-calendar-plus", "Assign Leave", "Leave", "Apply"),
+        ("viewLeaveList", "bi-list-check", "Leave List", "Leave", "Index"),
+        ("viewEmployeeTimesheet", "bi-stopwatch", "Timesheets", "Timesheet", "Employee"),
+        ("applyLeave", "bi-calendar2-week", "Apply Leave", "Leave", "Apply"),
+        ("viewMyLeaveList", "bi-calendar3", "My Leave", "Leave", "Index"),
+        ("viewMyTimesheet", "bi-clock-history", "My Timesheet", "Timesheet", "My"),
+    };
+    var visibleQuick = new List<(string Screen, string Icon, string Label, string Controller, string Action)>();
+    foreach (var q in quick) if (await Access.CanAsync(q.Screen) && visibleQuick.All(v => v.Label != q.Label)) visibleQuick.Add(q);
+    // Assign Leave & Apply Leave sama-sama ke Leave/Apply: tampilkan salah satu
+    if (visibleQuick.Any(v => v.Label == "Assign Leave")) visibleQuick.RemoveAll(v => v.Label == "Apply Leave");
+}
 <h3 class="mb-1">Dashboard</h3>
 <p class="text-muted">Selamat datang, @User.GetDisplayName()!</p>
 
+@if (Model.Stats is { } stats)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card text-bg-primary p-3"><div class="small"><i class="bi bi-people"></i> Total Employees</div><div class="display-6">@stats.TotalEmployees</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card text-bg-success p-3"><div class="small"><i class="bi bi-calendar-check"></i> On Leave Today</div><div class="display-6">@stats.OnLeaveToday</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card text-bg-warning p-3"><div class="small"><i class="bi bi-clock"></i> Punched In Today</div><div class="display-6">@stats.PunchedInToday</div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card text-bg-info p-3"><div class="small"><i class="bi bi-briefcase"></i> Open Vacancies</div><div class="display-6">@stats.OpenVacancies</div></div></div>
+    </div>
+}
+
 <div class="row g-3">
-    <div class="col-sm-6 col-xl-3">
-        <div class="card stat-card text-bg-primary p-3">
-            <div class="small"><i class="bi bi-people"></i> Total Employees</div>
-            <div class="display-6">@Model.TotalEmployees</div>
+    @if (Model.TimeAtWork is { } t)
+    {
+        var max = Math.Max(8m, t.WeekHours.Max());
+        <div class="col-lg-4">
+            <div class="card p-3 h-100">
+                <h6><i class="bi bi-alarm"></i> Time at Work</h6>
+                <div class="d-flex align-items-center mb-2">
+                    <div>
+                        <div class="fw-semibold">@(t.State == AttendanceRecord.StatePunchedIn ? "Punched In" : "Punched Out")</div>
+                        @if (t.PunchedInAt is not null) { <div class="small text-muted">sejak @Fmt.DateAndTime(t.PunchedInAt)</div> }
+                    </div>
+                    <div class="ms-auto text-end"><div class="fs-4">@t.TodayHours.ToString("0.0")</div><div class="small text-muted">jam hari ini</div></div>
+                </div>
+                <div class="d-flex align-items-end gap-1" style="height: 90px">
+                    @for (var i = 0; i < 7; i++)
+                    {
+                        var h = t.WeekHours[i];
+                        <div class="flex-fill text-center small">
+                            <div class="bg-primary rounded-top mx-auto" style="width: 70%; height: @((int)(h / max * 70))px" title="@h.ToString("0.##") jam"></div>
+                            <div class="text-muted">@days[i]</div>
+                        </div>
+                    }
+                </div>
+                <div class="small text-muted mt-1">Minggu ini (mulai @Fmt.Date(t.WeekStart)): <b>@t.WeekTotal.ToString("0.0") jam</b></div>
+                <a asp-controller="Attendance" asp-action="Index" class="small mt-2">Punch In/Out »</a>
+            </div>
         </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="card stat-card text-bg-success p-3">
-            <div class="small"><i class="bi bi-calendar-check"></i> On Leave Today</div>
-            <div class="display-6">@Model.OnLeaveToday</div>
+    }
+
+    @if (Model.MyActions is { } a)
+    {
+        <div class="col-lg-4">
+            <div class="card p-3 h-100">
+                <h6><i class="bi bi-check2-square"></i> My Actions</h6>
+                @if (a.Total == 0) { <p class="text-muted small mb-0">Tidak ada pekerjaan yang menunggu.</p> }
+                <ul class="list-unstyled mb-0">
+                    @if (a.LeaveToApprove > 0) { <li class="py-1"><a asp-controller="Leave" asp-action="Index">(@a.LeaveToApprove) Leave Request menunggu persetujuan</a></li> }
+                    @if (a.TimesheetsToApprove > 0) { <li class="py-1"><a asp-controller="Timesheet" asp-action="Employee">(@a.TimesheetsToApprove) Timesheet menunggu persetujuan</a></li> }
+                    @if (a.ClaimsToApprove > 0) { <li class="py-1"><a asp-controller="Claim" asp-action="Employee" asp-route-Status="SUBMITTED">(@a.ClaimsToApprove) Claim menunggu persetujuan</a></li> }
+                    @if (a.ReviewsToEvaluate > 0) { <li class="py-1"><a asp-controller="Performance" asp-action="Index" asp-route-mode="employee">(@a.ReviewsToEvaluate) Performance Review untuk dinilai</a></li> }
+                    @if (a.SelfReviews > 0) { <li class="py-1"><a asp-controller="Performance" asp-action="Index" asp-route-mode="my">(@a.SelfReviews) Self Review belum selesai</a></li> }
+                    @if (a.CandidatesToInterview > 0) { <li class="py-1"><a asp-controller="Recruitment" asp-action="Index" asp-route-Status="INTERVIEW SCHEDULED">(@a.CandidatesToInterview) Kandidat untuk di-interview</a></li> }
+                </ul>
+            </div>
         </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="card stat-card text-bg-warning p-3">
-            <div class="small"><i class="bi bi-clock"></i> Punched In Today</div>
-            <div class="display-6">@Model.PunchedInToday</div>
+    }
+
+    @if (visibleQuick.Count > 0)
+    {
+        <div class="col-lg-4">
+            <div class="card p-3 h-100">
+                <h6><i class="bi bi-lightning"></i> Quick Launch</h6>
+                <div class="row g-2 text-center">
+                    @foreach (var q in visibleQuick)
+                    {
+                        <div class="col-4">
+                            <a asp-controller="@q.Controller" asp-action="@q.Action" class="d-block p-2 rounded border text-decoration-none small">
+                                <i class="bi @q.Icon fs-4 d-block"></i>@q.Label
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
         </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="card stat-card text-bg-info p-3">
-            <div class="small"><i class="bi bi-briefcase"></i> Open Vacancies</div>
-            <div class="display-6">@Model.OpenVacancies</div>
+    }
+
+    @if (Model.Buzz is { } buzz)
+    {
+        <div class="col-lg-4">
+            <div class="card p-3 h-100">
+                <h6><i class="bi bi-megaphone"></i> Buzz Latest Posts</h6>
+                @foreach (var b in buzz)
+                {
+                    <a asp-controller="Buzz" asp-action="Post" asp-route-id="@b.ShareId" class="d-block text-decoration-none text-body border-bottom py-2">
+                        <div class="small"><b>@b.AuthorName</b> <span class="text-muted">@Fmt.DateAndTime(b.Time)</span></div>
+                        <div class="small text-truncate">@(b.IsShare ? (b.ShareText ?? "membagikan post " + b.PostAuthorName) : b.PostText ?? "(foto)")</div>
+                    </a>
+                }
+                @if (buzz.Count == 0) { <p class="text-muted small mb-0">Belum ada post.</p> }
+                <a asp-controller="Buzz" asp-action="Index" class="small mt-2">Buka Buzz »</a>
+            </div>
         </div>
-    </div>
+    }
+
+    @if (Model.OnLeaveToday is { } leave)
+    {
+        <div class="col-lg-4">
+            <div class="card p-3 h-100">
+                <h6><i class="bi bi-person-dash"></i> Employees on Leave Today</h6>
+                @foreach (var l in leave)
+                {
+                    <div class="border-bottom py-1 small">
+                        <b>@l.Name</b> <span class="text-muted">@l.JobTitle</span>
+                        <div>@l.LeaveType · @(l.LengthDays >= 1 ? "Full Day" : l.StartTime is not null ? $"{l.StartTime:hh\\:mm} - {l.EndTime:hh\\:mm}" : "Half Day")</div>
+                    </div>
+                }
+                @if (leave.Count == 0) { <p class="text-muted small mb-0">Tidak ada employee yang cuti hari ini.</p> }
+            </div>
+        </div>
+    }
+
+    @if (Model.BySubunit is { } sub)
+    {
+        <div class="col-lg-4"><partial name="_Distribution" model='("Employee Distribution by Sub Unit", sub)' /></div>
+    }
+    @if (Model.ByLocation is { } loc)
+    {
+        <div class="col-lg-4"><partial name="_Distribution" model='("Employee Distribution by Location", loc)' /></div>
+    }
 </div>
 
-@* Detail absensi & cuti per employee hanya untuk Admin *@
-@if (User.IsAdmin())
+@if (Model.Stats is { } s2 && (s2.RecentAttendance.Count > 0 || s2.PendingLeaves.Count > 0))
 {
-    <div class="row g-3 mt-2">
+    <div class="row g-3 mt-1">
         <div class="col-lg-6">
             <div class="card p-3 h-100">
-                <h5>Recent Attendance</h5>
-                @if (Model.RecentAttendance.Count == 0)
-                {
-                    <p class="text-muted mb-0">Belum ada data absensi.</p>
-                }
-                else
-                {
-                    <table class="table table-sm mb-0">
-                        <thead><tr><th>Employee</th><th>Punch In</th><th>Punch Out</th><th>Note</th></tr></thead>
-                        <tbody>
-                        @foreach (var a in Model.RecentAttendance)
-                        {
-                            <tr>
-                                <td>@a.EmployeeName</td>
-                                <td>@Fmt.DateAndTime(a.PunchInUserTime)</td>
-                                <td>@(a.PunchOutUserTime?.ToString("HH:mm") ?? "-")</td>
-                                <td>@(a.PunchInNote ?? "-")</td>
-                            </tr>
-                        }
-                        </tbody>
-                    </table>
-                }
+                <h6>Recent Attendance</h6>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Employee</th><th>Punch In</th><th>Punch Out</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in s2.RecentAttendance)
+                    {
+                        <tr><td>@r.EmployeeName</td><td>@Fmt.DateAndTime(r.PunchInUserTime)</td><td>@(r.PunchOutUserTime?.ToString("HH:mm") ?? "-")</td></tr>
+                    }
+                    </tbody>
+                </table>
             </div>
         </div>
         <div class="col-lg-6">
             <div class="card p-3 h-100">
-                <h5>Pending Leave Requests</h5>
-                @if (Model.PendingLeaves.Count == 0)
-                {
-                    <p class="text-muted mb-0">Tidak ada cuti yang menunggu persetujuan.</p>
-                }
-                else
-                {
-                    <ul class="list-group list-group-flush">
-                        @foreach (var l in Model.PendingLeaves)
-                        {
-                            <li class="list-group-item px-0">
-                                <strong>@l.EmployeeName</strong> – @l.LeaveTypeName
-                                <span class="text-muted">(@Fmt.Date(l.FromDate)@(l.ToDate != l.FromDate ? " s/d " + Fmt.Date(l.ToDate) : ""), @l.TotalDays.ToString("0.##") hari)</span>
-                            </li>
-                        }
-                    </ul>
-                }
+                <h6>Pending Leave Requests</h6>
+                <ul class="list-group list-group-flush">
+                    @foreach (var l in s2.PendingLeaves)
+                    {
+                        <li class="list-group-item px-0 small">
+                            <a asp-controller="Leave" asp-action="Detail" asp-route-id="@l.Id"><strong>@l.EmployeeName</strong></a> – @l.LeaveTypeName
+                            <span class="text-muted">(@Fmt.Date(l.FromDate)@(l.ToDate != l.FromDate ? " s/d " + Fmt.Date(l.ToDate) : ""), @l.TotalDays.ToString("0.##") hari)</span>
+                        </li>
+                    }
+                </ul>
             </div>
         </div>
     </div>

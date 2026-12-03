@@ -80,6 +80,22 @@
                         {
                             <li class="nav-item"><a class="nav-link @Active("Performance", "Kpi", "Tracker")" asp-controller="Performance" asp-action="Index"><i class="bi bi-graph-up-arrow"></i> Performance</a></li>
                         }
+                        @if (await Access.CanAnyAsync("viewClaim", "viewAssignClaim", "viewEvents", "viewExpense"))
+                        {
+                            <li class="nav-item"><a class="nav-link @Active("Claim")" asp-controller="Claim" asp-action="@(await Access.CanAsync("viewClaim") ? "My" : await Access.CanAsync("viewAssignClaim") ? "Employee" : "Events")"><i class="bi bi-receipt"></i> Claim</a></li>
+                        }
+                        @if (await Access.CanAsync("viewBuzz"))
+                        {
+                            <li class="nav-item"><a class="nav-link @Active("Buzz")" asp-controller="Buzz" asp-action="Index"><i class="bi bi-megaphone"></i> Buzz</a></li>
+                        }
+                        @if (await Access.CanAsync("viewDirectory"))
+                        {
+                            <li class="nav-item"><a class="nav-link @Active("Directory")" asp-controller="Directory" asp-action="Index"><i class="bi bi-person-lines-fill"></i> Directory</a></li>
+                        }
+                        @if (await Access.CanAsync("viewMaintenanceModule"))
+                        {
+                            <li class="nav-item"><a class="nav-link @Active("Maintenance")" asp-controller="Maintenance" asp-action="Index"><i class="bi bi-tools"></i> Maintenance</a></li>
+                        }
                         @* Salary employee lain: butuh hak baca salary_details untuk data orang lain (self = false) *@
                         @if (await Access.CanAsync("viewEmployeeList") && await Access.CanAsync("viewSalaryList")
                              && (await Access.DataGroupAsync("salary_details", null)).Read)

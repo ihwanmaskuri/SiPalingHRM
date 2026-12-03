@@ -1,0 +1,29 @@
+@model List<CandidateListItem>
+@{
+    ViewData["Title"] = "Purge Candidate Records";
+    int? vacancyId = ViewBag.VacancyId;
+}
+<partial name="_MaintenanceNav" />
+<div class="alert alert-warning small">Semua kandidat pada vacancy terpilih (beserta resume, interview, dan riwayat) akan dihapus permanen.</div>
+<form method="get" class="d-flex gap-2 mb-3" style="max-width: 480px">
+    <select name="vacancyId" asp-items="ViewBag.Vacancies" class="form-select form-select-sm" onchange="this.form.submit()" required><option value="">-- Select Vacancy --</option></select>
+</form>
+@if (vacancyId is int v)
+{
+    <div class="card mb-2">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Candidate</th><th>Email</th><th>Status</th><th>Date of Application</th></tr></thead>
+            <tbody>
+            @foreach (var c in Model) { <tr><td>@c.Name</td><td>@c.Email</td><td>@c.Status</td><td>@Fmt.Date(c.DateOfApplication)</td></tr> }
+            @if (Model.Count == 0) { <tr><td colspan="4" class="text-center text-muted py-3">Tidak ada kandidat.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count > 0)
+    {
+        <form asp-action="PurgeCandidates" method="post" onsubmit="return confirm('Purge @Model.Count kandidat? Tindakan ini permanen.');">
+            <input type="hidden" name="vacancyId" value="@v" />
+            <button class="btn btn-danger btn-sm">Purge All</button>
+        </form>
+    }
+}

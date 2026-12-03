@@ -1,0 +1,72 @@
+@model List<ClaimTypeItem>
+@{
+    var events = (string)ViewBag.Kind == "events";
+    ViewData["Title"] = events ? "Events" : "Expense Types";
+    var canSave = ViewBag.CanSave == true;
+    var saveAction = events ? "SaveEvent" : "SaveExpenseType";
+}
+<partial name="_ClaimNav" />
+<div class="row g-3">
+    @if (canSave)
+    {
+        <div class="col-lg-4">
+            <div class="card p-3">
+                <h6 id="formTitle">Add @(events ? "Event" : "Expense Type")</h6>
+                <form asp-action="@saveAction" method="post" id="typeForm">
+                    <input type="hidden" name="id" value="0" />
+                    <input name="name" maxlength="100" class="form-control mb-2" placeholder="Name" required />
+                    <textarea name="description" maxlength="1000" rows="3" class="form-control mb-2" placeholder="Description"></textarea>
+                    <div class="form-check form-switch mb-2">
+                        <input type="checkbox" name="active" value="true" class="form-check-input" id="active" checked />
+                        <input type="hidden" name="active" value="false" />
+                        <label for="active" class="form-check-label">Active</label>
+                    </div>
+                    <button class="btn btn-primary btn-sm">Save</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetForm()">Reset</button>
+                </form>
+            </div>
+        </div>
+    }
+    <div class="col">
+        <form asp-action="@(events ? "DeleteEvents" : "DeleteExpenseTypes")" method="post" onsubmit="return confirm('Hapus data terpilih?');">
+        <div class="card">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr>@if (canSave) { <th style="width: 28px"></th> }<th>Name</th><th>Description</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        @if (canSave) { <td><input type="checkbox" name="ids" value="@t.Id" class="form-check-input" /></td> }
+                        <td>@t.Name</td>
+                        <td class="small">@t.Description</td>
+                        <td>@(t.Active ? "Active" : "Inactive")</td>
+                        <td class="text-end">
+                            @if (canSave)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-warning" data-id="@t.Id" data-name="@t.Name" data-desc="@t.Description" data-active="@t.Active.ToString().ToLowerInvariant()" onclick="editType(this)"><i class="bi bi-pencil"></i></button>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-4">Belum ada data.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+        @if (canSave && Model.Count > 0) { <button class="btn btn-sm btn-outline-danger mt-2"><i class="bi bi-trash"></i> Delete Selected</button> }
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        function editType(b) {
+            const f = document.getElementById('typeForm').elements;
+            f['id'].value = b.dataset.id; f['name'].value = b.dataset.name; f['description'].value = b.dataset.desc || '';
+            document.getElementById('active').checked = b.dataset.active === 'true';
+            document.getElementById('formTitle').textContent = 'Edit';
+        }
+        function resetForm() {
+            const f = document.getElementById('typeForm');
+            f.reset(); f.elements['id'].value = 0; document.getElementById('formTitle').textContent = 'Add';
+        }
+    </script>
+}

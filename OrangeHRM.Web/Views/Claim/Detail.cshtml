@@ -1,0 +1,115 @@
+@model ClaimDetail
+@{
+    ViewData["Title"] = "Claim " + Model.Request.ReferenceId;
+    var actions = (List<int>)ViewBag.Actions;
+    var editable = ViewBag.Editable == true;
+    var r = Model.Request;
+}
+<partial name="_ClaimNav" />
+<div class="card p-3 mb-3">
+    <div class="d-flex align-items-start">
+        <div>
+            <h5 class="mb-1">Claim @r.ReferenceId</h5>
+            <div class="small text-muted">@Model.EmployeeName · @Model.EventName · @r.CurrencyId @(Model.CurrencyName is null ? "" : "(" + Model.CurrencyName + ")")</div>
+        </div>
+        <span class="badge bg-primary ms-auto fs-6">@r.Status</span>
+    </div>
+    <dl class="row small mt-3 mb-0">
+        <dt class="col-sm-3">Created</dt><dd class="col-sm-9">@Fmt.DateAndTime(r.CreatedDate)</dd>
+        <dt class="col-sm-3">Submitted</dt><dd class="col-sm-9">@Fmt.DateAndTime(r.SubmittedDate)</dd>
+        <dt class="col-sm-3">Remarks</dt><dd class="col-sm-9" style="white-space: pre-wrap">@r.Description</dd>
+    </dl>
+</div>
+
+<div class="card p-3 mb-3">
+    <h6>Expenses</h6>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Expense Type</th><th>Date</th><th>Note</th><th class="text-end">Amount (@r.CurrencyId)</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var x in Model.Expenses)
+        {
+            <tr>
+                <td>@x.ExpenseType</td>
+                <td>@Fmt.Date(x.Date)</td>
+                <td class="small">@x.Note</td>
+                <td class="text-end">@x.Amount.ToString("N2")</td>
+                <td class="text-end">
+                    @if (editable)
+                    {
+                        <form asp-action="DeleteExpense" method="post" class="d-inline" onsubmit="return confirm('Hapus expense ini?');">
+                            <input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="expenseId" value="@x.Id" />
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Expenses.Count == 0) { <tr><td colspan="5" class="text-center text-muted">Belum ada expense.</td></tr> }
+        </tbody>
+        <tfoot class="table-light"><tr><th colspan="3">Total</th><th class="text-end">@Model.Total.ToString("N2")</th><th></th></tr></tfoot>
+    </table>
+    @if (editable)
+    {
+        <form asp-action="SaveExpense" method="post" class="row g-2 align-items-end">
+            <input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="expenseId" value="0" />
+            <div class="col-md-3"><label class="form-label small mb-0">Expense Type</label>
+                <select name="expenseTypeId" asp-items="ViewBag.ExpenseTypes" class="form-select form-select-sm" required><option value="">-- Select --</option></select></div>
+            <div class="col-md-2"><label class="form-label small mb-0">Date</label><input type="date" name="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" required /></div>
+            <div class="col-md-2"><label class="form-label small mb-0">Amount</label><input type="number" name="amount" step="0.01" min="0.01" class="form-control form-control-sm" required /></div>
+            <div class="col-md-3"><label class="form-label small mb-0">Note</label><input name="note" maxlength="1000" class="form-control form-control-sm" /></div>
+            <div class="col-auto"><button class="btn btn-sm btn-outline-primary">Add Expense</button></div>
+        </form>
+    }
+</div>
+
+<div class="card p-3 mb-3">
+    <h6>Attachments</h6>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>File</th><th>Description</th><th>Size</th><th>Added By</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var a in Model.Attachments)
+        {
+            <tr>
+                <td><a asp-action="Attachment" asp-route-id="@r.Id" asp-route-attachId="@a.Id"><i class="bi bi-paperclip"></i> @a.FileName</a></td>
+                <td class="small">@a.Description</td>
+                <td>@((a.Size ?? 0) / 1024) KB</td>
+                <td>@a.AttachedBy</td>
+                <td>@Fmt.Date(a.AttachedTime)</td>
+                <td class="text-end">
+                    @if (editable)
+                    {
+                        <form asp-action="DeleteAttachment" method="post" class="d-inline" onsubmit="return confirm('Hapus lampiran ini?');">
+                            <input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="attachId" value="@a.Id" />
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Attachments.Count == 0) { <tr><td colspan="6" class="text-center text-muted">Belum ada lampiran.</td></tr> }
+        </tbody>
+    </table>
+    @if (editable)
+    {
+        <form asp-action="Upload" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+            <input type="hidden" name="id" value="@r.Id" />
+            <div class="col-md-4"><input type="file" name="file" class="form-control form-control-sm" required /></div>
+            <div class="col-md-5"><input name="description" maxlength="200" placeholder="Description" class="form-control form-control-sm" /></div>
+            <div class="col-auto"><button class="btn btn-sm btn-outline-primary">Upload</button></div>
+            <div class="col-12 form-text">Maksimal 1 MB.</div>
+        </form>
+    }
+</div>
+
+@if (actions.Count > 0)
+{
+    <form asp-action="Action" method="post" class="d-flex flex-wrap gap-2">
+        <input type="hidden" name="id" value="@r.Id" />
+        @foreach (var a in actions)
+        {
+            var css = a switch { ClaimAction.Reject or ClaimAction.Cancel => "btn-outline-danger", ClaimAction.Pay => "btn-success", ClaimAction.Approve => "btn-primary", _ => "btn-primary" };
+            <button name="act" value="@a" class="btn @css" onclick="return confirm('@ClaimAction.Label(a) claim ini?');">@ClaimAction.Label(a)</button>
+        }
+    </form>
+}
+<a asp-action="@(ViewBag.Mine == true ? "My" : "Employee")" class="btn btn-outline-secondary mt-3">Back</a>

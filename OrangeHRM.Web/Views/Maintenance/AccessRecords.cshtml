@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = "Access Records"; }
+<partial name="_MaintenanceNav" />
+<div class="card p-4" style="max-width: 560px">
+    <h6>Download Personal Data</h6>
+    <p class="small text-muted">Unduh seluruh data pribadi seorang employee (JSON) untuk permintaan akses data.</p>
+    <form asp-action="AccessRecords" method="post">
+        <select name="empNumber" asp-items="ViewBag.Employees" class="form-select mb-2" required><option value="">-- Select Employee --</option></select>
+        <button class="btn btn-primary btn-sm"><i class="bi bi-download"></i> Download</button>
+    </form>
+</div>

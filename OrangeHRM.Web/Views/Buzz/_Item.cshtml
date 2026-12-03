@@ -1,0 +1,71 @@
+@model BuzzItem
+@{
+    int? me = ViewBag.Me;
+    var isAdmin = ViewBag.IsAdmin == true;
+    var detail = ViewData["Detail"] as bool? == true;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="card p-3 mb-3">
+    <div class="d-flex align-items-start gap-2">
+        <div class="flex-grow-1">
+            <div class="fw-semibold">@Model.AuthorName @if (Model.IsShare) { <span class="fw-normal text-muted small">membagikan post @Model.PostAuthorName</span> }</div>
+            <div class="small text-muted">@Model.AuthorJobTitle · @Fmt.DateAndTime(Model.Time) @(Model.Edited ? "(edited)" : "")</div>
+        </div>
+        @if (me == Model.EmpNumber || isAdmin)
+        {
+            <div class="dropdown">
+                <button class="btn btn-sm btn-light" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    @if (me == Model.EmpNumber) { <li><a class="dropdown-item" asp-action="Post" asp-route-id="@Model.ShareId" asp-route-edit="true">Edit</a></li> }
+                    <li>
+                        <form asp-action="Delete" method="post" onsubmit="return confirm('@(Model.IsShare ? "Hapus share ini?" : "Hapus post ini beserta semua share & komentarnya?")');">
+                            <input type="hidden" name="id" value="@Model.ShareId" /><button class="dropdown-item text-danger">Delete</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        }
+    </div>
+    @if (Model.IsShare && !string.IsNullOrEmpty(Model.ShareText)) { <div class="mt-2" style="white-space: pre-wrap">@Model.ShareText</div> }
+    <div class="@(Model.IsShare ? "border rounded p-2 mt-2 bg-light" : "mt-2")">
+        @if (Model.IsShare) { <div class="small text-muted mb-1">@Model.PostAuthorName · @Fmt.DateAndTime(Model.PostTime)</div> }
+        @if (!string.IsNullOrEmpty(Model.PostText)) { <div style="white-space: pre-wrap">@Model.PostText</div> }
+        @if (Model.PhotoIds.Count > 0)
+        {
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                @foreach (var p in Model.PhotoIds)
+                {
+                    <a href="@Url.Action("Photo", new { id = p })" target="_blank"><img src="@Url.Action("Photo", new { id = p })" alt="" class="rounded" style="max-height: 220px; max-width: 100%" /></a>
+                }
+            </div>
+        }
+    </div>
+    <div class="d-flex align-items-center gap-2 mt-2 small">
+        @if (me is not null)
+        {
+            <form asp-action="Like" method="post" class="d-inline">
+                <input type="hidden" name="id" value="@Model.ShareId" /><input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button class="btn btn-sm @(Model.LikedByMe ? "btn-danger" : "btn-outline-danger")"><i class="bi @(Model.LikedByMe ? "bi-heart-fill" : "bi-heart")"></i> @Model.Likes</button>
+            </form>
+        }
+        else
+        {
+            <span><i class="bi bi-heart"></i> @Model.Likes</span>
+        }
+        <a asp-action="Post" asp-route-id="@Model.ShareId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chat"></i> @Model.Comments</a>
+        @if (me is not null && !detail)
+        {
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#share-@Model.ShareId"><i class="bi bi-share"></i> Share</button>
+        }
+    </div>
+    @if (me is not null && !detail)
+    {
+        <div class="collapse mt-2" id="share-@Model.ShareId">
+            <form asp-action="Share" method="post" class="d-flex gap-2">
+                <input type="hidden" name="id" value="@Model.ShareId" />
+                <input name="text" class="form-control form-control-sm" placeholder="Tulis sesuatu (opsional)" />
+                <button class="btn btn-sm btn-primary">Share</button>
+            </form>
+        </div>
+    }
+</div>
