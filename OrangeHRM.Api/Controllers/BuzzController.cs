@@ -13,7 +13,11 @@ public class BuzzController(IBuzzService buzz, UserAccess access) : ControllerBa
 {
     public record TextRequest(string? Text);
 
+    /// <summary>Feed Buzz (share terbaru/terpopuler) dengan halaman.</summary>
     /// <param name="sort">recent | likes | comments</param>
+    /// <param name="page">Nomor halaman (mulai 1).</param>
+    /// <param name="pageSize">Jumlah item per halaman (1–50).</param>
+    /// <param name="ct">Cancellation token.</param>
     [HttpGet("feed")]
     public async Task<IActionResult> Feed(string? sort, int page = 1, int pageSize = 10, CancellationToken ct = default)
     {
