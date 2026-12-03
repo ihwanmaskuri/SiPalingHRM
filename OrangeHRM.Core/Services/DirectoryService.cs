@@ -38,9 +38,9 @@ public class DirectoryService(OrangeHRMContext db) : IDirectoryService
             }).ToListAsync(ct);
         var ids = rows.Select(r => r.EmpNumber).ToList();
         var locations = await (from l in db.EmpLocations.AsNoTracking()
-                               join loc in db.Locations.AsNoTracking() on l.LocationId equals loc.Id
+                               join place in db.Locations.AsNoTracking() on l.LocationId equals place.Id
                                where ids.Contains(l.EmpNumber)
-                               select new { l.EmpNumber, loc.Name }).ToListAsync(ct);
+                               select new { l.EmpNumber, place.Name }).ToListAsync(ct);
         var photos = (await db.EmpPictures.AsNoTracking().Where(p => ids.Contains(p.EmpNumber)).Select(p => p.EmpNumber).ToListAsync(ct)).ToHashSet();
 
         return (rows.Select(r => new DirectoryEntry(r.EmpNumber,
