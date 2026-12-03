@@ -1,0 +1,24 @@
+@inject UserAccess Access
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Act(params string[] a) => ViewContext.RouteData.Values["controller"]?.ToString() == "Attendance" && a.Contains(action) ? "active" : "";
+}
+<h3>Attendance</h3>
+<ul class="nav nav-pills mb-3 gap-1">
+    @if (await Access.CanAnyAsync("viewMyAttendanceRecord", "viewAttendanceRecord"))
+    {
+        <li class="nav-item"><a class="nav-link @Act("Index", "Edit")" asp-controller="Attendance" asp-action="Index">Records</a></li>
+    }
+    @if (await Access.CanAsync("proxyPunchInPunchOut"))
+    {
+        <li class="nav-item"><a class="nav-link @Act("Proxy")" asp-controller="Attendance" asp-action="Proxy">Employee Punch In/Out</a></li>
+    }
+    @if (await Access.CanAnyAsync("displayAttendanceSummaryReportCriteria", "displayAttendanceSummaryReport"))
+    {
+        <li class="nav-item"><a class="nav-link @Act("Summary")" asp-controller="Attendance" asp-action="Summary">Attendance Summary</a></li>
+    }
+    @if (await Access.CanAsync("configure"))
+    {
+        <li class="nav-item"><a class="nav-link @Act("Configuration")" asp-controller="Attendance" asp-action="Configuration">Configuration</a></li>
+    }
+</ul>

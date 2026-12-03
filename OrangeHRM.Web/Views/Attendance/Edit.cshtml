@@ -1,0 +1,37 @@
+@model AttendanceRecord
+@{
+    ViewData["Title"] = "Edit Attendance Record";
+    var punchedOut = Model.State == AttendanceRecord.StatePunchedOut;
+    string Dt(DateTime? d) => d?.ToString("yyyy-MM-ddTHH:mm") ?? "";
+}
+<partial name="_AttendanceNav" />
+<div class="card p-4" style="max-width: 640px">
+    <h5>Edit Attendance Record · @ViewBag.EmployeeName</h5>
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <div class="mb-3">
+            <label class="form-label">Punch In <span class="text-muted small">(@Model.PunchInTimezoneName, UTC@(Model.PunchInTimeOffset))</span></label>
+            <input type="datetime-local" name="punchIn" value="@Dt(Model.PunchInUserTime)" class="form-control" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Punch In Note</label>
+            <textarea name="punchInNote" class="form-control" rows="2" maxlength="255">@Model.PunchInNote</textarea>
+        </div>
+        @if (punchedOut)
+        {
+            <div class="mb-3">
+                <label class="form-label">Punch Out</label>
+                <input type="datetime-local" name="punchOut" value="@Dt(Model.PunchOutUserTime)" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Punch Out Note</label>
+                <textarea name="punchOutNote" class="form-control" rows="2" maxlength="255">@Model.PunchOutNote</textarea>
+            </div>
+        }
+        else
+        {
+            <p class="small text-muted">Record ini masih PUNCHED IN; waktu punch out diisi saat punch out.</p>
+        }
+        <button class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

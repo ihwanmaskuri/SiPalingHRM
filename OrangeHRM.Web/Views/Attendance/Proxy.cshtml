@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Employee Punch In/Out";
+    var latest = ViewBag.Latest as AttendanceRecord;
+    var punchedIn = latest?.State == AttendanceRecord.StatePunchedIn;
+}
+<partial name="_AttendanceNav" />
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <form method="get">
+                <label class="form-label">Employee</label>
+                <select name="empNumber" asp-items="ViewBag.Employees" class="form-select mb-2" onchange="this.form.submit()" required><option value="">-- Select --</option></select>
+            </form>
+        </div>
+    </div>
+    @if (ViewBag.EmpNumber is int emp)
+    {
+        <div class="col-lg-5">
+            <div class="card p-4">
+                <h5>@(punchedIn ? "Punch Out" : "Punch In") · @ViewBag.EmployeeName</h5>
+                @if (punchedIn)
+                {
+                    <p class="small text-muted">Punch in: @Fmt.DateAndTime(latest!.PunchInUserTime) @latest.PunchInNote</p>
+                }
+                <form asp-action="Proxy" method="post">
+                    <input type="hidden" name="empNumber" value="@emp" />
+                    <input type="hidden" name="act" value="@(punchedIn ? "out" : "in")" />
+                    <label class="form-label">Date &amp; Time</label>
+                    <input type="datetime-local" name="at" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" class="form-control mb-2" required />
+                    <textarea name="note" class="form-control mb-3" rows="2" maxlength="255" placeholder="Note (optional)"></textarea>
+                    <button class="btn @(punchedIn ? "btn-danger" : "btn-success") w-100">@(punchedIn ? "Punch Out" : "Punch In")</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

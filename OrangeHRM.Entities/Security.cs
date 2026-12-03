@@ -93,6 +93,8 @@ public class ProjectAdmin
 {
     [Column("project_id")] public int ProjectId { get; set; }
     [Column("emp_number")] public int EmpNumber { get; set; }
+
+    public Employee? Employee { get; set; }
 }
 
 /// <summary>Role dinamis Reviewer (performance tracker): reviewer_id = emp_number.</summary>

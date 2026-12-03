@@ -1,0 +1,7 @@
+@model TimeReportFilter
+<div class="col-md-2"><label class="form-label small mb-0">From</label><input type="date" name="From" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+<div class="col-md-2"><label class="form-label small mb-0">To</label><input type="date" name="To" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+<div class="col-auto form-check ms-2 mb-1">
+    <input type="checkbox" class="form-check-input" name="ApprovedOnly" value="true" id="appr" @(Model.ApprovedOnly ? "checked" : "") />
+    <label for="appr" class="form-check-label small">Only include approved timesheets</label>
+</div>
