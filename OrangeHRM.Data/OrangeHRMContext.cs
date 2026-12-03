@@ -34,6 +34,10 @@ public class OrangeHRMContext : DbContext
     public DbSet<EmpAttachment> EmpAttachments => Set<EmpAttachment>();
     public DbSet<EmpPicture> EmpPictures => Set<EmpPicture>();
     public DbSet<CustomField> CustomFields => Set<CustomField>();
+    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<SelectedDisplayField> SelectedDisplayFields => Set<SelectedDisplayField>();
+    public DbSet<SelectedDisplayFieldGroup> SelectedDisplayFieldGroups => Set<SelectedDisplayFieldGroup>();
+    public DbSet<SelectedFilterField> SelectedFilterFields => Set<SelectedFilterField>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<ConfigEntry> Config => Set<ConfigEntry>();
     public DbSet<OrganizationInfo> OrganizationInfos => Set<OrganizationInfo>();
@@ -136,6 +140,13 @@ public class OrangeHRMContext : DbContext
         b.Entity<EmpTermination>().HasOne(x => x.Reason).WithMany().HasForeignKey(x => x.ReasonId).OnDelete(DeleteBehavior.ClientSetNull);
         b.Entity<TerminationReason>().Property(x => x.Name).IsRequired(false);
         b.Entity<EmpAttachment>().HasKey(x => new { x.EmpNumber, x.AttachId });
+        b.Entity<Report>(e =>
+        {
+            e.HasMany(x => x.DisplayFields).WithOne().HasForeignKey(x => x.ReportId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.DisplayFieldGroups).WithOne().HasForeignKey(x => x.ReportId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.FilterFields).WithOne().HasForeignKey(x => x.ReportId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<SelectedFilterField>().HasKey(x => new { x.ReportId, x.FilterFieldId });
         b.Entity<EmpAttachment>().Property(x => x.AttachId).ValueGeneratedNever();
 
         b.Entity<User>(e =>

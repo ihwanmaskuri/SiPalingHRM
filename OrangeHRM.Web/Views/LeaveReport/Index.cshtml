@@ -1,0 +1,65 @@
+@model List<LeaveReportRow>?
+@{
+    ViewData["Title"] = "Leave Report";
+    string by = ViewBag.By;
+    var filter = (LeaveReportFilter)ViewBag.Filter;
+    var period = (LeavePeriod)ViewBag.Period;
+    var canOthers = ViewBag.CanOthers == true;
+}
+<h3>Leave</h3>
+<partial name="_LeaveNav" />
+<h4>Leave Entitlements and Usage Report</h4>
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        @if (canOthers)
+        {
+            <div class="col-md-2">
+                <label class="form-label small">Generate For</label>
+                <select name="by" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="type" selected="@(by == "type")">Leave Type</option>
+                    <option value="employee" selected="@(by == "employee")">Employee</option>
+                </select>
+            </div>
+        }
+        @if (by == "type")
+        {
+            <div class="col-md-2"><label class="form-label small">Leave Type *</label><select name="leaveTypeId" asp-items="ViewBag.LeaveTypes" class="form-select form-select-sm" required><option value="">-- Select --</option></select></div>
+            <div class="col-md-2"><label class="form-label small">Location</label><select name="LocationId" asp-items="ViewBag.Locations" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+            <div class="col-md-2"><label class="form-label small">Sub Unit</label><select name="SubunitId" asp-items="ViewBag.Subunits" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+            <div class="col-md-2"><label class="form-label small">Job Title</label><select name="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+            <div class="col-md-2 form-check ms-2 mb-1"><input class="form-check-input" type="checkbox" name="IncludePast" value="true" id="past" checked="@filter.IncludePast" /><label class="form-check-label small" for="past">Include Past Employees</label></div>
+        }
+        else if (canOthers)
+        {
+            <div class="col-md-3"><label class="form-label small">Employee *</label><select name="empNumber" asp-items="ViewBag.Employees" class="form-select form-select-sm" required><option value="">-- Select --</option></select></div>
+        }
+        <div class="col-md-2"><label class="form-label small">Leave Period</label><select name="period" asp-items="ViewBag.Periods" class="form-select form-select-sm"></select></div>
+        <div class="col-auto"><button class="btn btn-sm btn-primary">View</button></div>
+    </div>
+</form>
+@if (Model is not null)
+{
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">@ViewBag.Title2 · periode @Fmt.Date(period.Start) – @Fmt.Date(period.End)</h6>
+        <a href="@(Context.Request.Path + Context.Request.QueryString + "&export=true")" class="btn btn-sm btn-success"><i class="bi bi-filetype-csv"></i> Export CSV</a>
+    </div>
+    <div class="card">
+        <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>@(by == "type" ? "Employee" : "Leave Type")</th><th class="text-end">Entitlements (Days)</th><th class="text-end">Pending Approval (Days)</th><th class="text-end">Scheduled (Days)</th><th class="text-end">Taken (Days)</th><th class="text-end">Balance (Days)</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Name</td>
+                    <td class="text-end">@r.Entitled.ToString("0.##")</td>
+                    <td class="text-end">@r.Pending.ToString("0.##")</td>
+                    <td class="text-end">@r.Scheduled.ToString("0.##")</td>
+                    <td class="text-end">@r.Taken.ToString("0.##")</td>
+                    <td class="text-end fw-semibold @(r.Balance < 0 ? "text-danger" : "")">@r.Balance.ToString("0.##")</td>
+                </tr>
+            }
+            @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+}

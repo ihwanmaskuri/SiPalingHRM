@@ -48,6 +48,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILeavePeriodService, LeavePeriodService>();
         services.AddScoped<ILeaveEntitlementService, LeaveEntitlementService>();
         services.AddScoped<ILeaveConfigService, LeaveConfigService>();
+        services.AddScoped<IPimReportService, PimReportService>();
+        services.AddScoped<ILeaveReportService, LeaveReportService>();
         return services;
     }
 }
