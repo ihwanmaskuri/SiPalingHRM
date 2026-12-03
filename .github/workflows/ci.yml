@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [development, master, main]
+  pull_request:
+    branches: [development, master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore SipalingHRM.slnx
+
+      - name: Build
+        run: dotnet build SipalingHRM.slnx --configuration Release --no-restore
+
+      - name: Unit tests
+        run: dotnet test OrangeHRM.Tests/OrangeHRM.Tests.csproj --configuration Release --no-build --logger trx --results-directory TestResults
+
+      # Test integrasi hanya berjalan bila secret ORANGEHRM_TEST_DB diisi (connection string SQL Server test
+      # yang berisi skema orangehrm_db). Tanpa secret, semua test integrasi otomatis di-skip.
+      - name: Integration tests (SQL Server)
+        env:
+          ORANGEHRM_TEST_DB: ${{ secrets.ORANGEHRM_TEST_DB }}
+        run: dotnet test OrangeHRM.IntegrationTests/OrangeHRM.IntegrationTests.csproj --configuration Release --no-build --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults

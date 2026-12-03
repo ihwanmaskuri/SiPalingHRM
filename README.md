@@ -67,6 +67,21 @@ Buka `http://localhost:5060/scalar` (hanya aktif di environment Development).
 2. Klik bagian **Authentication** → scheme **Bearer** → tempel token.
 3. Semua request berikutnya otomatis membawa header `Authorization: Bearer ...`.
 
+## Test & CI
+
+- Unit test (EF InMemory): `dotnet test OrangeHRM.Tests`.
+- Test integrasi ke SQL Server sungguhan: set environment variable `ORANGEHRM_TEST_DB` (connection string ke database
+  ber-skema `orangehrm_db`), lalu `dotnet test OrangeHRM.IntegrationTests`. Tanpa variabel itu semua test di-skip.
+  Isinya: kecocokan model EF ↔ skema (tabel, kolom, panjang, nullability), query 1 baris dari setiap entity, dan skenario
+  service (permission, timesheet, cuti) di dalam transaksi yang selalu di-rollback, jadi data tidak berubah.
+- CI: `.github/workflows/ci.yml` (build, unit test, test integrasi bila secret `ORANGEHRM_TEST_DB` diisi).
+
+## Audit log
+
+Setiap INSERT/UPDATE/DELETE lewat aplikasi dicatat ke `orangehrm_db.app_audit_log` (user, waktu, IP, kolom yang berubah;
+nilai password/secret/isi file disamarkan). Buat tabelnya sekali dengan `database/05_create_audit_log.sql`; selama tabel
+belum ada audit otomatis nonaktif. Matikan dengan `Audit:Enabled=false`. Lihat di **Admin → Audit Log** (khusus Admin).
+
 ## Hak akses
 
 | Role (`ohrm_user_role`) | Web |

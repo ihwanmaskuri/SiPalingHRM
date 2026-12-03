@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="OrangeHRM.Tests/OrangeHRM.Tests.csproj" />
+    <Project Path="OrangeHRM.IntegrationTests/OrangeHRM.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/database/">
     <File Path="database/README.md" />

@@ -1,0 +1,59 @@
+@model List<AuditLog>
+@{
+    ViewData["Title"] = "Audit Log";
+    var s = (AuditSearch)ViewBag.Search;
+    var tables = (List<string>)ViewBag.Tables;
+    int page = ViewBag.Page, pages = ViewBag.Pages;
+    string Badge(string a) => a switch { "INSERT" => "bg-success", "DELETE" => "bg-danger", _ => "bg-warning text-dark" };
+}
+<partial name="_AdminTabs" />
+<h3>Audit Log</h3>
+@if (ViewBag.Available != true)
+{
+    <div class="alert alert-warning">Tabel audit belum ada. Jalankan <code>database/05_create_audit_log.sql</code> di <code>db_orangehrm</code>; setelah itu perubahan data otomatis tercatat (cek ulang tiap 10 menit, atau restart aplikasi).</div>
+}
+<div class="card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-0">Table</label>
+            <select name="Table" class="form-select form-select-sm"><option value="">-- All --</option>
+                @foreach (var t in tables) { <option value="@t" selected="@(t == s.Table)">@t</option> }
+            </select></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Key</label><input name="Key" value="@s.Key" class="form-control form-control-sm" /></div>
+        <div class="col-md-2"><label class="form-label small mb-0">User</label><input name="User" value="@s.User" class="form-control form-control-sm" /></div>
+        <div class="col-md-1"><label class="form-label small mb-0">Action</label>
+            <select name="Action" class="form-select form-select-sm"><option value="">All</option>
+                @foreach (var a in new[] { "INSERT", "UPDATE", "DELETE" }) { <option value="@a" selected="@(a == s.Action)">@a</option> }
+            </select></div>
+        <div class="col-md-auto"><label class="form-label small mb-0">From</label><input type="date" name="From" value="@s.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        <div class="col-md-auto"><label class="form-label small mb-0">To</label><input type="date" name="To" value="@s.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        <div class="col-auto"><button class="btn btn-sm btn-primary">Search</button></div>
+    </form>
+</div>
+<p class="small text-muted">@ViewBag.Total record</p>
+<div class="card">
+    <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Table</th><th>Key</th><th>Changes</th><th>Request</th></tr></thead>
+        <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td class="text-nowrap small">@Fmt.DateAndTime(a.OccurredAt)</td>
+                <td class="small">@(a.UserName ?? "system")</td>
+                <td><span class="badge @Badge(a.Action)">@a.Action</span></td>
+                <td class="small">@a.TableName</td>
+                <td class="small"><a asp-action="Index" asp-route-Table="@a.TableName" asp-route-Key="@a.EntityKey">@a.EntityKey</a></td>
+                <td class="small" style="max-width: 520px"><details><summary class="text-truncate">@(a.Changes?.Length > 80 ? a.Changes[..80] + "…" : a.Changes)</summary><pre class="small mb-0" style="white-space: pre-wrap">@a.Changes</pre></details></td>
+                <td class="small text-muted">@a.RequestPath<div>@a.IpAddress</div></td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="7" class="text-center text-muted py-4">Tidak ada data.</td></tr> }
+        </tbody>
+    </table>
+</div>
+@if (pages > 1)
+{
+    <div class="d-flex justify-content-between mt-2">
+        @if (page > 1) { <a asp-action="Index" asp-all-route-data="@(new Dictionary<string, string?> { ["Table"] = s.Table, ["Key"] = s.Key, ["User"] = s.User, ["Action"] = s.Action, ["From"] = s.From?.ToString("yyyy-MM-dd"), ["To"] = s.To?.ToString("yyyy-MM-dd"), ["page"] = (page - 1).ToString() })" class="btn btn-sm btn-outline-secondary">« Newer</a> } else { <span></span> }
+        @if (page < pages) { <a asp-action="Index" asp-all-route-data="@(new Dictionary<string, string?> { ["Table"] = s.Table, ["Key"] = s.Key, ["User"] = s.User, ["Action"] = s.Action, ["From"] = s.From?.ToString("yyyy-MM-dd"), ["To"] = s.To?.ToString("yyyy-MM-dd"), ["page"] = (page + 1).ToString() })" class="btn btn-sm btn-outline-secondary">Older »</a> }
+    </div>
+}

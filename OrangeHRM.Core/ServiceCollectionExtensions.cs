@@ -11,7 +11,9 @@ public static class ServiceCollectionExtensions
     /// <summary>Daftarkan DbContext + seluruh service bisnis OrangeHRM.</summary>
     public static IServiceCollection AddOrangeHrmCore(this IServiceCollection services, string connectionString)
     {
-        services.AddOrangeHrmData(connectionString);
+        services.AddSingleton<Auditing.AuditState>();
+        services.AddSingleton<Auditing.AuditInterceptor>();
+        services.AddOrangeHrmData(connectionString, (sp, opt) => opt.AddInterceptors(sp.GetRequiredService<Auditing.AuditInterceptor>()));
         services.AddMemoryCache();
 
         // Hak akses berbasis ohrm_user_role_screen / ohrm_user_role_data_group
@@ -36,6 +38,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IDashboardWidgets, DashboardWidgets>();
         services.AddScoped<ITranslationService, TranslationService>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IPayrollService, PayrollService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IUserService, UserService>();
