@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using OrangeHRM.Core.Hosting;
 using System.Security.Claims;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Web.Infrastructure;
@@ -19,6 +21,7 @@ public class AccountController(IAuthService auth, ILogger<AccountController> log
     }
 
     [AllowAnonymous, HttpPost, ValidateAntiForgeryToken]
+    [EnableRateLimiting(HostingExtensions.LoginRateLimitPolicy)]
     public async Task<IActionResult> Login(LoginViewModel model, CancellationToken ct)
     {
         if (!ModelState.IsValid) return View(model);

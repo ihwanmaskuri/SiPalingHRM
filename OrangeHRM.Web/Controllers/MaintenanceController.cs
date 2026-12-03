@@ -2,6 +2,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.RateLimiting;
+using OrangeHRM.Core.Hosting;
 using OrangeHRM.Core.Security;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Web.Infrastructure;
@@ -25,7 +27,7 @@ public class MaintenanceController(IMaintenanceService maintenance, IRecruitment
     [HttpGet]
     public IActionResult Verify(string? returnUrl) => View(model: returnUrl);
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting(HostingExtensions.LoginRateLimitPolicy)]
     public async Task<IActionResult> Verify(string password, string? returnUrl, CancellationToken ct)
     {
         var user = User.Identity?.Name is { } name ? await auth.ValidateAsync(name, password ?? "", ct) : null;

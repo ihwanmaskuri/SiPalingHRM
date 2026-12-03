@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using OrangeHRM.Core.Hosting;
 using OrangeHRM.Api.Infrastructure;
 using OrangeHRM.Core.Services;
 
@@ -14,7 +16,7 @@ public class AuthController(IAuthService auth, JwtTokenService tokens) : Control
     public record LoginResponse(string AccessToken, DateTime ExpiresUtc, string UserName, string Role, IReadOnlyList<string> Roles, int? EmpNumber);
 
     /// <summary>Login dengan akun ohrm_user, menghasilkan JWT Bearer token.</summary>
-    [AllowAnonymous, HttpPost("login")]
+    [AllowAnonymous, HttpPost("login"), EnableRateLimiting(HostingExtensions.LoginRateLimitPolicy)]
     public async Task<ActionResult<LoginResponse>> Login(LoginRequest request, CancellationToken ct)
     {
         var user = await auth.ValidateAsync(request.UserName.Trim(), request.Password, ct);

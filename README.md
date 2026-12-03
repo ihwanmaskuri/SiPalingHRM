@@ -67,6 +67,11 @@ Buka `http://localhost:5060/scalar` (hanya aktif di environment Development).
 2. Klik bagian **Authentication** → scheme **Bearer** → tempel token.
 3. Semua request berikutnya otomatis membawa header `Authorization: Bearer ...`.
 
+## Deploy production
+
+Lihat [DEPLOY.md](DEPLOY.md): konfigurasi rahasia lewat environment variable (`ConnectionStrings__OrangeHRM`, `Jwt__Key`,
+`DataProtection__KeysPath`), IIS, HTTPS, health check `/health` & `/health/ready`, dan langkah upgrade.
+
 ## Test & CI
 
 - Unit test (EF InMemory): `dotnet test OrangeHRM.Tests`.
@@ -84,10 +89,9 @@ belum ada audit otomatis nonaktif. Matikan dengan `Audit:Enabled=false`. Lihat d
 
 ## Hak akses
 
-| Role (`ohrm_user_role`) | Web |
-|---|---|
-| Admin | Semua menu: PIM, Leave (approve/reject), Attendance (semua employee), Performance, Recruitment, Payroll, Admin |
-| Lainnya (ESS, dst.) | Dashboard, My Info, Leave milik sendiri, Attendance sendiri, Performance review sendiri |
+Mengikuti tabel role OrangeHRM (`ohrm_user_role_screen`, `ohrm_user_role_data_group`, workflow di
+`ohrm_workflow_state_machine`): role Admin/ESS dari akun user, plus role dinamis Supervisor, Hiring Manager, Interviewer,
+Project Admin, dan Reviewer yang dihitung dari data. Menu dan tombol hanya tampil bila user berhak.
 
 ## Setelah login pertama
 
@@ -97,6 +101,7 @@ fitur Leave dan Performance (employee perlu punya Job Title untuk dibuat review)
 ## Catatan & batasan saat ini
 
 - Skema database dikelola oleh script SQL di `database/`, **bukan** EF Migrations (aplikasi tidak memanggil `Migrate()`).
-- Cuti: weekend dari `ohrm_work_week` dan libur dari `ohrm_holiday` otomatis tidak dihitung; saldo/entitlement cuti belum divalidasi.
 - Gaji (`ebsal_basic_salary`) disimpan sebagai teks angka; bila fitur enkripsi OrangeHRM pernah aktif, nilai lama tampil "(encrypted)".
-- Belum dimigrasi: manajemen user & role, data-group permission OrangeHRM, laporan, claim, buzz, time sheet/project, upload attachment.
+- Email hanya mode SMTP (mode `sendmail` OrangeHRM tidak didukung).
+- Terjemahan multi-bahasa baru diterapkan di menu, navigasi, dan judul modul; teks halaman lain menyusul.
+- Purge employee memakai aturan anonimisasi sederhana (setara hasil OrangeHRM, bukan file konfigurasi purge PHP).
