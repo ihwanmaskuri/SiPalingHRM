@@ -66,7 +66,7 @@ public class PimReportTests
 
         // include: past only
         var past = await svc.RunAsync(def with { Criteria = new PimReportCriteria { Include = "past" } }, "yyyy-MM-dd");
-        Assert.Equal("Lama", Assert.Single(past.Rows)[0]);
+        Assert.Equal("Lama", Assert.Single(past.Rows)[1]);   // kolom 0 = Last Name, kolom 1 = First Name
 
         // filter skill & umur
         var bySkill = await svc.RunAsync(def with { Criteria = new PimReportCriteria { SkillId = 1, AgeFrom = 30 } }, "yyyy-MM-dd");
