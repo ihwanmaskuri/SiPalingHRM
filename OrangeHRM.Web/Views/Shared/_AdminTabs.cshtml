@@ -85,4 +85,8 @@
     {
         <li class="nav-item"><a class="nav-link @Act("Nationalities")" asp-controller="Lookup" asp-action="Index" asp-route-kind="nationality">Nationalities</a></li>
     }
+    @if (Access.IsAdmin)
+    {
+        <li class="nav-item"><a class="nav-link @(controller == "AuditLog" ? "active" : "")" asp-controller="AuditLog" asp-action="Index">Audit Log</a></li>
+    }
 </ul>

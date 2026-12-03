@@ -6,15 +6,19 @@ using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using OrangeHRM.Api.Infrastructure;
 using OrangeHRM.Core;
+using OrangeHRM.Core.Hosting;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddOrangeHrmHosting(builder.Configuration, builder.Environment);
 builder.Services.AddOrangeHrmCore(builder.Configuration.GetConnectionString("OrangeHRM") ?? string.Empty);
 
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
 if (string.IsNullOrWhiteSpace(jwt.Key) || Encoding.UTF8.GetByteCount(jwt.Key) < 32)
     throw new InvalidOperationException("Jwt:Key wajib diisi minimal 32 karakter (gunakan user-secrets / environment variable).");
+if (!builder.Environment.IsDevelopment() && jwt.Key.Contains("DEV-ONLY", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("Jwt:Key masih memakai key contoh Development. Buat key acak baru untuk environment ini.");
 builder.Services.AddSingleton(jwt);
 builder.Services.AddSingleton<JwtTokenService>();
 
@@ -58,7 +62,9 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+app.UseOrangeHrmHosting();
 app.UseExceptionHandler();
+if (!app.Environment.IsDevelopment()) app.UseHsts();
 if (app.Environment.IsDevelopment())
 {
     // Dokumen OpenAPI: /openapi/v1.json  |  UI dokumentasi Scalar: /scalar
@@ -73,6 +79,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapOrangeHrmHealth();
 app.MapControllers();
 
 app.Run();

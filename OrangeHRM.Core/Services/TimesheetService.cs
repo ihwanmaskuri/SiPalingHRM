@@ -58,7 +58,7 @@ public interface ITimesheetService
     Task<List<TimesheetListItem>> ListAsync(IReadOnlyCollection<int>? empNumbers, string? state, DateTime? from, DateTime? to, CancellationToken ct = default);
 }
 
-public class TimesheetService(OrangeHRMContext db, IConfigService config) : ITimesheetService
+public class TimesheetService(OrangeHRMContext db, IConfigService config, INotificationService? notify = null) : ITimesheetService
 {
     public const decimal MaxHoursPerDay = 24m;
 
@@ -223,6 +223,7 @@ public class TimesheetService(OrangeHRMContext db, IConfigService config) : ITim
         ts.State = to;
         ts.Actions.Add(new TimesheetActionLog { Action = action, Comment = Trim(comment, 255), DateTime = DateTime.Today, PerformedBy = userId });
         await db.SaveChangesAsync(ct);
+        if (notify is not null) await notify.TimesheetAsync(action, ts.Id, comment, ct);
     }
 
     public async Task<List<TimesheetListItem>> ListAsync(IReadOnlyCollection<int>? empNumbers, string? state, DateTime? from, DateTime? to, CancellationToken ct = default)

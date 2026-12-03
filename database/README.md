@@ -8,6 +8,7 @@ Target: database `db_orangehrm`, schema **`orangehrm_db`** (bukan `dbo`).
 | 02 | `02_seed_data.sql` | Data awal OrangeHRM: 55 tabel, 15.351 baris (config, user Admin, menu, screen, role/permission, i18n, negara, mata uang, dll). Re-runnable. File UTF-16. |
 | 03 | `03_verify_seed.sql` | Cek jumlah baris per tabel vs dump MySQL + status FK. |
 | 04 | `04_repair_subunit_nested_set.sql` | (Opsional) Perbaiki `lft/rgt/level` struktur organisasi `ohrm_subunit` yang rusak. Sama dengan tombol *Repair structure* di Admin → Organization → Structure. |
+| 05 | `05_create_audit_log.sql` | Tabel audit log SiPalingHRM (`app_audit_log`). Idempotent. Tanpa tabel ini audit nonaktif. |
 
 > `02_seed_data.sql` **tidak di-commit** (berisi hash password Admin & secret OAuth instalasi). Buat ulang dengan
 > perintah di bagian *Generate ulang* di bawah.

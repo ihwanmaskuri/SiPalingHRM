@@ -4,35 +4,35 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var mode = Context.Request.Query["mode"].ToString();
 }
-<h3>Performance</h3>
+<h3>@T["Performance"]</h3>
 <ul class="nav nav-pills mb-3 gap-1">
     @if (await Access.CanAnyAsync("searchKpi", "viewPerformanceTracker"))
     {
         <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle @(controller is "Kpi" || (controller == "Tracker" && action is "Index" or "Edit") ? "active" : "")" data-bs-toggle="dropdown" href="#" role="button">Configure</a>
             <ul class="dropdown-menu">
-                @if (await Access.CanAsync("searchKpi")) { <li><a class="dropdown-item" asp-controller="Kpi" asp-action="Index">KPIs</a></li> }
-                @if (await Access.CanAsync("viewPerformanceTracker")) { <li><a class="dropdown-item" asp-controller="Tracker" asp-action="Index">Trackers</a></li> }
+                @if (await Access.CanAsync("searchKpi")) { <li><a class="dropdown-item" asp-controller="Kpi" asp-action="Index">@T["KPIs"]</a></li> }
+                @if (await Access.CanAsync("viewPerformanceTracker")) { <li><a class="dropdown-item" asp-controller="Tracker" asp-action="Index">@T["Trackers"]</a></li> }
             </ul>
         </li>
     }
     @if (await Access.CanAnyAsync("searchPerformanceReview", "searchEvaluatePerformanceReview", "myPerformanceReview"))
     {
         <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle @(controller == "Performance" ? "active" : "")" data-bs-toggle="dropdown" href="#" role="button">Manage Reviews</a>
+            <a class="nav-link dropdown-toggle @(controller == "Performance" ? "active" : "")" data-bs-toggle="dropdown" href="#" role="button">@T["Manage Reviews"]</a>
             <ul class="dropdown-menu">
-                @if (await Access.CanAsync("searchPerformanceReview")) { <li><a class="dropdown-item" asp-controller="Performance" asp-action="Index" asp-route-mode="manage">Manage Performance Reviews</a></li> }
-                @if (await Access.CanAsync("myPerformanceReview")) { <li><a class="dropdown-item" asp-controller="Performance" asp-action="Index" asp-route-mode="my">My Reviews</a></li> }
-                @if (await Access.CanAsync("searchEvaluatePerformanceReview")) { <li><a class="dropdown-item" asp-controller="Performance" asp-action="Index" asp-route-mode="employee">Employee Reviews</a></li> }
+                @if (await Access.CanAsync("searchPerformanceReview")) { <li><a class="dropdown-item" asp-controller="Performance" asp-action="Index" asp-route-mode="manage">@T["Manage Performance Reviews"]</a></li> }
+                @if (await Access.CanAsync("myPerformanceReview")) { <li><a class="dropdown-item" asp-controller="Performance" asp-action="Index" asp-route-mode="my">@T["My Reviews"]</a></li> }
+                @if (await Access.CanAsync("searchEvaluatePerformanceReview")) { <li><a class="dropdown-item" asp-controller="Performance" asp-action="Index" asp-route-mode="employee">@T["Employee Reviews"]</a></li> }
             </ul>
         </li>
     }
     @if (await Access.CanAsync("viewMyPerformanceTrackerList"))
     {
-        <li class="nav-item"><a class="nav-link @(controller == "Tracker" && action == "My" ? "active" : "")" asp-controller="Tracker" asp-action="My">My Trackers</a></li>
+        <li class="nav-item"><a class="nav-link @(controller == "Tracker" && action == "My" ? "active" : "")" asp-controller="Tracker" asp-action="My">@T["My Trackers"]</a></li>
     }
     @if (await Access.CanAsync("viewEmployeePerformanceTrackerList"))
     {
-        <li class="nav-item"><a class="nav-link @(controller == "Tracker" && action == "Employee" ? "active" : "")" asp-controller="Tracker" asp-action="Employee">Employee Trackers</a></li>
+        <li class="nav-item"><a class="nav-link @(controller == "Tracker" && action == "Employee" ? "active" : "")" asp-controller="Tracker" asp-action="Employee">@T["Employee Trackers"]</a></li>
     }
 </ul>

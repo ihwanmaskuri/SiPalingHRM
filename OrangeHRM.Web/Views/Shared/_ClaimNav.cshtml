@@ -3,32 +3,32 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     string Act(params string[] a) => a.Contains(action) ? "active" : "";
 }
-<h3>Claim</h3>
+<h3>@T["Claim"]</h3>
 <ul class="nav nav-pills mb-3 gap-1">
     @if (await Access.CanAnyAsync("viewEvents", "viewExpense"))
     {
         <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle @Act("Events", "ExpenseTypes")" data-bs-toggle="dropdown" href="#" role="button">Configuration</a>
+            <a class="nav-link dropdown-toggle @Act("Events", "ExpenseTypes")" data-bs-toggle="dropdown" href="#" role="button">@T["Configuration"]</a>
             <ul class="dropdown-menu">
-                @if (await Access.CanAsync("viewEvents")) { <li><a class="dropdown-item" asp-controller="Claim" asp-action="Events">Events</a></li> }
-                @if (await Access.CanAsync("viewExpense")) { <li><a class="dropdown-item" asp-controller="Claim" asp-action="ExpenseTypes">Expense Types</a></li> }
+                @if (await Access.CanAsync("viewEvents")) { <li><a class="dropdown-item" asp-controller="Claim" asp-action="Events">@T["Events"]</a></li> }
+                @if (await Access.CanAsync("viewExpense")) { <li><a class="dropdown-item" asp-controller="Claim" asp-action="ExpenseTypes">@T["Expense Types"]</a></li> }
             </ul>
         </li>
     }
     @if (await Access.CanAsync("submitClaim", ScreenAccess.Create))
     {
-        <li class="nav-item"><a class="nav-link @Act("Submit")" asp-controller="Claim" asp-action="Submit">Submit Claim</a></li>
+        <li class="nav-item"><a class="nav-link @Act("Submit")" asp-controller="Claim" asp-action="Submit">@T["Submit Claim"]</a></li>
     }
     @if (await Access.CanAsync("viewClaim"))
     {
-        <li class="nav-item"><a class="nav-link @Act("My")" asp-controller="Claim" asp-action="My">My Claims</a></li>
+        <li class="nav-item"><a class="nav-link @Act("My")" asp-controller="Claim" asp-action="My">@T["My Claims"]</a></li>
     }
     @if (await Access.CanAsync("viewAssignClaim"))
     {
-        <li class="nav-item"><a class="nav-link @Act("Employee")" asp-controller="Claim" asp-action="Employee">Employee Claims</a></li>
+        <li class="nav-item"><a class="nav-link @Act("Employee")" asp-controller="Claim" asp-action="Employee">@T["Employee Claims"]</a></li>
     }
     @if (await Access.CanAsync("assignClaim", ScreenAccess.Create) && await Access.CanAsync("viewAssignClaim"))
     {
-        <li class="nav-item"><a class="nav-link @Act("Assign")" asp-controller="Claim" asp-action="Assign">Assign Claim</a></li>
+        <li class="nav-item"><a class="nav-link @Act("Assign")" asp-controller="Claim" asp-action="Assign">@T["Assign Claim"]</a></li>
     }
 </ul>

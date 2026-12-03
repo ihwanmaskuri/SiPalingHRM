@@ -40,7 +40,7 @@ public interface ILeaveService
     Task AddRequestCommentAsync(long requestId, string comment, int? userId, int? empNumber, CancellationToken ct = default);
 }
 
-public class LeaveService(OrangeHRMContext db) : ILeaveService
+public class LeaveService(OrangeHRMContext db, INotificationService? notify = null) : ILeaveService
 {
     private const decimal HoursPerDay = 8m;
 
@@ -176,6 +176,7 @@ public class LeaveService(OrangeHRMContext db) : ILeaveService
 
         db.LeaveRequests.Add(request);
         await db.SaveChangesAsync(ct); // satu SaveChanges = satu transaksi (request, hari cuti, alokasi, days_used)
+        if (notify is not null) await notify.LeaveAsync("apply", request.Id, ct: ct);
         return request;
     }
 
@@ -260,6 +261,7 @@ public class LeaveService(OrangeHRMContext db) : ILeaveService
         var targets = request.Leaves.Where(CanCancel).ToList();
         if (targets.Count == 0) throw new BusinessRuleException("Tidak ada hari cuti yang bisa dibatalkan.");
         await SetStatusAsync(targets, LeaveStatusCode.Cancelled, ct);
+        if (notify is not null) await notify.LeaveAsync("cancel", requestId, targets.Select(l => l.Id).ToList(), ct);
         return true;
     }
 
@@ -283,6 +285,8 @@ public class LeaveService(OrangeHRMContext db) : ILeaveService
         var pending = request.Leaves.Where(l => l.Status == LeaveStatusCode.PendingApproval).ToList();
         if (pending.Count == 0) throw new BusinessRuleException("Tidak ada hari cuti yang menunggu persetujuan.");
         await SetStatusAsync(pending, newStatus, ct);
+        if (notify is not null)
+            await notify.LeaveAsync(newStatus == LeaveStatusCode.Scheduled ? "approve" : "reject", requestId, pending.Select(l => l.Id).ToList(), ct);
         return true;
     }
 
@@ -300,6 +304,7 @@ public class LeaveService(OrangeHRMContext db) : ILeaveService
             default:
                 throw new BusinessRuleException($"Aksi '{action}' tidak bisa dilakukan pada status {LeaveStatusCode.Name(EffectiveStatus(leave))}.");
         }
+        if (notify is not null) await notify.LeaveAsync(action.ToLowerInvariant(), leave.LeaveRequestId, new[] { leave.Id }, ct);
     }
 
     public async Task AddLeaveCommentAsync(int leaveId, string comment, int? userId, int? empNumber, CancellationToken ct = default)

@@ -2,11 +2,15 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using OrangeHRM.Core;
+using OrangeHRM.Core.Hosting;
 using OrangeHRM.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddOrangeHrmHosting(builder.Configuration, builder.Environment);
 builder.Services.AddOrangeHrmCore(builder.Configuration.GetConnectionString("OrangeHRM") ?? string.Empty);
+builder.Services.AddOrangeHrmMailQueueWorker();
+builder.Services.AddScoped<ViewTranslator>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -17,7 +21,9 @@ builder.Services
         o.AccessDeniedPath = "/Account/AccessDenied";
         o.Cookie.Name = "SiPalingHRM.Auth";
         o.Cookie.HttpOnly = true;
-        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        // Production: cookie hanya lewat HTTPS
+        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        o.Cookie.SameSite = SameSiteMode.Lax;
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
         // Cek ulang status user & role dinamis (Supervisor, dll.) setiap 5 menit
@@ -33,7 +39,19 @@ builder.Services.AddControllersWithViews(o =>
     o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
 });
 
+builder.Services.AddAntiforgery(o =>
+{
+    o.Cookie.Name = "SiPalingHRM.Antiforgery";
+    o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+});
+
 var app = builder.Build();
+
+// CSP: Bootstrap & ikon dari cdn.jsdelivr.net; beberapa view memakai script/style inline.
+app.UseOrangeHrmHosting(
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
+    "font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self'; " +
+    "form-action 'self'; base-uri 'self'; object-src 'none'");
 
 if (!app.Environment.IsDevelopment())
 {
@@ -52,7 +70,9 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<LanguageMiddleware>();
 
+app.MapOrangeHrmHealth();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

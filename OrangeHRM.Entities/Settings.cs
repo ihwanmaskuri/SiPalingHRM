@@ -74,3 +74,54 @@ public class I18nLanguage
     [Column("added")] public int? Added { get; set; }
     [Column("modified_at")] public DateTime? ModifiedAt { get; set; }
 }
+
+/// <summary>Antrian email keluar; dikirim oleh MailQueueWorker (pengganti cron OrangeHRM).</summary>
+[Table("ohrm_mail_queue")]
+public class MailQueueItem
+{
+    public const string Pending = "pending", Sent = "sent", Failed = "failed";
+
+    [Key, Column("id")] public int Id { get; set; }
+    /// <summary>Alamat penerima dipisah koma.</summary>
+    [Column("to_list")] public string ToList { get; set; } = "";
+    [Column("cc_list")] public string? CcList { get; set; }
+    [Column("bcc_list")] public string? BccList { get; set; }
+    [Column("subject"), StringLength(1000)] public string? Subject { get; set; }
+    [Column("body")] public string Body { get; set; } = "";
+    [Column("created_at")] public DateTime CreatedAt { get; set; }
+    [Column("sent_at")] public DateTime? SentAt { get; set; }
+    [Column("status"), StringLength(12)] public string? Status { get; set; }
+    [Column("content_type"), StringLength(20)] public string? ContentType { get; set; }
+}
+
+[Table("ohrm_i18n_group")]
+public class I18nGroup
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("name"), StringLength(255)] public string? Name { get; set; }
+    [Column("title"), StringLength(255)] public string? Title { get; set; }
+}
+
+/// <summary>Teks sumber (bahasa Inggris). unit_id unik per group.</summary>
+[Table("ohrm_i18n_lang_string")]
+public class I18nLangString
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("unit_id"), StringLength(255)] public string? UnitId { get; set; }
+    [Column("group_id")] public int? GroupId { get; set; }
+    [Column("value")] public string? Value { get; set; }
+    [Column("note")] public string? Note { get; set; }
+    [Column("version"), StringLength(20)] public string? Version { get; set; }
+}
+
+[Table("ohrm_i18n_translate")]
+public class I18nTranslate
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("lang_string_id")] public int? LangStringId { get; set; }
+    [Column("language_id")] public int? LanguageId { get; set; }
+    [Column("value")] public string? Value { get; set; }
+    [Column("customized")] public int? Customized { get; set; }
+    [Column("version"), StringLength(20)] public string? Version { get; set; }
+    [Column("modified_at")] public DateTime? ModifiedAt { get; set; }
+}

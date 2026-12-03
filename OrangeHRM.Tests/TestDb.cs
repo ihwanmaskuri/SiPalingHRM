@@ -7,10 +7,11 @@ namespace OrangeHRM.Tests;
 internal static class TestDb
 {
     /// <summary>DbContext InMemory baru dengan data dasar (1 employee, 1 leave type, work week Sabtu/Minggu libur).</summary>
-    public static OrangeHRMContext Create()
+    public static OrangeHRMContext Create(params Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor[] interceptors)
     {
         var options = new DbContextOptionsBuilder<OrangeHRMContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(interceptors)
             .Options;
         var db = new OrangeHRMContext(options);
 

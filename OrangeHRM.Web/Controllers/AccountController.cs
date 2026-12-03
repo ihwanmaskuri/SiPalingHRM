@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using OrangeHRM.Core.Hosting;
 using System.Security.Claims;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Web.Infrastructure;
@@ -19,6 +21,7 @@ public class AccountController(IAuthService auth, ILogger<AccountController> log
     }
 
     [AllowAnonymous, HttpPost, ValidateAntiForgeryToken]
+    [EnableRateLimiting(HostingExtensions.LoginRateLimitPolicy)]
     public async Task<IActionResult> Login(LoginViewModel model, CancellationToken ct)
     {
         if (!ModelState.IsValid) return View(model);
@@ -76,5 +79,16 @@ public class AccountController(IAuthService auth, ILogger<AccountController> log
         }
         ViewBag.PasswordPolicy = await users.GetPasswordPolicyAsync(ct);
         return View(new ChangePasswordViewModel());
+    }
+
+    /// <summary>Pilih bahasa tampilan (disimpan di cookie selama 1 tahun).</summary>
+    [AllowAnonymous, HttpPost, ValidateAntiForgeryToken]
+    public IActionResult Language(string code, string? returnUrl)
+    {
+        Response.Cookies.Append(LanguageMiddleware.CookieName, code ?? string.Empty, new CookieOptions
+        {
+            HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(365), IsEssential = true,
+        });
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction("Index", "Home");
     }
 }

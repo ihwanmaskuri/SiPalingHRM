@@ -98,7 +98,7 @@ public interface IRecruitmentService
         InterviewInput? interview = null, CancellationToken ct = default);
 }
 
-public class RecruitmentService(OrangeHRMContext db) : IRecruitmentService
+public class RecruitmentService(OrangeHRMContext db, INotificationService? notify = null) : IRecruitmentService
 {
     public const int MaxResumeBytes = 1024 * 1024;
     public static readonly string[] ResumeExtensions = { ".pdf", ".doc", ".docx", ".odt", ".rtf", ".txt" };
@@ -475,6 +475,8 @@ public class RecruitmentService(OrangeHRMContext db) : IRecruitmentService
 
         app.Status = RecruitmentAction.ResultingStatus(action);
         await db.SaveChangesAsync(ct);
+        if (notify is not null && action == RecruitmentAction.ScheduleInterview && history.InterviewId is int iid)
+            await notify.InterviewScheduledAsync(iid, ct);
         return newEmp;
     }
 

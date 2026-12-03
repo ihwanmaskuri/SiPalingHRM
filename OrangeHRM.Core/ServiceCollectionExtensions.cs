@@ -11,7 +11,9 @@ public static class ServiceCollectionExtensions
     /// <summary>Daftarkan DbContext + seluruh service bisnis OrangeHRM.</summary>
     public static IServiceCollection AddOrangeHrmCore(this IServiceCollection services, string connectionString)
     {
-        services.AddOrangeHrmData(connectionString);
+        services.AddSingleton<Auditing.AuditState>();
+        services.AddSingleton<Auditing.AuditInterceptor>();
+        services.AddOrangeHrmData(connectionString, (sp, opt) => opt.AddInterceptors(sp.GetRequiredService<Auditing.AuditInterceptor>()));
         services.AddMemoryCache();
 
         // Hak akses berbasis ohrm_user_role_screen / ohrm_user_role_data_group
@@ -35,6 +37,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBuzzService, BuzzService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IDashboardWidgets, DashboardWidgets>();
+        services.AddScoped<ITranslationService, TranslationService>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IPayrollService, PayrollService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IUserService, UserService>();
@@ -47,6 +51,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IConfigService, ConfigService>();
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IMailQueueProcessor, MailQueueProcessor>();
         services.AddScoped<AppFormat>();
         services.AddScoped<IEmployeeProfileService, EmployeeProfileService>();
         services.AddScoped<IEmployeeFileService, EmployeeFileService>();
@@ -62,4 +68,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITimeReportService, TimeReportService>();
         return services;
     }
+
+    /// <summary>Pengirim email antrian (ohrm_mail_queue) di background. Daftarkan hanya di satu aplikasi (Web).</summary>
+    public static IServiceCollection AddOrangeHrmMailQueueWorker(this IServiceCollection services) =>
+        services.AddHostedService<MailQueueWorker>();
 }
