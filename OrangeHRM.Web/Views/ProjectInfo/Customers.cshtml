@@ -1,0 +1,50 @@
+@model List<Customer>
+@{
+    ViewData["Title"] = "Customers";
+    var edit = (Customer)ViewBag.Edit;
+}
+<partial name="_TimeNav" />
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Name</th><th>Description</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr class="@(c.Id == edit.Id ? "table-warning" : "")">
+                        <td>@c.Name</td>
+                        <td class="small">@c.Description</td>
+                        <td class="text-end text-nowrap">
+                            @if (ViewBag.CanSave == true) { <a asp-action="Customers" asp-route-edit="@c.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a> }
+                            @if (ViewBag.CanDelete == true)
+                            {
+                                <form asp-action="DeleteCustomer" method="post" class="d-inline" onsubmit="return confirm('Hapus customer ini?');">
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0) { <tr><td colspan="3" class="text-center text-muted py-4">Belum ada customer.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (ViewBag.CanSave == true)
+    {
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h5>@(edit.Id == 0 ? "Add" : "Edit") Customer</h5>
+                <form asp-action="SaveCustomer" method="post">
+                    <input type="hidden" name="id" value="@edit.Id" />
+                    <div class="mb-2"><label class="form-label">Name *</label><input name="name" value="@edit.Name" class="form-control" required maxlength="50" /></div>
+                    <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="3" maxlength="255">@edit.Description</textarea></div>
+                    <button class="btn btn-primary">Save</button>
+                    @if (edit.Id != 0) { <a asp-action="Customers" class="btn btn-outline-secondary">Cancel</a> }
+                </form>
+            </div>
+        </div>
+    }
+</div>

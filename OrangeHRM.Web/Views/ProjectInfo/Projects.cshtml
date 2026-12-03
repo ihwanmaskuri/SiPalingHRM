@@ -1,0 +1,39 @@
+@model List<ProjectListItem>
+@{ ViewData["Title"] = "Projects"; }
+<partial name="_TimeNav" />
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3"><select name="customerId" asp-items="ViewBag.Customers" class="form-select"><option value="">-- Semua customer --</option></select></div>
+    <div class="col-md-3"><input name="name" value="@ViewBag.Name" class="form-control" placeholder="Nama project" /></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary"><i class="bi bi-search"></i> Search</button></div>
+    @if (ViewBag.CanAdd == true)
+    {
+        <div class="col-auto ms-auto"><a asp-action="Project" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Project</a></div>
+    }
+</form>
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Customer</th><th>Project</th><th>Project Admins</th><th class="text-end">Activities</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.CustomerName</td>
+                <td><a asp-action="Project" asp-route-id="@p.Id">@p.Name</a></td>
+                <td class="small">@string.Join(", ", p.AdminNames)</td>
+                <td class="text-end">@p.ActivityCount</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Project" asp-route-id="@p.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                    @if (ViewBag.CanDelete == true)
+                    {
+                        <form asp-action="DeleteProject" method="post" class="d-inline" onsubmit="return confirm('Hapus project ini?');">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-4">Belum ada project.</td></tr> }
+        </tbody>
+    </table>
+</div>

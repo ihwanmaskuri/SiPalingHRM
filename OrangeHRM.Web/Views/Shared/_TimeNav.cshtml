@@ -1,0 +1,19 @@
+@inject UserAccess Access
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Act(string c, string? a = null) => controller == c && (a is null || action == a) ? "active" : "";
+}
+<h3>Time</h3>
+<ul class="nav nav-pills mb-3 gap-1">
+    @if (await Access.CanAsync("viewCustomers") || await Access.CanAsync("viewProjects"))
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle @Act("ProjectInfo")" data-bs-toggle="dropdown" href="#" role="button">Project Info</a>
+            <ul class="dropdown-menu">
+                @if (await Access.CanAsync("viewCustomers")) { <li><a class="dropdown-item" asp-controller="ProjectInfo" asp-action="Customers">Customers</a></li> }
+                @if (await Access.CanAsync("viewProjects")) { <li><a class="dropdown-item" asp-controller="ProjectInfo" asp-action="Projects">Projects</a></li> }
+            </ul>
+        </li>
+    }
+</ul>

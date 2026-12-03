@@ -35,6 +35,12 @@ public class OrangeHRMContext : DbContext
     public DbSet<EmpPicture> EmpPictures => Set<EmpPicture>();
     public DbSet<CustomField> CustomFields => Set<CustomField>();
     public DbSet<Report> Reports => Set<Report>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectActivity> ProjectActivities => Set<ProjectActivity>();
+    public DbSet<Timesheet> Timesheets => Set<Timesheet>();
+    public DbSet<TimesheetItem> TimesheetItems => Set<TimesheetItem>();
+    public DbSet<TimesheetActionLog> TimesheetActionLogs => Set<TimesheetActionLog>();
     public DbSet<SelectedDisplayField> SelectedDisplayFields => Set<SelectedDisplayField>();
     public DbSet<SelectedDisplayFieldGroup> SelectedDisplayFieldGroups => Set<SelectedDisplayFieldGroup>();
     public DbSet<SelectedFilterField> SelectedFilterFields => Set<SelectedFilterField>();
@@ -171,6 +177,18 @@ public class OrangeHRMContext : DbContext
         b.Entity<EmpReportTo>().HasKey(x => new { x.SupervisorEmpNumber, x.SubordinateEmpNumber, x.ReportingMode });
         b.Entity<JobInterviewInterviewer>().HasKey(x => new { x.InterviewId, x.InterviewerEmpNumber });
         b.Entity<ProjectAdmin>().HasKey(x => new { x.ProjectId, x.EmpNumber });
+        b.Entity<ProjectAdmin>().HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmpNumber).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<Timesheet>(e =>
+        {
+            e.HasMany(x => x.Items).WithOne().HasForeignKey(x => x.TimesheetId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Actions).WithOne().HasForeignKey(x => x.TimesheetId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<Project>(e =>
+        {
+            e.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Activities).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Admins).WithOne().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         // ---- Master data ----
         b.Entity<PayGradeCurrency>(e =>

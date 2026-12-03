@@ -64,6 +64,10 @@
                         {
                             <li class="nav-item"><a class="nav-link @Active("Attendance")" asp-controller="Attendance" asp-action="Index"><i class="bi bi-clock-history"></i> Attendance</a></li>
                         }
+                        @if (await Access.CanAnyAsync("viewCustomers", "viewProjects"))
+                        {
+                            <li class="nav-item"><a class="nav-link @Active("ProjectInfo", "Timesheet")" asp-controller="ProjectInfo" asp-action="Projects"><i class="bi bi-stopwatch"></i> Time</a></li>
+                        }
                         @if (await Access.CanAnyAsync("viewJobVacancy", "viewCandidates"))
                         {
                             <li class="nav-item"><a class="nav-link @Active("Recruitment")" asp-controller="Recruitment" asp-action="Index"><i class="bi bi-person-plus"></i> Recruitment</a></li>

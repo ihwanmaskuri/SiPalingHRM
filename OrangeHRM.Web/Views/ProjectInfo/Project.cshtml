@@ -1,0 +1,73 @@
+@model Project
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add Project" : Model.Name;
+    var canEdit = ViewBag.CanEditDetails == true;
+}
+<partial name="_TimeNav" />
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h5>@(isNew ? "Add Project" : "Project")</h5>
+            <form asp-action="SaveProject" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <fieldset disabled="@(!canEdit)">
+                    <div class="mb-2">
+                        <label class="form-label">Customer *</label>
+                        <select name="customerId" asp-items="ViewBag.Customers" class="form-select" required><option value="">-- Select --</option></select>
+                    </div>
+                    <div class="mb-2"><label class="form-label">Name *</label><input name="name" value="@Model.Name" class="form-control" required maxlength="50" /></div>
+                    <div class="mb-2"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2" maxlength="256">@Model.Description</textarea></div>
+                    <div class="mb-3">
+                        <label class="form-label">Project Admins</label>
+                        <select name="admins" multiple size="6" class="form-select" asp-items="ViewBag.Employees"></select>
+                        <div class="form-text">Ctrl/Cmd + klik untuk memilih beberapa. Project Admin bisa mengelola activity project ini.</div>
+                    </div>
+                    @if (canEdit) { <button class="btn btn-primary">Save</button> }
+                </fieldset>
+            </form>
+        </div>
+    </div>
+    @if (!isNew)
+    {
+        <div class="col-lg-6">
+            <div class="card p-3">
+                <h5>Activities</h5>
+                <table class="table table-sm align-middle">
+                    <tbody>
+                    @foreach (var a in Model.Activities)
+                    {
+                        <tr>
+                            <td>@a.Name</td>
+                            <td class="text-end">
+                                @if (ViewBag.CanDeleteActivity == true)
+                                {
+                                    <form asp-action="DeleteActivity" method="post" onsubmit="return confirm('Hapus activity ini?');">
+                                        <input type="hidden" name="projectId" value="@Model.Id" /><input type="hidden" name="activityId" value="@a.Id" />
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Activities.Count == 0) { <tr><td class="text-muted small">Belum ada activity.</td></tr> }
+                    </tbody>
+                </table>
+                @if (ViewBag.CanAddActivity == true)
+                {
+                    <form asp-action="SaveActivity" method="post" class="d-flex gap-2 mb-2">
+                        <input type="hidden" name="projectId" value="@Model.Id" /><input type="hidden" name="activityId" value="0" />
+                        <input name="name" class="form-control form-control-sm" placeholder="Nama activity baru" required maxlength="100" />
+                        <button class="btn btn-sm btn-primary">Add</button>
+                    </form>
+                    <form asp-action="CopyActivities" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="projectId" value="@Model.Id" />
+                        <select name="fromProjectId" asp-items="ViewBag.OtherProjects" class="form-select form-select-sm" required><option value="">-- Salin activity dari project --</option></select>
+                        <button class="btn btn-sm btn-outline-secondary">Copy</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>
+<a asp-action="Projects" class="btn btn-link mt-2"><i class="bi bi-arrow-left"></i> Projects</a>
