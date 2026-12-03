@@ -120,7 +120,7 @@ public class PerformanceTests
         Assert.Single(logs, l => !l.Positive);
 
         await Assert.ThrowsAsync<BusinessRuleException>(() => svc.SaveAsync(t.Id, 1, "Onboarding 2026", new[] { 2 }, 1)); // ganti employee saat ada log
-        Assert.Equal(1, (await svc.ListAsync(2, null, null)).Single().Reviewers.Count);
+        Assert.Single((await svc.ListAsync(2, null, null)).Single().Reviewers);
         Assert.Equal(2, (await svc.ListAsync(null, 1, null)).Single().LogCount);
 
         await svc.DeleteLogsAsync(new[] { log.Id });

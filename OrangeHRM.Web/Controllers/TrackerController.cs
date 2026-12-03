@@ -42,7 +42,7 @@ public class TrackerController(IPerformanceTrackerService trackers, IEmployeeSer
     {
         ViewBag.Mode = "employee";
         ViewBag.Employees = await EmployeesAsync(empNumber, true, ct);
-        var reviewer = access.IsAdmin ? null : access.EmpNumber ?? -1;
+        int? reviewer = access.IsAdmin ? null : access.EmpNumber ?? -1;
         return View("List", await trackers.ListAsync(null, reviewer, empNumber, ct));
     }
 
