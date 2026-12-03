@@ -52,12 +52,6 @@ public class EmployeeSalaryViewModel
     public OrangeHRM.Core.Security.CrudPermission Permission { get; set; }
 }
 
-public class RecruitmentIndexViewModel
-{
-    public List<JobVacancy> Vacancies { get; set; } = new();
-    public List<JobCandidate> Candidates { get; set; } = new();
-}
-
 public class ChangePasswordViewModel
 {
     [Required, DataType(DataType.Password), Display(Name = "Current Password")]

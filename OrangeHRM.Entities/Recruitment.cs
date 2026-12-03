@@ -93,3 +93,116 @@ public class JobCandidate
     [Column("consent_to_keep_data")]
     public bool ConsentToKeepData { get; set; }
 }
+
+/// <summary>Lamaran kandidat ke sebuah vacancy (OrangeHRM 5: satu kandidat maksimal satu vacancy).</summary>
+[Table("ohrm_job_candidate_vacancy")]
+public class JobCandidateVacancy
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("candidate_id")] public int CandidateId { get; set; }
+    [Column("vacancy_id")] public int VacancyId { get; set; }
+    /// <summary>Lihat <see cref="RecruitmentStatus"/>.</summary>
+    [Column("status"), StringLength(100)] public string Status { get; set; } = RecruitmentStatus.ApplicationInitiated;
+    [Column("applied_date", TypeName = "date")] public DateTime AppliedDate { get; set; }
+}
+
+[Table("ohrm_job_candidate_history")]
+public class JobCandidateHistory
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("candidate_id")] public int CandidateId { get; set; }
+    [Column("vacancy_id")] public int? VacancyId { get; set; }
+    [Column("candidate_vacancy_name"), StringLength(255)] public string? CandidateVacancyName { get; set; }
+    [Column("interview_id")] public int? InterviewId { get; set; }
+    /// <summary>Lihat <see cref="RecruitmentAction"/>.</summary>
+    [Column("action")] public int Action { get; set; }
+    [Column("performed_by")] public int? PerformedBy { get; set; }
+    [Column("performed_date")] public DateTime PerformedDate { get; set; }
+    [Column("note")] public string? Note { get; set; }
+    [Column("interviewers"), StringLength(255)] public string? Interviewers { get; set; }
+}
+
+[Table("ohrm_job_candidate_attachment")]
+public class JobCandidateAttachment
+{
+    public const int TypeResume = 1;
+
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("candidate_id")] public int CandidateId { get; set; }
+    [Column("file_name"), StringLength(200)] public string FileName { get; set; } = "";
+    [Column("file_type"), StringLength(200)] public string? FileType { get; set; }
+    [Column("file_size")] public int FileSize { get; set; }
+    [Column("file_content")] public byte[]? FileContent { get; set; }
+    [Column("attachment_type")] public int? AttachmentType { get; set; }
+}
+
+[Table("ohrm_job_interview")]
+public class JobInterview
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("candidate_vacancy_id")] public int? CandidateVacancyId { get; set; }
+    [Column("candidate_id")] public int? CandidateId { get; set; }
+    [Column("interview_name"), StringLength(100)] public string Name { get; set; } = "";
+    [Column("interview_date", TypeName = "date")] public DateTime? Date { get; set; }
+    [Column("interview_time")] public TimeSpan? Time { get; set; }
+    [Column("note")] public string? Note { get; set; }
+}
+
+public static class RecruitmentStatus
+{
+    public const string ApplicationInitiated = "APPLICATION INITIATED", Shortlisted = "SHORTLISTED", Rejected = "REJECTED",
+        InterviewScheduled = "INTERVIEW SCHEDULED", InterviewPassed = "INTERVIEW PASSED", InterviewFailed = "INTERVIEW FAILED",
+        JobOffered = "JOB OFFERED", OfferDeclined = "OFFER DECLINED", Hired = "HIRED";
+}
+
+/// <summary>Kode aksi (ohrm_workflow_state_machine workflow 2 + ohrm_job_candidate_history.action).</summary>
+public static class RecruitmentAction
+{
+    public const int AttachVacancy = 1, Shortlist = 2, Reject = 3, ScheduleInterview = 4, MarkPassed = 5, MarkFailed = 6,
+        OfferJob = 7, DeclineOffer = 8, Hire = 9, VacancyRemoved = 15, Added = 16, Applied = 17;
+
+    public static string ResultingStatus(int action) => action switch
+    {
+        AttachVacancy => RecruitmentStatus.ApplicationInitiated,
+        Shortlist => RecruitmentStatus.Shortlisted,
+        Reject => RecruitmentStatus.Rejected,
+        ScheduleInterview => RecruitmentStatus.InterviewScheduled,
+        MarkPassed => RecruitmentStatus.InterviewPassed,
+        MarkFailed => RecruitmentStatus.InterviewFailed,
+        OfferJob => RecruitmentStatus.JobOffered,
+        DeclineOffer => RecruitmentStatus.OfferDeclined,
+        Hire => RecruitmentStatus.Hired,
+        _ => throw new ArgumentOutOfRangeException(nameof(action)),
+    };
+
+    public static string Label(int action) => action switch
+    {
+        AttachVacancy => "Assigned Vacancy",
+        Shortlist => "Shortlisted",
+        Reject => "Rejected",
+        ScheduleInterview => "Interview Scheduled",
+        MarkPassed => "Interview Passed",
+        MarkFailed => "Interview Failed",
+        OfferJob => "Job Offered",
+        DeclineOffer => "Offer Declined",
+        Hire => "Hired",
+        VacancyRemoved => "Removed from Vacancy",
+        Added => "Added",
+        Applied => "Applied",
+        _ => action.ToString(),
+    };
+
+    /// <summary>Label tombol aksi.</summary>
+    public static string Button(int action) => action switch
+    {
+        Shortlist => "Shortlist",
+        Reject => "Reject",
+        ScheduleInterview => "Schedule Interview",
+        MarkPassed => "Mark Interview Passed",
+        MarkFailed => "Mark Interview Failed",
+        OfferJob => "Offer Job",
+        DeclineOffer => "Offer Declined",
+        Hire => "Hire",
+        _ => Label(action),
+    };
+}

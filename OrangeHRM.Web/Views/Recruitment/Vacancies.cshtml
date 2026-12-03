@@ -1,0 +1,54 @@
+@model List<VacancyListItem>
+@{
+    ViewData["Title"] = "Vacancies";
+    var s = (VacancySearch)ViewBag.Search;
+}
+<partial name="_RecruitmentNav" />
+<div class="card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-0">Job Title</label>
+            <select name="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+        <div class="col-md-3"><label class="form-label small mb-0">Hiring Manager</label>
+            <select name="HiringManagerId" asp-items="ViewBag.HiringManagers" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Status</label>
+            <select name="Active" class="form-select form-select-sm">
+                <option value="">-- All --</option>
+                <option value="true" selected="@(s.Active == true)">Active</option>
+                <option value="false" selected="@(s.Active == false)">Closed</option>
+            </select></div>
+        <div class="col-auto"><button class="btn btn-sm btn-primary">Search</button></div>
+    </form>
+</div>
+<div class="d-flex align-items-center mb-2">
+    <h5 class="mb-0">Vacancies</h5>
+    <a asp-action="Create" class="btn btn-primary btn-sm ms-auto"><i class="bi bi-plus-lg"></i> Add Vacancy</a>
+</div>
+<form asp-action="DeleteVacancies" method="post" id="delVac" onsubmit="return confirm('Hapus vacancy terpilih? Vacancy yang punya kandidat tidak bisa dihapus.');"></form>
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th style="width: 28px"></th><th>Vacancy</th><th>Job Title</th><th>Hiring Manager</th><th>Positions</th><th>Candidates</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var v in Model)
+        {
+            <tr class="@(v.Active ? "" : "text-muted")">
+                <td><input type="checkbox" name="ids" value="@v.Id" form="delVac" class="form-check-input" /></td>
+                <td>@v.Name</td>
+                <td>@v.JobTitle</td>
+                <td>@v.HiringManager</td>
+                <td>@v.NumberOfPositions</td>
+                <td><a asp-action="Index" asp-route-VacancyId="@v.Id">@v.CandidateCount</a></td>
+                <td>@(v.Active ? "Active" : "Closed")</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="EditVacancy" asp-route-id="@v.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                    <form asp-action="SetVacancyStatus" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@v.Id" /><input type="hidden" name="active" value="@((!v.Active).ToString().ToLowerInvariant())" />
+                        <button class="btn btn-sm @(v.Active ? "btn-outline-secondary" : "btn-outline-success")">@(v.Active ? "Close" : "Reopen")</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="8" class="text-center text-muted py-4">Belum ada vacancy.</td></tr> }
+        </tbody>
+    </table>
+</div>
+@if (Model.Count > 0) { <button form="delVac" class="btn btn-sm btn-outline-danger mt-2"><i class="bi bi-trash"></i> Delete Selected</button> }
