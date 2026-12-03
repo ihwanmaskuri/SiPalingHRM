@@ -1,0 +1,30 @@
+@inject UserAccess Access
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var kind = ViewContext.RouteData.Values["kind"]?.ToString();
+}
+<div class="d-flex align-items-center mb-3">
+    <h3 class="mb-0 me-3">PIM</h3>
+    <ul class="nav nav-pills">
+        <li class="nav-item"><a class="nav-link" asp-controller="Employee" asp-action="Index">Employee List</a></li>
+        @if (await Access.CanAsync("viewDefinedPredefinedReports"))
+        {
+            <li class="nav-item"><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PimReport" ? "active" : "")" asp-controller="PimReport" asp-action="Index">Reports</a></li>
+        }
+        @if (await Access.CanAsync("listCustomFields"))
+        {
+            <li class="nav-item"><a class="nav-link @(action == "CustomFields" ? "active" : "")" asp-controller="PimConfig" asp-action="CustomFields">Custom Fields</a></li>
+        }
+        @if (await Access.CanAsync("pimCsvImport"))
+        {
+            <li class="nav-item"><a class="nav-link @(action is "Import" or "ImportResult" ? "active" : "")" asp-controller="PimConfig" asp-action="Import">Data Import</a></li>
+        }
+        @foreach (var k in LookupRegistry.All.Where(k => k.Group == "PIM"))
+        {
+            if (await Access.CanAsync(k.ViewUrl))
+            {
+                <li class="nav-item"><a class="nav-link @(kind == k.Key ? "active" : "")" asp-controller="Lookup" asp-action="Index" asp-route-kind="@k.Key">@k.Title</a></li>
+            }
+        }
+    </ul>
+</div>

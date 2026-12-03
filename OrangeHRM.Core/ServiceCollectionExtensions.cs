@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using OrangeHRM.Core.Security;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Data;
 
@@ -10,6 +12,14 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddOrangeHrmCore(this IServiceCollection services, string connectionString)
     {
         services.AddOrangeHrmData(connectionString);
+        services.AddMemoryCache();
+
+        // Hak akses berbasis ohrm_user_role_screen / ohrm_user_role_data_group
+        services.AddScoped<IPermissionService, PermissionService>();
+        services.AddSingleton<IAuthorizationPolicyProvider, ScreenPolicyProvider>();
+        services.AddScoped<IAuthorizationHandler, ScreenAuthorizationHandler>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<UserAccess>();
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
@@ -20,6 +30,26 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRecruitmentService, RecruitmentService>();
         services.AddScoped<IPayrollService, PayrollService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IUserService, UserService>();
+
+        // Master data Admin
+        services.AddScoped(typeof(ILookupService<>), typeof(LookupService<>));
+        services.AddScoped<IPayGradeService, PayGradeService>();
+        services.AddScoped<IWorkShiftService, WorkShiftService>();
+        services.AddScoped<IOrganizationService, OrganizationService>();
+        services.AddScoped<IConfigService, ConfigService>();
+        services.AddScoped<ISettingsService, SettingsService>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<AppFormat>();
+        services.AddScoped<IEmployeeProfileService, EmployeeProfileService>();
+        services.AddScoped<IEmployeeFileService, EmployeeFileService>();
+        services.AddScoped<ICustomFieldService, CustomFieldService>();
+        services.AddScoped<IEmployeeImportService, EmployeeImportService>();
+        services.AddScoped<ILeavePeriodService, LeavePeriodService>();
+        services.AddScoped<ILeaveEntitlementService, LeaveEntitlementService>();
+        services.AddScoped<ILeaveConfigService, LeaveConfigService>();
+        services.AddScoped<IPimReportService, PimReportService>();
+        services.AddScoped<ILeaveReportService, LeaveReportService>();
         return services;
     }
 }

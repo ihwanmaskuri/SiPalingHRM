@@ -1,0 +1,77 @@
+@model List<INamedLookup>
+@{
+    var kind = (LookupKind)ViewBag.Kind;
+    int? editId = ViewBag.EditId;
+    var editing = editId.HasValue ? Model.FirstOrDefault(x => x.Id == editId) : null;
+    ViewData["Title"] = kind.Title;
+}
+<h3>Admin</h3>
+<partial name="_AdminTabs" />
+<h4>@kind.Title <small class="text-muted">(@Model.Count)</small></h4>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Name</th>@if (kind.HasDescription) { <th>Description</th> }<th></th></tr></thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="@(item.Id == editId ? "table-warning" : "")">
+                        <td>@item.Name</td>
+                        @if (kind.HasDescription) { <td class="small text-muted">@((item as IDescribedLookup)?.Description)</td> }
+                        <td class="text-end text-nowrap">
+                            @if (kind.DetailController is not null)
+                            {
+                                <a asp-controller="@kind.DetailController" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info" title="Detail"><i class="bi bi-list-ul"></i></a>
+                            }
+                            @if (ViewBag.CanSave == true)
+                            {
+                                <a asp-action="Index" asp-route-kind="@kind.Key" asp-route-editId="@item.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                            }
+                            @if (ViewBag.CanDelete == true)
+                            {
+                                <form asp-action="Delete" asp-route-kind="@kind.Key" asp-route-id="@item.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Hapus data ini? Data employee yang memakainya ikut terpengaruh.');">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="3" class="text-center text-muted py-4">Belum ada data.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (ViewBag.CanSave == true)
+    {
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h5>@(editing is null ? "Add" : "Edit") @kind.Title</h5>
+                <form asp-action="Save" asp-route-kind="@kind.Key" method="post">
+                    <input type="hidden" name="id" value="@(editing?.Id ?? 0)" />
+                    <div class="mb-3">
+                        <label class="form-label" for="name">Name</label>
+                        <input class="form-control" id="name" name="name" value="@editing?.Name" required maxlength="250" />
+                    </div>
+                    @if (kind.HasDescription)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label" for="description">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">@((editing as IDescribedLookup)?.Description)</textarea>
+                        </div>
+                    }
+                    <button class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+                    @if (editing is not null)
+                    {
+                        <a asp-action="Index" asp-route-kind="@kind.Key" class="btn btn-outline-secondary">Cancel</a>
+                    }
+                </form>
+            </div>
+        </div>
+    }
+</div>

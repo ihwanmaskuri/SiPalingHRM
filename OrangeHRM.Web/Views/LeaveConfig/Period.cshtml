@@ -1,0 +1,34 @@
+@{
+    ViewData["Title"] = "Leave Period";
+    int month = ViewBag.Month;
+    int day = ViewBag.Day;
+    var current = (LeavePeriod)ViewBag.Current;
+}
+<h3>Leave</h3>
+<partial name="_LeaveNav" />
+<div class="card p-4" style="max-width: 520px">
+    <h5>Leave Period</h5>
+    @if (ViewBag.Defined != true)
+    {
+        <div class="alert alert-warning py-2 small">Leave period belum didefinisikan; sementara dipakai default 1 Januari.</div>
+    }
+    <form asp-action="Period" method="post">
+        <div class="row g-2 mb-3">
+            <div class="col">
+                <label class="form-label">Start Month</label>
+                <select name="month" class="form-select">
+                    @for (var m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(m == month)">@System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(m)</option>
+                    }
+                </select>
+            </div>
+            <div class="col">
+                <label class="form-label">Start Date</label>
+                <input name="day" type="number" min="1" max="31" value="@day" class="form-control" required />
+            </div>
+        </div>
+        <p class="small text-muted">Periode saat ini: <strong>@Fmt.Date(current.Start) – @Fmt.Date(current.End)</strong></p>
+        <button class="btn btn-primary">Save</button>
+    </form>
+</div>

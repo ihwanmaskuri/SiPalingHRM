@@ -1,0 +1,24 @@
+@model LocalizationSettings
+@{ ViewData["Title"] = "Localization"; }
+<h3>Admin</h3>
+<partial name="_AdminTabs" />
+<h4>Localization</h4>
+<div class="card p-4" style="max-width: 560px">
+    <form asp-action="Localization" method="post">
+        <div class="mb-3">
+            <label class="form-label" for="language">Language</label>
+            <select class="form-select" id="language" name="language" asp-items="ViewBag.Languages"></select>
+            <div class="form-text">Teks antarmuka SiPalingHRM belum diterjemahkan (roadmap Fase 6); pilihan ini disimpan untuk kompatibilitas OrangeHRM.</div>
+        </div>
+        <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="useBrowserLanguage" name="useBrowserLanguage" value="true" checked="@Model.UseBrowserLanguage" />
+            <label class="form-check-label" for="useBrowserLanguage">Use browser language if set</label>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="dateFormat">Date Format</label>
+            <select class="form-select" id="dateFormat" name="dateFormat" asp-items="ViewBag.DateFormats"></select>
+            <div class="form-text">Dipakai untuk menampilkan tanggal di seluruh aplikasi.</div>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+    </form>
+</div>

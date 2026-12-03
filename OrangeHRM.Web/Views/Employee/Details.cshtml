@@ -3,36 +3,49 @@
     ViewData["Title"] = Model.FullName;
     var gender = Model.Gender switch { 1 => "Male", 2 => "Female", _ => "-" };
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">@Model.FullName <small class="text-muted">#@Model.EmployeeId</small></h3>
-    @if (User.IsAdmin())
-    {
-        <div class="d-flex gap-2">
-            <a asp-action="Edit" asp-route-id="@Model.EmpNumber" class="btn btn-warning"><i class="bi bi-pencil"></i> Edit</a>
+<partial name="_EmployeeTabs" model="Model" />
+<div class="d-flex justify-content-end align-items-center mb-3">
+    <div class="d-flex gap-2">
+        @if (ViewBag.CanEdit == true)
+        {
+            <a asp-controller="Employee" asp-action="Edit" asp-route-id="@Model.EmpNumber" class="btn btn-warning"><i class="bi bi-pencil"></i> Edit</a>
+        }
+        @if (ViewBag.CanSalary == true)
+        {
             <a asp-controller="Payroll" asp-action="EmployeeSalary" asp-route-id="@Model.EmpNumber" class="btn btn-outline-success"><i class="bi bi-cash"></i> Salary</a>
-            <form asp-action="Delete" asp-route-id="@Model.EmpNumber" method="post" onsubmit="return confirm('Hapus employee ini secara permanen?');">
+        }
+        @if (ViewBag.CanDelete == true)
+        {
+            <form asp-controller="Employee" asp-action="Delete" asp-route-id="@Model.EmpNumber" method="post" onsubmit="return confirm('Hapus employee ini secara permanen?');">
                 <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Delete</button>
             </form>
-        </div>
-    }
+        }
+    </div>
 </div>
 <div class="card p-4">
     <dl class="row mb-0">
         <dt class="col-sm-3">Employee Id</dt><dd class="col-sm-9">@Model.EmployeeId</dd>
         <dt class="col-sm-3">Full Name</dt><dd class="col-sm-9">@Model.FullName</dd>
+        <dt class="col-sm-3">Nickname</dt><dd class="col-sm-9">@(Model.NickName ?? "-")</dd>
+        <dt class="col-sm-3">Nationality</dt><dd class="col-sm-9">@(Model.Nationality?.Name ?? "-")</dd>
+        <dt class="col-sm-3">Other Id</dt><dd class="col-sm-9">@(Model.OtherId ?? "-")</dd>
+        <dt class="col-sm-3">Driver's License</dt><dd class="col-sm-9">@(Model.DriverLicenseNumber ?? "-") @(Model.DriverLicenseExpiry.HasValue ? "(exp. " + Fmt.Date(Model.DriverLicenseExpiry) + ")" : "")</dd>
         <dt class="col-sm-3">Gender</dt><dd class="col-sm-9">@gender</dd>
-        <dt class="col-sm-3">Date of Birth</dt><dd class="col-sm-9">@(Model.Birthday?.ToString("dd MMM yyyy") ?? "-")</dd>
+        <dt class="col-sm-3">Date of Birth</dt><dd class="col-sm-9">@Fmt.Date(Model.Birthday)</dd>
         <dt class="col-sm-3">Marital Status</dt><dd class="col-sm-9">@(Model.MaritalStatus ?? "-")</dd>
+        <dt class="col-sm-3">Military Service</dt><dd class="col-sm-9">@(Model.MilitaryService ?? "-")</dd>
+        <dt class="col-sm-3">Smoker</dt><dd class="col-sm-9">@(Model.Smoker == 1 ? "Yes" : "No")</dd>
         <dt class="col-sm-3">Job Title</dt><dd class="col-sm-9">@(Model.JobTitle?.Title ?? "-")</dd>
         <dt class="col-sm-3">Sub Unit</dt><dd class="col-sm-9">@(Model.Subunit?.Name ?? "-")</dd>
-        <dt class="col-sm-3">Joined Date</dt><dd class="col-sm-9">@(Model.JoinedDate?.ToString("dd MMM yyyy") ?? "-")</dd>
+        <dt class="col-sm-3">Joined Date</dt><dd class="col-sm-9">@Fmt.Date(Model.JoinedDate)</dd>
         <dt class="col-sm-3">Work Email</dt><dd class="col-sm-9">@(Model.WorkEmail ?? "-")</dd>
         <dt class="col-sm-3">Other Email</dt><dd class="col-sm-9">@(Model.OtherEmail ?? "-")</dd>
         <dt class="col-sm-3">Mobile</dt><dd class="col-sm-9">@(Model.Mobile ?? "-")</dd>
         <dt class="col-sm-3">Work Telephone</dt><dd class="col-sm-9">@(Model.WorkTelephone ?? "-")</dd>
     </dl>
 </div>
-@if (User.IsAdmin())
+@if (ViewBag.ShowBackToList == true)
 {
-    <a asp-action="Index" class="btn btn-link mt-2"><i class="bi bi-arrow-left"></i> Back to list</a>
+    <a asp-controller="Employee" asp-action="Index" class="btn btn-link mt-2"><i class="bi bi-arrow-left"></i> Back to list</a>
 }
+@await Component.InvokeAsync("PimExtras", new { section = "personal", empNumber = Model.EmpNumber })

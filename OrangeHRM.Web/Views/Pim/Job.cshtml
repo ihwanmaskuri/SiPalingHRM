@@ -1,0 +1,80 @@
+@model JobInput
+@{
+    var emp = (Employee)ViewBag.Employee;
+    var perm = (CrudPermission)ViewBag.Perm;
+    var termination = ViewBag.Termination as EmpTermination;
+    ViewData["Title"] = "Job - " + emp.FullName;
+}
+<partial name="_EmployeeTabs" model="emp" />
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <form asp-action="Job" asp-route-empNumber="@emp.EmpNumber" method="post">
+                <fieldset disabled="@(!perm.Update)">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label asp-for="JoinedDate" class="form-label"></label><input asp-for="JoinedDate" type="date" class="form-control" /></div>
+                        <div class="col-md-6">
+                            <label asp-for="JobTitleId" class="form-label"></label>
+                            <select asp-for="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select"><option value="">-- Select --</option></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="JobCategoryId" class="form-label"></label>
+                            <select asp-for="JobCategoryId" asp-items="ViewBag.Categories" class="form-select"><option value="">-- Select --</option></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SubunitId" class="form-label"></label>
+                            <select asp-for="SubunitId" asp-items="ViewBag.Subunits" class="form-select"><option value="">-- Select --</option></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LocationId" class="form-label"></label>
+                            <select asp-for="LocationId" asp-items="ViewBag.Locations" class="form-select"><option value="">-- Select --</option></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EmploymentStatusId" class="form-label"></label>
+                            <select asp-for="EmploymentStatusId" asp-items="ViewBag.Statuses" class="form-select"><option value="">-- Select --</option></select>
+                        </div>
+                        <div class="col-md-6"><label asp-for="ContractStart" class="form-label"></label><input asp-for="ContractStart" type="date" class="form-control" /></div>
+                        <div class="col-md-6"><label asp-for="ContractEnd" class="form-label"></label><input asp-for="ContractEnd" type="date" class="form-control" /></div>
+                    </div>
+                    @if (perm.Update)
+                    {
+                        <button class="btn btn-primary mt-4"><i class="bi bi-save"></i> Save</button>
+                    }
+                </fieldset>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h5>Employee Termination / Activation</h5>
+            @if (termination is not null)
+            {
+                <p class="mb-1"><span class="badge bg-secondary">Terminated</span> @Fmt.Date(termination.TerminationDate)</p>
+                <p class="small text-muted mb-2">Reason: @(termination.Reason?.Name ?? "-")@(string.IsNullOrEmpty(termination.Note) ? "" : " — " + termination.Note)</p>
+                @if (ViewBag.CanTerminate == true)
+                {
+                    <form asp-action="Activate" asp-route-empNumber="@emp.EmpNumber" method="post" onsubmit="return confirm('Aktifkan kembali employee ini?');">
+                        <button class="btn btn-success btn-sm">Activate Employment</button>
+                    </form>
+                }
+            }
+            else if (ViewBag.CanTerminate == true)
+            {
+                <form asp-action="Terminate" asp-route-empNumber="@emp.EmpNumber" method="post" onsubmit="return confirm('Terminasi employee ini?');">
+                    <div class="mb-2">
+                        <label class="form-label" for="ReasonId">Reason *</label>
+                        <select class="form-select" id="ReasonId" name="ReasonId" asp-items="ViewBag.Reasons" required><option value="">-- Select --</option></select>
+                    </div>
+                    <div class="mb-2"><label class="form-label" for="Date">Date *</label><input class="form-control" type="date" id="Date" name="Date" value="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
+                    <div class="mb-3"><label class="form-label" for="Note">Note</label><textarea class="form-control" id="Note" name="Note" rows="2" maxlength="255"></textarea></div>
+                    <button class="btn btn-outline-danger btn-sm">Terminate Employment</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">Employee aktif.</p>
+            }
+        </div>
+    </div>
+</div>
+@await Component.InvokeAsync("PimExtras", new { section = "job", empNumber = emp.EmpNumber })

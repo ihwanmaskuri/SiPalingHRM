@@ -1,0 +1,82 @@
+@model OrangeHRM.Web.ViewComponents.PimExtrasModel
+@{
+    var e = Model.EmpNumber;
+    var key = Model.Section.Key;
+}
+@if (Model.CustomFields.Count > 0)
+{
+    <div class="card p-3 mt-3">
+        <h6 class="text-muted mb-3">Custom Fields</h6>
+        <form asp-controller="Pim" asp-action="SaveCustomFields" asp-route-empNumber="@e" asp-route-section="@key" method="post">
+            <fieldset disabled="@(!Model.CustomPerm.Update)">
+                <div class="row g-3">
+                    @foreach (var f in Model.CustomFields)
+                    {
+                        var value = Model.CustomValues.GetValueOrDefault(f.FieldNum);
+                        <div class="col-md-4">
+                            <label class="form-label" for="@("custom_" + f.FieldNum)">@f.Name</label>
+                            @if (f.Type == 1)
+                            {
+                                <select class="form-select" id="@("custom_" + f.FieldNum)" name="@("custom_" + f.FieldNum)">
+                                    <option value="">-- Select --</option>
+                                    @foreach (var o in f.Options)
+                                    {
+                                        <option value="@o" selected="@(o == value)">@o</option>
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                <input class="form-control" id="@("custom_" + f.FieldNum)" name="@("custom_" + f.FieldNum)" value="@value" maxlength="250" />
+                            }
+                        </div>
+                    }
+                </div>
+                @if (Model.CustomPerm.Update)
+                {
+                    <button class="btn btn-sm btn-primary mt-3">Save</button>
+                }
+            </fieldset>
+        </form>
+    </div>
+}
+@if (Model.AttachmentPerm.Read)
+{
+    <div class="card p-3 mt-3">
+        <h6 class="text-muted mb-2">Attachments</h6>
+        <table class="table table-sm align-middle mb-2">
+            <thead><tr><th>File Name</th><th>Description</th><th>Size</th><th>Type</th><th>Date Added</th><th>Added By</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var a in Model.Attachments)
+            {
+                <tr>
+                    <td><a asp-controller="Pim" asp-action="DownloadAttachment" asp-route-empNumber="@e" asp-route-attachId="@a.Id">@a.FileName</a></td>
+                    <td class="small">@a.Description</td>
+                    <td class="small text-nowrap">@((a.Size ?? 0) / 1024.0 < 1 ? $"{a.Size} B" : $"{(a.Size ?? 0) / 1024.0:0.#} KB")</td>
+                    <td class="small">@a.ContentType</td>
+                    <td class="small text-nowrap">@Fmt.Date(a.AttachedTime)</td>
+                    <td class="small">@a.AttachedByName</td>
+                    <td class="text-end">
+                        @if (Model.AttachmentPerm.Delete)
+                        {
+                            <form asp-controller="Pim" asp-action="DeleteAttachment" asp-route-empNumber="@e" asp-route-attachId="@a.Id" method="post" onsubmit="return confirm('Hapus lampiran ini?');">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Attachments.Count == 0) { <tr><td colspan="7" class="text-muted small">Belum ada lampiran.</td></tr> }
+            </tbody>
+        </table>
+        @if (Model.AttachmentPerm.Create)
+        {
+            <form asp-controller="Pim" asp-action="UploadAttachment" asp-route-empNumber="@e" asp-route-section="@key" method="post" enctype="multipart/form-data" class="row g-2">
+                <div class="col-md-5"><input type="file" name="file" class="form-control form-control-sm" required /></div>
+                <div class="col-md-5"><input name="description" class="form-control form-control-sm" placeholder="Comment" maxlength="200" /></div>
+                <div class="col-md-2"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-paperclip"></i> Upload</button></div>
+                <div class="col-12 small text-muted">Maksimal 1 MB.</div>
+            </form>
+        }
+    </div>
+}

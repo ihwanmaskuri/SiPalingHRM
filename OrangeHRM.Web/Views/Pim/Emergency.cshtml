@@ -1,0 +1,58 @@
+@model List<EmergencyContact>
+@{
+    var emp = (Employee)ViewBag.Employee;
+    var perm = (CrudPermission)ViewBag.Perm;
+    var edit = (EmergencyContact)ViewBag.Edit;
+    ViewData["Title"] = "Emergency Contacts - " + emp.FullName;
+}
+<partial name="_EmployeeTabs" model="emp" />
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Name</th><th>Relationship</th><th>Home</th><th>Mobile</th><th>Work</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr class="@(c.SeqNo == edit.SeqNo ? "table-warning" : "")">
+                        <td>@c.Name</td><td>@c.Relationship</td><td>@c.HomePhone</td><td>@c.MobilePhone</td><td>@c.OfficePhone</td>
+                        <td class="text-end text-nowrap">
+                            @if (perm.Update) { <a asp-action="Emergency" asp-route-empNumber="@emp.EmpNumber" asp-route-edit="@c.SeqNo" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a> }
+                            @if (perm.Delete)
+                            {
+                                <form asp-action="DeleteEmergency" asp-route-empNumber="@emp.EmpNumber" method="post" class="d-inline" onsubmit="return confirm('Hapus kontak ini?');">
+                                    <input type="hidden" name="seq" value="@c.SeqNo" />
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">Belum ada kontak darurat.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (edit.SeqNo == 0 ? perm.Create : perm.Update)
+    {
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h5>@(edit.SeqNo == 0 ? "Add" : "Edit") Emergency Contact</h5>
+                <form asp-action="SaveEmergency" asp-route-empNumber="@emp.EmpNumber" method="post">
+                    <input type="hidden" name="SeqNo" value="@edit.SeqNo" />
+                    <div class="mb-2"><label class="form-label">Name *</label><input name="Name" value="@edit.Name" class="form-control" required maxlength="100" /></div>
+                    <div class="mb-2"><label class="form-label">Relationship *</label><input name="Relationship" value="@edit.Relationship" class="form-control" required maxlength="100" /></div>
+                    <div class="row g-2 mb-3">
+                        <div class="col"><label class="form-label">Home</label><input name="HomePhone" value="@edit.HomePhone" class="form-control" maxlength="100" /></div>
+                        <div class="col"><label class="form-label">Mobile</label><input name="MobilePhone" value="@edit.MobilePhone" class="form-control" maxlength="100" /></div>
+                        <div class="col"><label class="form-label">Work</label><input name="OfficePhone" value="@edit.OfficePhone" class="form-control" maxlength="100" /></div>
+                    </div>
+                    <p class="small text-muted">Isi minimal satu nomor telepon.</p>
+                    <button class="btn btn-primary">Save</button>
+                    @if (edit.SeqNo != 0) { <a asp-action="Emergency" asp-route-empNumber="@emp.EmpNumber" class="btn btn-outline-secondary">Cancel</a> }
+                </form>
+            </div>
+        </div>
+    }
+</div>
+@await Component.InvokeAsync("PimExtras", new { section = "emergency", empNumber = emp.EmpNumber })

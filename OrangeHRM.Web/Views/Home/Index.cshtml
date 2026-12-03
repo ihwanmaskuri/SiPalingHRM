@@ -50,7 +50,7 @@
                         {
                             <tr>
                                 <td>@a.EmployeeName</td>
-                                <td>@a.PunchInUserTime?.ToString("dd MMM HH:mm")</td>
+                                <td>@Fmt.DateAndTime(a.PunchInUserTime)</td>
                                 <td>@(a.PunchOutUserTime?.ToString("HH:mm") ?? "-")</td>
                                 <td>@(a.PunchInNote ?? "-")</td>
                             </tr>
@@ -74,7 +74,7 @@
                         {
                             <li class="list-group-item px-0">
                                 <strong>@l.EmployeeName</strong> – @l.LeaveTypeName
-                                <span class="text-muted">(@l.FromDate?.ToString("dd MMM yyyy")@(l.ToDate != l.FromDate ? $" s/d {l.ToDate:dd MMM yyyy}" : ""), @l.TotalDays.ToString("0.##") hari)</span>
+                                <span class="text-muted">(@Fmt.Date(l.FromDate)@(l.ToDate != l.FromDate ? " s/d " + Fmt.Date(l.ToDate) : ""), @l.TotalDays.ToString("0.##") hari)</span>
                             </li>
                         }
                     </ul>

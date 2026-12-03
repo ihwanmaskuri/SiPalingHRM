@@ -1,6 +1,7 @@
 @model AdminIndexViewModel
 @{ ViewData["Title"] = "Admin"; }
 <h3>Admin</h3>
+<partial name="_AdminTabs" />
 <div class="row g-3">
     <div class="col-lg-6">
         <div class="card p-3 h-100">
@@ -50,32 +51,6 @@
                     </tr>
                 }
                 @if (Model.LeaveTypes.Count == 0) { <tr><td class="text-muted">Belum ada leave type.</td></tr> }
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card p-3 h-100">
-            <h5>Organization Structure</h5>
-            <ul class="list-unstyled mb-0">
-                @foreach (var s in Model.Subunits)
-                {
-                    <li style="padding-left:@(((s.Level ?? 0) * 1.25).ToString(System.Globalization.CultureInfo.InvariantCulture))rem"><i class="bi bi-diagram-3"></i> @s.Name</li>
-                }
-            </ul>
-        </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card p-3 h-100">
-            <h5>Locations</h5>
-            <table class="table table-sm mb-0">
-                <thead><tr><th>Name</th><th>City</th><th>Country</th></tr></thead>
-                <tbody>
-                @foreach (var l in Model.Locations)
-                {
-                    <tr><td>@l.Name</td><td>@l.City</td><td>@l.CountryCode</td></tr>
-                }
-                @if (Model.Locations.Count == 0) { <tr><td colspan="3" class="text-muted">Belum ada lokasi.</td></tr> }
                 </tbody>
             </table>
         </div>

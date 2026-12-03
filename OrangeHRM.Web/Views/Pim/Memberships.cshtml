@@ -1,0 +1,72 @@
+@model List<EmpMembership>
+@{
+    var emp = (Employee)ViewBag.Employee;
+    var perm = (CrudPermission)ViewBag.Perm;
+    var edit = (EmpMembership)ViewBag.Edit;
+    ViewData["Title"] = "Memberships - " + emp.FullName;
+}
+<partial name="_EmployeeTabs" model="emp" />
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Membership</th><th>Paid By</th><th class="text-end">Amount</th><th>Commence</th><th>Renewal</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr class="@(m.Id == edit.Id && edit.Id != 0 ? "table-warning" : "")">
+                        <td>@m.Membership?.Name</td><td>@m.PaidBy</td>
+                        <td class="text-end">@(m.Amount?.ToString("N2")) @m.Currency</td>
+                        <td>@Fmt.Date(m.CommenceDate)</td><td>@Fmt.Date(m.RenewalDate)</td>
+                        <td class="text-end text-nowrap">
+                            @if (perm.Update) { <a asp-action="Memberships" asp-route-empNumber="@emp.EmpNumber" asp-route-edit="@m.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a> }
+                            @if (perm.Delete)
+                            {
+                                <form asp-action="DeleteMembership" asp-route-empNumber="@emp.EmpNumber" method="post" class="d-inline" onsubmit="return confirm('Hapus membership ini?');">
+                                    <input type="hidden" name="membershipRowId" value="@m.Id" />
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">Belum ada membership.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (edit.Id == 0 ? perm.Create : perm.Update)
+    {
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h5>@(edit.Id == 0 ? "Add" : "Edit") Membership</h5>
+                <form asp-action="SaveMembership" asp-route-empNumber="@emp.EmpNumber" method="post">
+                    <input type="hidden" name="Id" value="@edit.Id" />
+                    <div class="mb-2">
+                        <label class="form-label">Membership *</label>
+                        <select name="MembershipId" class="form-select" asp-items="ViewBag.Memberships" required><option value="">-- Select --</option></select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col">
+                            <label class="form-label">Subscription Paid By</label>
+                            <select name="PaidBy" class="form-select">
+                                <option value="">-- Select --</option>
+                                <option selected="@(edit.PaidBy == "Company")">Company</option>
+                                <option selected="@(edit.PaidBy == "Individual")">Individual</option>
+                            </select>
+                        </div>
+                        <div class="col"><label class="form-label">Amount</label><input type="number" step="0.01" min="0" name="Amount" value="@edit.Amount" class="form-control" /></div>
+                        <div class="col"><label class="form-label">Currency</label><input name="Currency" value="@edit.Currency" class="form-control" maxlength="20" placeholder="IDR" /></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col"><label class="form-label">Commence Date</label><input type="date" name="CommenceDate" value="@edit.CommenceDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                        <div class="col"><label class="form-label">Renewal Date</label><input type="date" name="RenewalDate" value="@edit.RenewalDate?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                    </div>
+                    <button class="btn btn-primary">Save</button>
+                    @if (edit.Id != 0) { <a asp-action="Memberships" asp-route-empNumber="@emp.EmpNumber" class="btn btn-outline-secondary">Cancel</a> }
+                </form>
+            </div>
+        </div>
+    }
+</div>
+@await Component.InvokeAsync("PimExtras", new { section = "membership", empNumber = emp.EmpNumber })

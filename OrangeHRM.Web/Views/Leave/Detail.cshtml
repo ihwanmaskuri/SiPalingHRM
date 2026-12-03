@@ -1,0 +1,68 @@
+@model LeaveRequestDetail
+@{
+    var s = Model.Summary;
+    ViewData["Title"] = "Leave Request";
+    var canApprove = ViewBag.CanApprove == true;
+    var canCancel = ViewBag.CanCancel == true;
+}
+<h3>Leave</h3>
+<partial name="_LeaveNav" />
+<div class="card p-3 mb-3">
+    <div class="row">
+        <div class="col-md-3"><div class="small text-muted">Employee</div><strong>@s.EmployeeName</strong></div>
+        <div class="col-md-3"><div class="small text-muted">Leave Type</div>@s.LeaveTypeName</div>
+        <div class="col-md-3"><div class="small text-muted">Tanggal</div>@Fmt.Date(s.FromDate)@(s.ToDate != s.FromDate ? " – " + Fmt.Date(s.ToDate) : "")</div>
+        <div class="col-md-3"><div class="small text-muted">Total</div>@s.TotalDays.ToString("0.##") hari · @s.Status</div>
+    </div>
+</div>
+<div class="card mb-3">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Date</th><th>Duration</th><th>Status</th><th>Comments</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @foreach (var d in Model.Days)
+        {
+            <tr>
+                <td class="text-nowrap">@Fmt.Date(d.Date)</td>
+                <td>@(d.LengthDays == 0 ? "-" : d.LengthDays == 1 ? "Full Day" : "Half Day")</td>
+                <td>@d.StatusName</td>
+                <td class="small">
+                    @foreach (var c in d.Comments) { <div>@c</div> }
+                    @if (d.LengthDays > 0)
+                    {
+                        <form asp-action="Comment" method="post" class="d-flex gap-1 mt-1">
+                            <input type="hidden" name="requestId" value="@s.Id" /><input type="hidden" name="leaveId" value="@d.LeaveId" />
+                            <input name="comment" class="form-control form-control-sm" placeholder="Komentar" maxlength="255" required />
+                            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-chat"></i></button>
+                        </form>
+                    }
+                </td>
+                <td class="text-end text-nowrap">
+                    @foreach (var act in new[] { "approve", "reject", "cancel" })
+                    {
+                        var show = act == "cancel" ? canCancel && d.IsCancellable : canApprove && d.IsPending;
+                        if (show)
+                        {
+                            <form asp-action="DayAction" method="post" class="d-inline">
+                                <input type="hidden" name="requestId" value="@s.Id" /><input type="hidden" name="leaveId" value="@d.LeaveId" />
+                                <input type="hidden" name="dayAction" value="@act" />
+                                <button class="btn btn-sm @(act == "approve" ? "btn-success" : act == "reject" ? "btn-outline-danger" : "btn-outline-secondary")">@(char.ToUpper(act[0]) + act[1..])</button>
+                            </form>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<div class="card p-3" style="max-width: 720px">
+    <h6 class="text-muted">Komentar pengajuan</h6>
+    @foreach (var c in Model.RequestComments) { <p class="mb-1">@c</p> }
+    @if (Model.RequestComments.Count == 0) { <p class="text-muted small">Belum ada komentar.</p> }
+    <form asp-action="Comment" method="post" class="d-flex gap-2">
+        <input type="hidden" name="requestId" value="@s.Id" />
+        <input name="comment" class="form-control" placeholder="Tambah komentar" maxlength="255" required />
+        <button class="btn btn-outline-primary">Add</button>
+    </form>
+</div>
+<a asp-action="Index" asp-route-scope="@ViewBag.Scope" class="btn btn-link mt-2"><i class="bi bi-arrow-left"></i> Leave List</a>

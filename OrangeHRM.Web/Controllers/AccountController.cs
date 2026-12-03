@@ -32,7 +32,9 @@ public class AccountController(IAuthService auth, ILogger<AccountController> log
         }
 
         var identity = new ClaimsIdentity(AppClaims.From(user), CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+        var props = new AuthenticationProperties();
+        props.Items["roles_checked_utc"] = DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), props);
         logger.LogInformation("User {UserName} login (role {Role})", user.UserName, user.Role);
 
         return Url.IsLocalUrl(model.ReturnUrl) ? LocalRedirect(model.ReturnUrl!) : RedirectToAction("Index", "Home");
@@ -47,4 +49,32 @@ public class AccountController(IAuthService auth, ILogger<AccountController> log
 
     [AllowAnonymous]
     public IActionResult AccessDenied() => View();
+
+    /// <summary>Ganti password user yang sedang login (semua role).</summary>
+    [HttpGet]
+    public async Task<IActionResult> ChangePassword([FromServices] IUserService users, CancellationToken ct)
+    {
+        ViewBag.PasswordPolicy = await users.GetPasswordPolicyAsync(ct);
+        return View(new ChangePasswordViewModel());
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model, [FromServices] IUserService users, CancellationToken ct)
+    {
+        if (ModelState.IsValid && User.GetUserId() is int userId)
+        {
+            try
+            {
+                await users.ChangePasswordAsync(userId, model.CurrentPassword, model.NewPassword, ct);
+                TempData[Alerts.Success] = "Password berhasil diganti.";
+                return RedirectToAction("Index", "Home");
+            }
+            catch (OrangeHRM.Core.BusinessRuleException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+        }
+        ViewBag.PasswordPolicy = await users.GetPasswordPolicyAsync(ct);
+        return View(new ChangePasswordViewModel());
+    }
 }

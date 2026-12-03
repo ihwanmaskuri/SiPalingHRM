@@ -1,0 +1,42 @@
+@model ContactInput
+@{
+    var emp = (Employee)ViewBag.Employee;
+    var perm = (CrudPermission)ViewBag.Perm;
+    ViewData["Title"] = "Contact Details - " + emp.FullName;
+}
+<partial name="_EmployeeTabs" model="emp" />
+<div class="card p-4" style="max-width: 900px">
+    <form asp-action="Contact" asp-route-empNumber="@emp.EmpNumber" method="post">
+        <fieldset disabled="@(!perm.Update)">
+            <h6 class="text-muted">Address</h6>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6"><label asp-for="Street1" class="form-label"></label><input asp-for="Street1" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="Street2" class="form-label"></label><input asp-for="Street2" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="Province" class="form-label"></label><input asp-for="Province" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="ZipCode" class="form-label"></label><input asp-for="ZipCode" class="form-control" /></div>
+                <div class="col-md-6">
+                    <label asp-for="CountryCode" class="form-label"></label>
+                    <select asp-for="CountryCode" asp-items="ViewBag.Countries" class="form-select"><option value="">-- Select --</option></select>
+                </div>
+            </div>
+            <h6 class="text-muted">Telephone</h6>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4"><label asp-for="HomeTelephone" class="form-label"></label><input asp-for="HomeTelephone" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="Mobile" class="form-label"></label><input asp-for="Mobile" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="WorkTelephone" class="form-label"></label><input asp-for="WorkTelephone" class="form-control" /></div>
+            </div>
+            <h6 class="text-muted">Email</h6>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="WorkEmail" class="form-label"></label><input asp-for="WorkEmail" class="form-control" /><span asp-validation-for="WorkEmail"></span></div>
+                <div class="col-md-6"><label asp-for="OtherEmail" class="form-label"></label><input asp-for="OtherEmail" class="form-control" /><span asp-validation-for="OtherEmail"></span></div>
+            </div>
+            @if (perm.Update)
+            {
+                <button class="btn btn-primary mt-4"><i class="bi bi-save"></i> Save</button>
+            }
+        </fieldset>
+    </form>
+</div>
+@await Component.InvokeAsync("PimExtras", new { section = "contact", empNumber = emp.EmpNumber })
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

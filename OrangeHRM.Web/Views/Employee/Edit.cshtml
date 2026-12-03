@@ -2,12 +2,21 @@
 @{
     var isNew = Model.EmpNumber == 0;
     ViewData["Title"] = isNew ? "Add Employee" : $"Edit {Model.FullName}";
+    var canEditId = ViewBag.CanEditJob == true;
 }
-<h3>@ViewData["Title"]</h3>
+@if (isNew)
+{
+    <h3>Add Employee</h3>
+}
+else
+{
+    <partial name="_EmployeeTabs" model="Model" />
+}
 <div class="card p-4">
     <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? (int?)null : Model.EmpNumber)" method="post">
         <input type="hidden" asp-for="EmpNumber" />
         <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <h6 class="text-muted">Personal Details</h6>
         <div class="row g-3">
             <div class="col-md-4">
                 <label asp-for="FirstName" class="form-label"></label> <span class="text-danger">*</span>
@@ -25,9 +34,27 @@
             </div>
             <div class="col-md-4">
                 <label asp-for="EmployeeId" class="form-label"></label>
-                <input asp-for="EmployeeId" class="form-control" placeholder="(otomatis bila kosong)" />
+                @if (isNew || canEditId)
+                {
+                    <input asp-for="EmployeeId" class="form-control" placeholder="(otomatis bila kosong)" />
+                }
+                else
+                {
+                    <input asp-for="EmployeeId" class="form-control" readonly />
+                }
                 <span asp-validation-for="EmployeeId"></span>
             </div>
+            @if (!isNew)
+            {
+                <div class="col-md-4"><label asp-for="NickName" class="form-label"></label><input asp-for="NickName" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="OtherId" class="form-label"></label><input asp-for="OtherId" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="DriverLicenseNumber" class="form-label"></label><input asp-for="DriverLicenseNumber" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="DriverLicenseExpiry" class="form-label"></label><input asp-for="DriverLicenseExpiry" type="date" class="form-control" /></div>
+                <div class="col-md-4">
+                    <label asp-for="NationalityId" class="form-label"></label>
+                    <select asp-for="NationalityId" asp-items="ViewBag.Nationalities" class="form-select"><option value="">-- Select --</option></select>
+                </div>
+            }
             <div class="col-md-4">
                 <label asp-for="Birthday" class="form-label"></label>
                 <input asp-for="Birthday" type="date" class="form-control" />
@@ -49,37 +76,45 @@
                     <option>Other</option>
                 </select>
             </div>
-            <div class="col-md-4">
-                <label asp-for="JobTitleId" class="form-label"></label>
-                <select asp-for="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select"><option value="">-- Select --</option></select>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="SubunitId" class="form-label"></label>
-                <select asp-for="SubunitId" asp-items="ViewBag.Subunits" class="form-select"><option value="">-- Select --</option></select>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="JoinedDate" class="form-label"></label>
-                <input asp-for="JoinedDate" type="date" class="form-control" />
-            </div>
-            <div class="col-md-4">
-                <label asp-for="WorkEmail" class="form-label"></label>
-                <input asp-for="WorkEmail" class="form-control" />
-                <span asp-validation-for="WorkEmail"></span>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="OtherEmail" class="form-label"></label>
-                <input asp-for="OtherEmail" class="form-control" />
-                <span asp-validation-for="OtherEmail"></span>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="Mobile" class="form-label"></label>
-                <input asp-for="Mobile" class="form-control" />
-            </div>
-            <div class="col-md-4">
-                <label asp-for="WorkTelephone" class="form-label"></label>
-                <input asp-for="WorkTelephone" class="form-control" />
-            </div>
+            @if (!isNew)
+            {
+                <div class="col-md-4"><label asp-for="MilitaryService" class="form-label"></label><input asp-for="MilitaryService" class="form-control" /></div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="Smoker" name="Smoker" value="1" checked="@(Model.Smoker == 1)" />
+                        <label class="form-check-label" for="Smoker">Smoker</label>
+                    </div>
+                </div>
+            }
         </div>
+
+        @if (isNew)
+        {
+            <h6 class="text-muted mt-4">Job &amp; Contact (bisa dilengkapi nanti di tab Job / Contact Details)</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="JobTitleId" class="form-label"></label>
+                    <select asp-for="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select"><option value="">-- Select --</option></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="SubunitId" class="form-label"></label>
+                    <select asp-for="SubunitId" asp-items="ViewBag.Subunits" class="form-select"><option value="">-- Select --</option></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="JoinedDate" class="form-label"></label>
+                    <input asp-for="JoinedDate" type="date" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="WorkEmail" class="form-label"></label>
+                    <input asp-for="WorkEmail" class="form-control" />
+                    <span asp-validation-for="WorkEmail"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Mobile" class="form-label"></label>
+                    <input asp-for="Mobile" class="form-control" />
+                </div>
+            </div>
+        }
         <div class="mt-4">
             <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
             <a asp-action="@(isNew ? "Index" : "Details")" asp-route-id="@(isNew ? (int?)null : Model.EmpNumber)" class="btn btn-outline-secondary">Cancel</a>

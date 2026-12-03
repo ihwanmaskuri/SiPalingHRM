@@ -1,0 +1,25 @@
+@{
+    var emp = (Employee)ViewBag.Employee;
+    var perm = (CrudPermission)ViewBag.Perm;
+    ViewData["Title"] = "Photograph - " + emp.FullName;
+}
+<partial name="_EmployeeTabs" model="emp" />
+<div class="card p-4" style="max-width: 520px">
+    <h5>Change Profile Picture</h5>
+    <img src="@Url.Action("Photo", "Pim", new { empNumber = emp.EmpNumber })?v=@DateTime.Now.Ticks" alt="Foto"
+         class="rounded border mb-3" style="width:160px;height:160px;object-fit:cover" />
+    @if (perm.Update)
+    {
+        <form asp-action="UploadPhoto" asp-route-empNumber="@emp.EmpNumber" method="post" enctype="multipart/form-data" class="mb-2">
+            <input type="file" name="file" accept="image/jpeg,image/png,image/gif" class="form-control mb-2" required />
+            <div class="small text-muted mb-2">JPG, PNG, atau GIF; maksimal 1 MB. Disarankan 200×200 px.</div>
+            <button class="btn btn-primary btn-sm"><i class="bi bi-upload"></i> Upload</button>
+        </form>
+    }
+    @if (perm.Delete && ViewBag.HasPhoto == true)
+    {
+        <form asp-action="DeletePhoto" asp-route-empNumber="@emp.EmpNumber" method="post" onsubmit="return confirm('Hapus foto profil?');">
+            <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete Photo</button>
+        </form>
+    }
+</div>

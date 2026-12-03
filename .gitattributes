@@ -1,0 +1,19 @@
+# Normalisasi line ending: disimpan LF di repo, checkout mengikuti OS (CRLF di Windows)
+* text=auto
+
+*.cs      text diff=csharp
+*.cshtml  text
+*.csproj  text
+*.props   text
+*.slnx    text
+*.json    text
+*.md      text
+*.sql     text
+*.http    text
+*.css     text
+*.js      text
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

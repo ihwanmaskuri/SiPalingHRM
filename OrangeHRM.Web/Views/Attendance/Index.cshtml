@@ -2,14 +2,14 @@
 @{ ViewData["Title"] = "Attendance"; }
 <h3>Attendance</h3>
 <div class="row g-3">
-    @if (User.GetEmpNumber() is not null)
+    @if (ViewBag.CanPunch == true)
     {
         <div class="col-lg-4">
             <div class="card p-4">
                 @if (Model.IsPunchedIn)
                 {
                     <h5><i class="bi bi-box-arrow-right"></i> Punch Out</h5>
-                    <p class="text-muted small mb-1">Punch in: @(Model.Latest!.PunchInUserTime?.ToString("dd MMM yyyy HH:mm"))</p>
+                    <p class="text-muted small mb-1">Punch in: @Fmt.DateAndTime(Model.Latest!.PunchInUserTime)</p>
                     @if (!string.IsNullOrEmpty(Model.Latest.PunchInNote))
                     {
                         <p class="text-muted small mb-2">Note: @Model.Latest.PunchInNote</p>
@@ -22,7 +22,7 @@
                 else
                 {
                     <h5><i class="bi bi-box-arrow-in-right"></i> Punch In</h5>
-                    <p class="text-muted small mb-2">Waktu sekarang: @DateTime.Now.ToString("dd MMM yyyy HH:mm")</p>
+                    <p class="text-muted small mb-2">Waktu sekarang: @Fmt.DateAndTime(DateTime.Now)</p>
                     <form asp-action="PunchIn" method="post">
                         <textarea name="note" class="form-control mb-3" rows="2" maxlength="255" placeholder="Note (optional)"></textarea>
                         <button class="btn btn-success w-100">Punch In</button>
@@ -36,11 +36,11 @@
             <form method="get" class="row g-2 align-items-end mb-3">
                 <div class="col-auto"><label class="form-label small mb-0">From</label><input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
                 <div class="col-auto"><label class="form-label small mb-0">To</label><input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
-                @if (User.IsAdmin())
+                @if (ViewBag.CanEmployee == true)
                 {
                     <div class="col-auto form-check ms-2 mb-1">
                         <input type="checkbox" class="form-check-input" name="all" value="true" id="all" @(Model.ShowAll ? "checked" : "") />
-                        <label for="all" class="form-check-label small">Semua employee</label>
+                        <label for="all" class="form-check-label small">Data employee</label>
                     </div>
                 }
                 <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">View</button></div>
@@ -52,9 +52,9 @@
                 {
                     <tr>
                         @if (Model.ShowAll) { <td>@r.EmployeeName</td> }
-                        <td>@r.PunchInUserTime?.ToString("dd MMM yyyy HH:mm")</td>
+                        <td>@Fmt.DateAndTime(r.PunchInUserTime)</td>
                         <td>@r.PunchInNote</td>
-                        <td>@(r.PunchOutUserTime?.ToString("dd MMM yyyy HH:mm") ?? "-")</td>
+                        <td>@Fmt.DateAndTime(r.PunchOutUserTime)</td>
                         <td>@r.PunchOutNote</td>
                         <td>@(r.DurationHours?.ToString("0.00") ?? "-")</td>
                     </tr>

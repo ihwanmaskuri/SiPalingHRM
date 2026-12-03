@@ -1,14 +1,33 @@
 @model LeaveApplyViewModel
 @{ ViewData["Title"] = "Apply Leave"; }
-<h3>Apply Leave</h3>
+<h3>Leave</h3>
+<partial name="_LeaveNav" />
+@{ var balances = ViewBag.Balances as List<LeaveBalance> ?? new(); }
+@if (balances.Count > 0)
+{
+    <div class="card p-3 mb-3" style="max-width: 720px">
+        <h6 class="text-muted">Saldo cuti saya (periode @balances[0].Period)</h6>
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Leave Type</th><th class="text-end">Entitled</th><th class="text-end">Pending</th><th class="text-end">Scheduled</th><th class="text-end">Taken</th><th class="text-end">Available</th></tr></thead>
+            <tbody>
+            @foreach (var b in balances)
+            {
+                <tr><td>@b.LeaveTypeName</td><td class="text-end">@b.Entitled.ToString("0.##")</td><td class="text-end">@b.Pending.ToString("0.##")</td>
+                    <td class="text-end">@b.Scheduled.ToString("0.##")</td><td class="text-end">@b.Taken.ToString("0.##")</td>
+                    <td class="text-end fw-semibold">@b.Available.ToString("0.##")</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
 <div class="card p-4" style="max-width: 720px">
     @if ((ViewBag.LeaveTypes as Microsoft.AspNetCore.Mvc.Rendering.SelectList)?.Any() != true)
     {
-        <div class="alert alert-warning">Belum ada Leave Type. @(User.IsAdmin() ? "Tambahkan di menu Admin." : "Hubungi Admin.")</div>
+        <div class="alert alert-warning">Belum ada Leave Type. Tambahkan di menu Admin (Leave Types).</div>
     }
     <form asp-action="Apply" method="post">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
-        @if (User.IsAdmin())
+        @if (ViewBag.CanAssign == true)
         {
             <div class="mb-3">
                 <label asp-for="EmpNumber" class="form-label"></label>

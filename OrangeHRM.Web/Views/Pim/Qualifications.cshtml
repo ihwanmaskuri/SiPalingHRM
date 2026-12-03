@@ -1,0 +1,200 @@
+@model QualificationsViewModel
+@{
+    var emp = (Employee)ViewBag.Employee;
+    ViewData["Title"] = "Qualifications - " + emp.FullName;
+    var e = emp.EmpNumber;
+}
+<partial name="_EmployeeTabs" model="emp" />
+
+@* ---------- Work Experience ---------- *@
+<div class="card p-3 mb-3">
+    <h5>Work Experience</h5>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Company</th><th>Job Title</th><th>From</th><th>To</th><th>Comment</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var w in Model.Work)
+        {
+            <tr>
+                <td>@w.Employer</td><td>@w.JobTitle</td><td>@Fmt.Date(w.FromDate)</td><td>@Fmt.Date(w.ToDate)</td><td class="small">@w.Comments</td>
+                <td class="text-end">
+                    @if (Model.WorkPerm.Delete)
+                    {
+                        <form asp-action="DeleteWork" asp-route-empNumber="@e" method="post" onsubmit="return confirm('Hapus pengalaman kerja ini?');">
+                            <input type="hidden" name="seq" value="@w.SeqNo" /><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Work.Count == 0) { <tr><td colspan="6" class="text-muted small">Belum ada data.</td></tr> }
+        </tbody>
+    </table>
+    @if (Model.WorkPerm.Create)
+    {
+        <form asp-action="SaveWork" asp-route-empNumber="@e" method="post" class="row g-2">
+            <div class="col-md-3"><input name="Employer" class="form-control form-control-sm" placeholder="Company *" required maxlength="100" /></div>
+            <div class="col-md-3"><input name="JobTitle" class="form-control form-control-sm" placeholder="Job Title *" required maxlength="120" /></div>
+            <div class="col-md-2"><input type="date" name="FromDate" class="form-control form-control-sm" title="From" /></div>
+            <div class="col-md-2"><input type="date" name="ToDate" class="form-control form-control-sm" title="To" /></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Add</button></div>
+            <div class="col-12"><input name="Comments" class="form-control form-control-sm" placeholder="Comment" maxlength="200" /></div>
+        </form>
+    }
+</div>
+
+@* ---------- Education ---------- *@
+<div class="card p-3 mb-3">
+    <h5>Education</h5>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Level</th><th>Institute</th><th>Major</th><th>Year</th><th>GPA/Score</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var ed in Model.Education)
+        {
+            <tr>
+                <td>@ed.Education?.Name</td><td>@ed.Institute</td><td>@ed.Major</td><td>@ed.Year</td><td>@ed.Score</td>
+                <td class="text-end">
+                    @if (Model.EducationPerm.Delete)
+                    {
+                        <form asp-action="DeleteEducation" asp-route-empNumber="@e" method="post" onsubmit="return confirm('Hapus data pendidikan ini?');">
+                            <input type="hidden" name="educationRowId" value="@ed.Id" /><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Education.Count == 0) { <tr><td colspan="6" class="text-muted small">Belum ada data.</td></tr> }
+        </tbody>
+    </table>
+    @if (Model.EducationPerm.Create)
+    {
+        <form asp-action="SaveEducation" asp-route-empNumber="@e" method="post" class="row g-2">
+            <div class="col-md-3"><select name="EducationId" class="form-select form-select-sm" asp-items="ViewBag.Educations" required><option value="">-- Level * --</option></select></div>
+            <div class="col-md-3"><input name="Institute" class="form-control form-control-sm" placeholder="Institute" maxlength="100" /></div>
+            <div class="col-md-2"><input name="Major" class="form-control form-control-sm" placeholder="Major" maxlength="100" /></div>
+            <div class="col-md-1"><input name="Year" type="number" min="1900" max="2100" class="form-control form-control-sm" placeholder="Year" /></div>
+            <div class="col-md-1"><input name="Score" class="form-control form-control-sm" placeholder="GPA" maxlength="25" /></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Add</button></div>
+        </form>
+        @if ((ViewBag.Educations as SelectList)?.Any() != true)
+        {
+            <p class="small text-muted mt-1 mb-0">Master Education masih kosong — isi di Admin → Qualifications → Education.</p>
+        }
+    }
+</div>
+
+@* ---------- Skills ---------- *@
+<div class="card p-3 mb-3">
+    <h5>Skills</h5>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Skill</th><th>Years of Experience</th><th>Comment</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var sk in Model.Skills)
+        {
+            <tr>
+                <td>@sk.Skill?.Name</td><td>@sk.YearsOfExperience</td><td class="small">@sk.Comments</td>
+                <td class="text-end">
+                    @if (Model.SkillPerm.Delete)
+                    {
+                        <form asp-action="DeleteSkill" asp-route-empNumber="@e" method="post" onsubmit="return confirm('Hapus skill ini?');">
+                            <input type="hidden" name="skillId" value="@sk.SkillId" /><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Skills.Count == 0) { <tr><td colspan="4" class="text-muted small">Belum ada data.</td></tr> }
+        </tbody>
+    </table>
+    @if (Model.SkillPerm.Create)
+    {
+        <form asp-action="SaveSkill" asp-route-empNumber="@e" method="post" class="row g-2">
+            <div class="col-md-4"><select name="SkillId" class="form-select form-select-sm" asp-items="ViewBag.Skills" required><option value="">-- Skill * --</option></select></div>
+            <div class="col-md-2"><input name="YearsOfExperience" type="number" min="0" max="99" class="form-control form-control-sm" placeholder="Years" /></div>
+            <div class="col-md-4"><input name="Comments" class="form-control form-control-sm" placeholder="Comment" maxlength="100" /></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Add / Update</button></div>
+        </form>
+    }
+</div>
+
+@* ---------- Languages ---------- *@
+<div class="card p-3 mb-3">
+    <h5>Languages</h5>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Language</th><th>Fluency</th><th>Competency</th><th>Comment</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Languages)
+        {
+            <tr>
+                <td>@l.Language?.Name</td>
+                <td>@EmpLanguage.Fluencies.GetValueOrDefault(l.Fluency)</td>
+                <td>@(l.Competency is short c ? EmpLanguage.Competencies.GetValueOrDefault(c) : "-")</td>
+                <td class="small">@l.Comments</td>
+                <td class="text-end">
+                    @if (Model.LanguagePerm.Delete)
+                    {
+                        <form asp-action="DeleteLanguage" asp-route-empNumber="@e" method="post" onsubmit="return confirm('Hapus bahasa ini?');">
+                            <input type="hidden" name="languageId" value="@l.LanguageId" /><input type="hidden" name="fluency" value="@l.Fluency" />
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Languages.Count == 0) { <tr><td colspan="5" class="text-muted small">Belum ada data.</td></tr> }
+        </tbody>
+    </table>
+    @if (Model.LanguagePerm.Create)
+    {
+        <form asp-action="SaveLanguage" asp-route-empNumber="@e" method="post" class="row g-2">
+            <div class="col-md-3"><select name="LanguageId" class="form-select form-select-sm" asp-items="ViewBag.Languages" required><option value="">-- Language * --</option></select></div>
+            <div class="col-md-2">
+                <select name="Fluency" class="form-select form-select-sm" required>
+                    @foreach (var f in EmpLanguage.Fluencies) { <option value="@f.Key">@f.Value</option> }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="Competency" class="form-select form-select-sm">
+                    @foreach (var c in EmpLanguage.Competencies) { <option value="@c.Key">@c.Value</option> }
+                </select>
+            </div>
+            <div class="col-md-3"><input name="Comments" class="form-control form-control-sm" placeholder="Comment" maxlength="100" /></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Add / Update</button></div>
+        </form>
+    }
+</div>
+
+@* ---------- License ---------- *@
+<div class="card p-3 mb-3">
+    <h5>License</h5>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>License Type</th><th>Number</th><th>Issued</th><th>Expiry</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var li in Model.Licenses)
+        {
+            <tr>
+                <td>@li.License?.Name</td><td>@li.LicenseNumber</td><td>@Fmt.Date(li.IssuedDate)</td><td>@Fmt.Date(li.ExpiryDate)</td>
+                <td class="text-end">
+                    @if (Model.LicensePerm.Delete)
+                    {
+                        <form asp-action="DeleteLicense" asp-route-empNumber="@e" method="post" onsubmit="return confirm('Hapus lisensi ini?');">
+                            <input type="hidden" name="licenseId" value="@li.LicenseId" /><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Licenses.Count == 0) { <tr><td colspan="5" class="text-muted small">Belum ada data.</td></tr> }
+        </tbody>
+    </table>
+    @if (Model.LicensePerm.Create)
+    {
+        <form asp-action="SaveLicense" asp-route-empNumber="@e" method="post" class="row g-2">
+            <div class="col-md-3"><select name="LicenseId" class="form-select form-select-sm" asp-items="ViewBag.Licenses" required><option value="">-- License * --</option></select></div>
+            <div class="col-md-3"><input name="LicenseNumber" class="form-control form-control-sm" placeholder="Number" maxlength="50" /></div>
+            <div class="col-md-2"><input type="date" name="IssuedDate" class="form-control form-control-sm" title="Issued" /></div>
+            <div class="col-md-2"><input type="date" name="ExpiryDate" class="form-control form-control-sm" title="Expiry" /></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Add / Update</button></div>
+        </form>
+    }
+</div>
+@await Component.InvokeAsync("PimExtras", new { section = "qualifications", empNumber = emp.EmpNumber })

@@ -1,0 +1,50 @@
+@model List<LocationListItem>
+@{ ViewData["Title"] = "Locations"; }
+<h3>Admin</h3>
+<partial name="_AdminTabs" />
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Locations</h4>
+    @if (ViewBag.CanSave == true)
+    {
+        <a asp-action="Edit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Location</a>
+    }
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3"><input name="name" value="@ViewBag.Name" class="form-control" placeholder="Name" /></div>
+    <div class="col-md-3"><input name="city" value="@ViewBag.City" class="form-control" placeholder="City" /></div>
+    <div class="col-md-3"><select name="countryCode" asp-items="ViewBag.Countries" class="form-select"><option value="">-- Semua negara --</option></select></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary"><i class="bi bi-search"></i> Search</button></div>
+</form>
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Name</th><th>City</th><th>Country</th><th>Phone</th><th>Employees</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var l in Model)
+        {
+            <tr>
+                <td>@l.Name</td>
+                <td>@l.City</td>
+                <td>@(l.CountryName ?? l.CountryCode)</td>
+                <td>@l.Phone</td>
+                <td>@l.EmployeeCount</td>
+                <td class="text-end text-nowrap">
+                    @if (ViewBag.CanSave == true)
+                    {
+                        <a asp-action="Edit" asp-route-id="@l.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                    }
+                    @if (ViewBag.CanDelete == true && l.EmployeeCount == 0)
+                    {
+                        <form asp-action="Delete" asp-route-id="@l.Id" method="post" class="d-inline" onsubmit="return confirm('Hapus lokasi ini?');">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted py-4">Belum ada lokasi.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

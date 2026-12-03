@@ -1,0 +1,69 @@
+@model List<WorkShift>
+@{
+    ViewData["Title"] = "Work Shifts";
+    var edit = (WorkShift)ViewBag.Edit;
+}
+<h3>Admin</h3>
+<partial name="_AdminTabs" />
+<h4>Work Shifts</h4>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Name</th><th>From</th><th>To</th><th>Hours Per Day</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr class="@(s.Id == edit.Id ? "table-warning" : "")">
+                        <td>@s.Name</td>
+                        <td>@s.StartTime.ToString(@"hh\:mm")</td>
+                        <td>@s.EndTime.ToString(@"hh\:mm")</td>
+                        <td>@s.HoursPerDay.ToString("0.##")</td>
+                        <td class="text-end text-nowrap">
+                            @if (ViewBag.CanSave == true)
+                            {
+                                <a asp-action="Index" asp-route-editId="@s.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                            }
+                            @if (ViewBag.CanDelete == true)
+                            {
+                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Hapus shift ini?');">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Belum ada shift.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if (ViewBag.CanSave == true)
+    {
+        <div class="col-lg-5">
+            <div class="card p-3">
+                <h5>@(edit.Id == 0 ? "Add" : "Edit") Work Shift</h5>
+                <form asp-action="Save" method="post">
+                    <input type="hidden" name="Id" value="@edit.Id" />
+                    <div class="mb-3">
+                        <label class="form-label" for="Name">Shift Name</label>
+                        <input class="form-control" id="Name" name="Name" value="@edit.Name" required maxlength="250" />
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col"><label class="form-label" for="StartTime">From</label><input class="form-control" type="time" id="StartTime" name="StartTime" value="@edit.StartTime.ToString(@"hh\:mm")" required /></div>
+                        <div class="col"><label class="form-label" for="EndTime">To</label><input class="form-control" type="time" id="EndTime" name="EndTime" value="@edit.EndTime.ToString(@"hh\:mm")" required /></div>
+                    </div>
+                    <p class="small text-muted">Hours Per Day dihitung otomatis dari jam mulai-selesai.</p>
+                    <button class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+                    @if (edit.Id != 0)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    }
+                </form>
+            </div>
+        </div>
+    }
+</div>

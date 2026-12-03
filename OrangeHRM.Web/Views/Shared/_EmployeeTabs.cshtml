@@ -1,0 +1,58 @@
+@model Employee
+@inject UserAccess Access
+@{
+    var emp = Model;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var self = emp.EmpNumber == Access.EmpNumber;
+    var managed = self || await Access.ManagesAsync(emp.EmpNumber);
+
+    async Task<bool> Can(string screen, string dataGroup) =>
+        managed && await Access.CanAsync(screen) && (await Access.DataGroupAsync(dataGroup, emp.EmpNumber)).Read;
+
+    var tabs = new List<(string Title, string Controller, string Action, bool Visible)>
+    {
+        ("Personal Details", "Employee", "Details", await Can("viewPersonalDetails", "personal_information") || self),
+        ("Contact Details", "Pim", "Contact", await Can("contactDetails", "contact_details")),
+        ("Emergency Contacts", "Pim", "Emergency", await Can("viewEmergencyContacts", "emergency_contacts")),
+        ("Dependents", "Pim", "Dependents", await Can("viewDependents", "dependents")),
+        ("Immigration", "Pim", "Immigration", await Can("viewImmigration", "immigration")),
+        ("Job", "Pim", "Job", await Can("viewJobDetails", "job_details")),
+        ("Salary", "Payroll", "EmployeeSalary", await Can("viewSalaryList", "salary_details")),
+        ("Report-to", "Pim", "ReportTo", await Can("viewReportToDetails", "supervisor")),
+        ("Qualifications", "Pim", "Qualifications", await Can("viewQualifications", "qualification_work")),
+        ("Memberships", "Pim", "Memberships", await Can("viewMemberships", "membership")),
+    };
+}
+@{
+    var canPhoto = managed && (await Access.DataGroupAsync("photograph", emp.EmpNumber)).Read;
+}
+<div class="d-flex align-items-center gap-2 mb-2">
+    @if (canPhoto)
+    {
+        <a asp-controller="Pim" asp-action="EditPhoto" asp-route-empNumber="@emp.EmpNumber" title="Foto profil">
+            <img src="@Url.Action("Photo", "Pim", new { empNumber = emp.EmpNumber })" alt="" class="rounded-circle border"
+                 style="width:48px;height:48px;object-fit:cover" />
+        </a>
+    }
+    <h3 class="mb-0">@emp.FullName</h3>
+    <span class="text-muted">#@emp.EmployeeId</span>
+    @if (!emp.IsActive) { <span class="badge bg-secondary">Past Employee</span> }
+</div>
+<ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto">
+    @foreach (var t in tabs.Where(t => t.Visible))
+    {
+        var active = string.Equals(controller, t.Controller, StringComparison.OrdinalIgnoreCase)
+                     && string.Equals(action, t.Action, StringComparison.OrdinalIgnoreCase);
+        <li class="nav-item">
+            @if (t.Controller == "Pim")
+            {
+                <a class="nav-link text-nowrap @(active ? "active" : "")" asp-controller="Pim" asp-action="@t.Action" asp-route-empNumber="@emp.EmpNumber">@t.Title</a>
+            }
+            else
+            {
+                <a class="nav-link text-nowrap @(active ? "active" : "")" asp-controller="@t.Controller" asp-action="@t.Action" asp-route-id="@emp.EmpNumber">@t.Title</a>
+            }
+        </li>
+    }
+</ul>

@@ -1,0 +1,44 @@
+@model LeaveEntitlement
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add Entitlement" : "Edit Entitlement";
+}
+<h3>Leave</h3>
+<partial name="_LeaveNav" />
+<div class="card p-4" style="max-width: 620px">
+    <h5>@ViewData["Title"]</h5>
+    <form asp-action="Save" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        @if (isNew)
+        {
+            <div class="mb-3">
+                <label class="form-label">Employee *</label>
+                <select name="empNumber" asp-items="ViewBag.Employees" class="form-select" required><option value="">-- Select --</option></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Leave Type *</label>
+                <select name="leaveTypeId" asp-items="ViewBag.LeaveTypes" class="form-select" required><option value="">-- Select --</option></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Leave Period *</label>
+                <select name="period" asp-items="ViewBag.Periods" class="form-select"></select>
+            </div>
+        }
+        else
+        {
+            <input type="hidden" name="empNumber" value="@Model.EmpNumber" />
+            <input type="hidden" name="leaveTypeId" value="@Model.LeaveTypeId" />
+            <input type="hidden" name="period" value="@Model.FromDate.ToString("yyyy-MM-dd")" />
+            <p><strong>@Model.Employee?.FullName</strong> · @Model.LeaveType?.Name · @Fmt.Date(Model.FromDate) – @Fmt.Date(Model.ToDate)</p>
+            <p class="small text-muted">Sudah dipakai: @Model.DaysUsed.ToString("0.##") hari</p>
+        }
+        <div class="mb-3">
+            <label class="form-label">Entitlement (hari) *</label>
+            <input name="days" type="number" step="0.01" min="0.01" max="365" value="@(isNew ? "" : Model.NoOfDays.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" class="form-control" required />
+            @if (isNew) { <div class="form-text">Bila employee sudah punya entitlement untuk leave type &amp; periode yang sama, jumlah ini ditambahkan ke entitlement tersebut.</div> }
+        </div>
+        <div class="mb-3"><label class="form-label">Note</label><input name="note" value="@Model.Note" class="form-control" maxlength="255" /></div>
+        <button class="btn btn-primary">Save</button>
+        <a asp-action="Index" asp-route-empNumber="@(isNew ? (int?)null : Model.EmpNumber)" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

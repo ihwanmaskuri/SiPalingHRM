@@ -7,6 +7,7 @@ public static class AppClaims
 {
     public const string EmpNumber = "emp_number";
     public const string DisplayName = "display_name";
+    public const string AssignedRole = "assigned_role";
     public const string AdminRole = "Admin";
 
     public static List<Claim> From(AuthenticatedUser user)
@@ -15,9 +16,10 @@ public static class AppClaims
         {
             new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
             new(ClaimTypes.Name, user.UserName),
-            new(ClaimTypes.Role, user.Role),
             new(DisplayName, user.DisplayName),
+            new(AssignedRole, user.Role),
         };
+        claims.AddRange(user.Roles.Select(r => new Claim(ClaimTypes.Role, r)));
         if (user.EmpNumber.HasValue) claims.Add(new Claim(EmpNumber, user.EmpNumber.Value.ToString()));
         return claims;
     }
@@ -35,4 +37,9 @@ public static class ClaimsPrincipalExtensions
         user.FindFirstValue(AppClaims.DisplayName) ?? user.Identity?.Name ?? "User";
 
     public static bool IsAdmin(this ClaimsPrincipal user) => user.IsInRole(AppClaims.AdminRole);
+
+    public static bool IsSupervisor(this ClaimsPrincipal user) => user.IsInRole(OrangeHRM.Core.Security.Roles.Supervisor);
+
+    public static IReadOnlyList<string> GetRoles(this ClaimsPrincipal user) =>
+        user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
 }

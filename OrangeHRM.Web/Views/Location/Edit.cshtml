@@ -1,0 +1,67 @@
+@model Location
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add Location" : "Edit Location";
+    var provinces = ViewBag.Provinces as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+}
+<h3>Admin</h3>
+<partial name="_AdminTabs" />
+<h4>@ViewData["Title"]</h4>
+<div class="card p-4" style="max-width: 820px">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="CountryCode" class="form-label">Country</label> <span class="text-danger">*</span>
+                <select asp-for="CountryCode" asp-items="ViewBag.Countries" class="form-select"><option value="">-- Select --</option></select>
+                <span asp-validation-for="CountryCode"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Province" class="form-label">State/Province</label>
+                @if (provinces is not null && provinces.Any())
+                {
+                    <select asp-for="Province" asp-items="provinces" class="form-select"><option value="">-- Select --</option></select>
+                }
+                else
+                {
+                    <input asp-for="Province" class="form-control" />
+                }
+            </div>
+            <div class="col-md-6">
+                <label asp-for="City" class="form-label"></label>
+                <input asp-for="City" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label asp-for="Address" class="form-label"></label>
+                <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ZipCode" class="form-label">Zip/Postal Code</label>
+                <input asp-for="ZipCode" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Fax" class="form-label"></label>
+                <input asp-for="Fax" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

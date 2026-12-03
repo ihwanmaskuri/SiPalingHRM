@@ -6,16 +6,21 @@ namespace OrangeHRM.Core.Services;
 
 public interface IEmployeeService
 {
-    Task<List<Employee>> GetAllAsync(string? search = null, bool includePast = false, CancellationToken ct = default);
+    /// <param name="onlyEmpNumbers">null = semua employee; selain itu hanya employee dalam daftar (scope Supervisor).</param>
+    Task<List<Employee>> GetAllAsync(string? search = null, bool includePast = false, CancellationToken ct = default,
+        IReadOnlyCollection<int>? onlyEmpNumbers = null);
     Task<Employee?> GetByIdAsync(int empNumber, CancellationToken ct = default);
     Task<Employee> CreateAsync(Employee employee, CancellationToken ct = default);
-    Task<bool> UpdateAsync(Employee employee, CancellationToken ct = default);
+    /// <summary>Simpan tab Personal Details (Contact &amp; Job disimpan lewat IEmployeeProfileService).</summary>
+    /// <param name="canChangeEmployeeId">false = Employee Id tidak diubah (mis. ESS edit data sendiri).</param>
+    Task<bool> UpdateAsync(Employee employee, CancellationToken ct = default, bool canChangeEmployeeId = true);
     Task<bool> DeleteAsync(int empNumber, CancellationToken ct = default);
 }
 
 public class EmployeeService(OrangeHRMContext db) : IEmployeeService
 {
-    public async Task<List<Employee>> GetAllAsync(string? search = null, bool includePast = false, CancellationToken ct = default)
+    public async Task<List<Employee>> GetAllAsync(string? search = null, bool includePast = false, CancellationToken ct = default,
+        IReadOnlyCollection<int>? onlyEmpNumbers = null)
     {
         var q = db.Employees.AsNoTracking()
             .Include(e => e.JobTitle)
@@ -24,6 +29,9 @@ public class EmployeeService(OrangeHRMContext db) : IEmployeeService
 
         if (!includePast)
             q = q.Where(e => e.TerminationId == null);
+
+        if (onlyEmpNumbers is not null)
+            q = q.Where(e => onlyEmpNumbers.Contains(e.EmpNumber));
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -39,6 +47,7 @@ public class EmployeeService(OrangeHRMContext db) : IEmployeeService
         db.Employees.AsNoTracking()
             .Include(e => e.JobTitle)
             .Include(e => e.Subunit)
+            .Include(e => e.Nationality)
             .FirstOrDefaultAsync(e => e.EmpNumber == empNumber && e.PurgedAt == null, ct);
 
     public async Task<Employee> CreateAsync(Employee employee, CancellationToken ct = default)
@@ -56,30 +65,33 @@ public class EmployeeService(OrangeHRMContext db) : IEmployeeService
         return employee;
     }
 
-    public async Task<bool> UpdateAsync(Employee employee, CancellationToken ct = default)
+    public async Task<bool> UpdateAsync(Employee employee, CancellationToken ct = default, bool canChangeEmployeeId = true)
     {
         var existing = await db.Employees.FirstOrDefaultAsync(e => e.EmpNumber == employee.EmpNumber, ct);
         if (existing is null) return false;
 
-        if (!string.IsNullOrWhiteSpace(employee.EmployeeId) &&
+        if (canChangeEmployeeId && !string.IsNullOrWhiteSpace(employee.EmployeeId) &&
             await db.Employees.AnyAsync(e => e.EmployeeId == employee.EmployeeId && e.EmpNumber != employee.EmpNumber, ct))
             throw new BusinessRuleException($"Employee Id '{employee.EmployeeId}' sudah dipakai.");
+        if (employee.NationalityId.HasValue && !await db.Nationalities.AnyAsync(n => n.Id == employee.NationalityId, ct))
+            throw new BusinessRuleException("Nationality tidak valid.");
 
-        // Hanya field yang bisa diedit dari form; kolom lain di DB tidak disentuh.
-        existing.EmployeeId = employee.EmployeeId;
+        // Tab Personal Details saja. Contact & Job punya tab sendiri (EmployeeProfileService).
+        // ESS tidak bisa mengubah Employee Id-nya sendiri.
+        if (canChangeEmployeeId) existing.EmployeeId = employee.EmployeeId;
         existing.FirstName = employee.FirstName;
         existing.MiddleName = employee.MiddleName ?? string.Empty;
         existing.LastName = employee.LastName;
+        existing.NickName = employee.NickName;
         existing.Birthday = employee.Birthday;
         existing.Gender = employee.Gender;
         existing.MaritalStatus = employee.MaritalStatus;
-        existing.JobTitleId = employee.JobTitleId;
-        existing.SubunitId = employee.SubunitId;
-        existing.Mobile = employee.Mobile;
-        existing.WorkTelephone = employee.WorkTelephone;
-        existing.WorkEmail = employee.WorkEmail;
-        existing.OtherEmail = employee.OtherEmail;
-        existing.JoinedDate = employee.JoinedDate;
+        existing.NationalityId = employee.NationalityId;
+        existing.OtherId = employee.OtherId;
+        existing.DriverLicenseNumber = employee.DriverLicenseNumber;
+        existing.DriverLicenseExpiry = employee.DriverLicenseExpiry;
+        existing.MilitaryService = employee.MilitaryService;
+        existing.Smoker = employee.Smoker;
 
         await db.SaveChangesAsync(ct);
         return true;

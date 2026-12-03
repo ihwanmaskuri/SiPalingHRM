@@ -1,0 +1,42 @@
+@model OrganizationInfo
+@{
+    ViewData["Title"] = "General Information";
+    var canEdit = ViewBag.CanEdit == true;
+}
+<h3>Admin</h3>
+<partial name="_AdminTabs" />
+<h4>General Information <small class="text-muted">· @ViewBag.EmployeeCount active employees</small></h4>
+<div class="card p-4" style="max-width: 900px">
+    <form asp-action="General" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <fieldset disabled="@(!canEdit)">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name"></span>
+                </div>
+                <div class="col-md-3"><label asp-for="RegistrationNumber" class="form-label"></label><input asp-for="RegistrationNumber" class="form-control" /></div>
+                <div class="col-md-3"><label asp-for="TaxId" class="form-label"></label><input asp-for="TaxId" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="Fax" class="form-label"></label><input asp-for="Fax" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email"></span></div>
+                <div class="col-md-6"><label asp-for="Street1" class="form-label"></label><input asp-for="Street1" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="Street2" class="form-label"></label><input asp-for="Street2" class="form-control" /></div>
+                <div class="col-md-3"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" /></div>
+                <div class="col-md-3"><label asp-for="Province" class="form-label"></label><input asp-for="Province" class="form-control" /></div>
+                <div class="col-md-3"><label asp-for="ZipCode" class="form-label"></label><input asp-for="ZipCode" class="form-control" /></div>
+                <div class="col-md-3">
+                    <label asp-for="Country" class="form-label"></label>
+                    <select asp-for="Country" asp-items="ViewBag.Countries" class="form-select"><option value="">-- Select --</option></select>
+                </div>
+                <div class="col-12"><label asp-for="Note" class="form-label"></label><textarea asp-for="Note" class="form-control" rows="2"></textarea></div>
+            </div>
+            @if (canEdit)
+            {
+                <button type="submit" class="btn btn-primary mt-4"><i class="bi bi-save"></i> Save</button>
+            }
+        </fieldset>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

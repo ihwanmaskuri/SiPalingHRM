@@ -144,3 +144,62 @@ public static class LeaveStatusCode
         _ => "-"
     };
 }
+
+/// <summary>Jatah cuti employee untuk satu leave type dalam satu periode.</summary>
+[Table("ohrm_leave_entitlement")]
+public class LeaveEntitlement
+{
+    [Key, Column("id")] public long Id { get; set; }
+    [Column("emp_number")] public int EmpNumber { get; set; }
+    [Column("no_of_days", TypeName = "decimal(19,15)")] public decimal NoOfDays { get; set; }
+    [Column("days_used", TypeName = "decimal(8,4)")] public decimal DaysUsed { get; set; }
+    [Column("leave_type_id")] public long LeaveTypeId { get; set; }
+    [Column("from_date")] public DateTime FromDate { get; set; }
+    [Column("to_date")] public DateTime? ToDate { get; set; }
+    [Column("credited_date")] public DateTime? CreditedDate { get; set; }
+    [Column("note"), StringLength(255)] public string? Note { get; set; }
+    /// <summary>ohrm_leave_entitlement_type (1 = Added).</summary>
+    [Column("entitlement_type")] public long EntitlementType { get; set; } = 1;
+    [Column("deleted")] public bool Deleted { get; set; }
+    [Column("created_by_id")] public int? CreatedById { get; set; }
+
+    public LeaveType? LeaveType { get; set; }
+    public Employee? Employee { get; set; }
+
+    [NotMapped] public decimal Remaining => NoOfDays - DaysUsed;
+}
+
+/// <summary>Hari cuti yang memakai jatah tertentu (alokasi FIFO).</summary>
+[Table("ohrm_leave_leave_entitlement")]
+public class LeaveLeaveEntitlement
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("leave_id")] public int LeaveId { get; set; }
+    [Column("entitlement_id")] public long EntitlementId { get; set; }
+    [Column("length_days", TypeName = "decimal(6,4)")] public decimal? LengthDays { get; set; }
+
+    public Leave? Leave { get; set; }
+    public LeaveEntitlement? Entitlement { get; set; }
+}
+
+/// <summary>Riwayat definisi awal periode cuti (bulan &amp; tanggal mulai).</summary>
+[Table("ohrm_leave_period_history")]
+public class LeavePeriodHistory
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("leave_period_start_month")] public int StartMonth { get; set; }
+    [Column("leave_period_start_day")] public int StartDay { get; set; }
+    [Column("created_at", TypeName = "date")] public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>Komentar pada satu hari cuti.</summary>
+[Table("ohrm_leave_comment")]
+public class LeaveComment
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("leave_id")] public int LeaveId { get; set; }
+    [Column("created")] public DateTime? Created { get; set; }
+    [Column("created_by_id")] public int? CreatedById { get; set; }
+    [Column("created_by_emp_number")] public int? CreatedByEmpNumber { get; set; }
+    [Column("comments"), StringLength(255)] public string? Comments { get; set; }
+}

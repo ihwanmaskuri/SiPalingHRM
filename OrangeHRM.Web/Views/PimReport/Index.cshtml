@@ -1,0 +1,39 @@
+@model List<Report>
+@inject UserAccess Access
+@{ ViewData["Title"] = "PIM Reports"; }
+<partial name="~/Views/PimConfig/_PimConfigNav.cshtml" />
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Employee Reports</h4>
+    @if (await Access.CanAsync("definePredefinedReport"))
+    {
+        <a asp-action="Define" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Report</a>
+    }
+</div>
+<div class="card">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Name</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td><a asp-action="Run" asp-route-id="@r.Id">@r.Name</a></td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Run" asp-route-id="@r.Id" class="btn btn-sm btn-outline-info" title="Lihat"><i class="bi bi-eye"></i></a>
+                    <a asp-action="Export" asp-route-id="@r.Id" class="btn btn-sm btn-outline-success" title="Export CSV"><i class="bi bi-filetype-csv"></i></a>
+                    @if (await Access.CanAsync("definePredefinedReport"))
+                    {
+                        <a asp-action="Define" asp-route-id="@r.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                    }
+                    @if (await Access.CanAsync("viewDefinedPredefinedReports", ScreenAccess.Delete))
+                    {
+                        <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline" onsubmit="return confirm('Hapus laporan ini?');">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="2" class="text-center text-muted py-4">Belum ada laporan.</td></tr> }
+        </tbody>
+    </table>
+</div>

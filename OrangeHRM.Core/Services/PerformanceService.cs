@@ -8,7 +8,8 @@ namespace OrangeHRM.Core.Services;
 public interface IPerformanceService
 {
     Task<List<Kpi>> GetKpisByJobTitleAsync(int jobTitleId, CancellationToken ct = default);
-    Task<List<PerformanceReview>> GetReviewsAsync(int? empNumber = null, CancellationToken ct = default);
+    /// <param name="empNumbers">null = semua employee (Admin).</param>
+    Task<List<PerformanceReview>> GetReviewsAsync(IReadOnlyCollection<int>? empNumbers = null, CancellationToken ct = default);
     Task<PerformanceReview> CreateReviewAsync(PerformanceReviewInput input, CancellationToken ct = default);
 }
 
@@ -20,13 +21,13 @@ public class PerformanceService(OrangeHRMContext db) : IPerformanceService
             .OrderBy(k => k.Indicators)
             .ToListAsync(ct);
 
-    public Task<List<PerformanceReview>> GetReviewsAsync(int? empNumber = null, CancellationToken ct = default)
+    public Task<List<PerformanceReview>> GetReviewsAsync(IReadOnlyCollection<int>? empNumbers = null, CancellationToken ct = default)
     {
         var q = db.PerformanceReviews.AsNoTracking()
             .Include(r => r.Employee)
             .Include(r => r.JobTitle)
             .AsQueryable();
-        if (empNumber.HasValue) q = q.Where(r => r.EmpNumber == empNumber);
+        if (empNumbers is not null) q = q.Where(r => r.EmpNumber != null && empNumbers.Contains(r.EmpNumber.Value));
         return q.OrderByDescending(r => r.DueDate).ThenByDescending(r => r.Id).ToListAsync(ct);
     }
 

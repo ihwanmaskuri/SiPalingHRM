@@ -1,7 +1,7 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using OrangeHRM.Core;
+using OrangeHRM.Core.Security;
 using OrangeHRM.Core.Services;
 using OrangeHRM.Entities;
 using OrangeHRM.Web.Infrastructure;
@@ -9,22 +9,23 @@ using OrangeHRM.Web.Models;
 
 namespace OrangeHRM.Web.Controllers;
 
-[Authorize(Roles = AppClaims.AdminRole)]
 public class RecruitmentController(IRecruitmentService recruitment, IAdminService admin, IEmployeeService employees) : Controller
 {
+    [RequireScreen("viewJobVacancy", "viewCandidates")]
     public async Task<IActionResult> Index(CancellationToken ct) => View(new RecruitmentIndexViewModel
     {
         Vacancies = await recruitment.GetVacanciesAsync(ct: ct),
         Candidates = await recruitment.GetCandidatesAsync(ct),
     });
 
+    [RequireScreen("addJobVacancy")]
     public async Task<IActionResult> Create(CancellationToken ct)
     {
         await LoadLookupsAsync(null, ct);
         return View(new JobVacancy { Status = true, NumberOfPositions = 1 });
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequireScreen("addJobVacancy")]
     public async Task<IActionResult> Create(JobVacancy vacancy, CancellationToken ct)
     {
         if (vacancy.JobTitleId <= 0) ModelState.AddModelError(nameof(vacancy.JobTitleId), "Job title wajib dipilih.");

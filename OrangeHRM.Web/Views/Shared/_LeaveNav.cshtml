@@ -1,0 +1,36 @@
+@inject UserAccess Access
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Act(string c, string? a = null) => controller == c && (a is null || action == a) ? "active" : "";
+}
+<ul class="nav nav-pills mb-3 gap-1">
+    @if (await Access.CanAnyAsync("applyLeave", "assignLeave"))
+    {
+        <li class="nav-item"><a class="nav-link @Act("Leave", "Apply")" asp-controller="Leave" asp-action="Apply">Apply / Assign</a></li>
+    }
+    @if (await Access.CanAnyAsync("viewLeaveList", "viewMyLeaveList"))
+    {
+        <li class="nav-item"><a class="nav-link @(controller == "Leave" && action is "Index" or "Detail" ? "active" : "")" asp-controller="Leave" asp-action="Index">Leave List</a></li>
+    }
+    @if (await Access.CanAnyAsync("viewLeaveEntitlements", "viewMyLeaveEntitlements"))
+    {
+        <li class="nav-item"><a class="nav-link @Act("LeaveEntitlement")" asp-controller="LeaveEntitlement" asp-action="Index">Entitlements &amp; Balance</a></li>
+    }
+    @if (await Access.CanAnyAsync("viewLeaveBalanceReport", "viewMyLeaveBalanceReport"))
+    {
+        <li class="nav-item"><a class="nav-link @Act("LeaveReport")" asp-controller="LeaveReport" asp-action="Index">Reports</a></li>
+    }
+    @if (await Access.CanAnyAsync("defineLeavePeriod", "defineWorkWeek", "viewHolidayList", "leaveTypeList"))
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle @Act("LeaveConfig")" data-bs-toggle="dropdown" href="#" role="button">Configure</a>
+            <ul class="dropdown-menu">
+                @if (await Access.CanAsync("defineLeavePeriod")) { <li><a class="dropdown-item" asp-controller="LeaveConfig" asp-action="Period">Leave Period</a></li> }
+                @if (await Access.CanAsync("leaveTypeList")) { <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Leave Types</a></li> }
+                @if (await Access.CanAsync("defineWorkWeek")) { <li><a class="dropdown-item" asp-controller="LeaveConfig" asp-action="WorkWeek">Work Week</a></li> }
+                @if (await Access.CanAsync("viewHolidayList")) { <li><a class="dropdown-item" asp-controller="LeaveConfig" asp-action="Holidays">Holidays</a></li> }
+            </ul>
+        </li>
+    }
+</ul>
