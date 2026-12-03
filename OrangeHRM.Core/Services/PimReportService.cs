@@ -255,9 +255,9 @@ public class PimReportService(OrangeHRMContext db, IOrganizationService org) : I
             ? await db.EmpReportTos.AsNoTracking().Where(r => ids2.Contains(r.SupervisorEmpNumber) || ids2.Contains(r.SubordinateEmpNumber)).ToListAsync(ct)
             : new();
         var peopleIds = reportTo.SelectMany(r => new[] { r.SupervisorEmpNumber, r.SubordinateEmpNumber }).Distinct().ToList();
-        var people = peopleIds.Count == 0 ? new Dictionary<int, (string F, string L)>()
+        Dictionary<int, (string F, string L)> people = peopleIds.Count == 0 ? new()
             : (await db.Employees.AsNoTracking().Where(e => peopleIds.Contains(e.EmpNumber)).Select(e => new { e.EmpNumber, e.FirstName, e.LastName }).ToListAsync(ct))
-                .ToDictionary(e => e.EmpNumber, e => (e.FirstName, e.LastName));
+                .ToDictionary(e => e.EmpNumber, e => (F: e.FirstName, L: e.LastName));
         var methods = await db.ReportingMethods.AsNoTracking().ToDictionaryAsync(m => m.Id, m => m.Name, ct);
 
         ReportToPerson Person(int emp, int method) =>
