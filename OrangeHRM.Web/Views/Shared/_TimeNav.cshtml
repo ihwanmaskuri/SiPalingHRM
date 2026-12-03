@@ -24,4 +24,15 @@
             </ul>
         </li>
     }
+    @if (await Access.CanAnyAsync("displayProjectReportCriteria", "displayEmployeeReportCriteria", "displayAttendanceSummaryReportCriteria"))
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle @Act("TimeReport")" data-bs-toggle="dropdown" href="#" role="button">Reports</a>
+            <ul class="dropdown-menu">
+                @if (await Access.CanAsync("displayProjectReportCriteria")) { <li><a class="dropdown-item" asp-controller="TimeReport" asp-action="Project">Project Reports</a></li> }
+                @if (await Access.CanAsync("displayEmployeeReportCriteria")) { <li><a class="dropdown-item" asp-controller="TimeReport" asp-action="Employee">Employee Reports</a></li> }
+                @if (await Access.CanAsync("displayAttendanceSummaryReportCriteria")) { <li><a class="dropdown-item" asp-controller="Attendance" asp-action="Summary">Attendance Summary</a></li> }
+            </ul>
+        </li>
+    }
 </ul>

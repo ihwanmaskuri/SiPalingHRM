@@ -1,0 +1,27 @@
+@model List<TimeReportRow>
+@{
+    ViewData["Title"] = "Project Activity Details";
+    var f = (TimeReportFilter)ViewBag.Filter;
+    var from = f.From?.ToString("yyyy-MM-dd");
+    var to = f.To?.ToString("yyyy-MM-dd");
+}
+<partial name="_TimeNav" />
+<div class="card" style="max-width: 720px">
+    <div class="card-header d-flex align-items-center">
+        <div><div class="fw-semibold">@ViewBag.ProjectName</div><div class="small text-muted">Activity: @ViewBag.ActivityName @(f.ApprovedOnly ? "· approved only" : "") @(from ?? "") @(to is null ? "" : "– " + to)</div></div>
+        <div class="ms-auto d-flex gap-2">
+            <a asp-action="Activity" asp-route-projectId="@ViewBag.ProjectId" asp-route-activityId="@ViewBag.ActivityId" asp-route-From="@from" asp-route-To="@to"
+               asp-route-ApprovedOnly="@f.ApprovedOnly" asp-route-export="true" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i> CSV</a>
+            <a asp-action="Project" asp-route-projectId="@ViewBag.ProjectId" asp-route-From="@from" asp-route-To="@to" asp-route-ApprovedOnly="@f.ApprovedOnly"
+               class="btn btn-sm btn-outline-secondary">Back</a>
+        </div>
+    </div>
+    <table class="table table-sm mb-0">
+        <thead><tr><th>Employee Name</th><th class="text-end">Time (Hours)</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model) { <tr><td>@r.Name</td><td class="text-end">@r.Hours.ToString("0.00")</td></tr> }
+        @if (Model.Count == 0) { <tr><td colspan="2" class="text-center text-muted py-3">Tidak ada data.</td></tr> }
+        </tbody>
+        <tfoot class="table-light"><tr><th>Total</th><th class="text-end">@Model.Sum(r => r.Hours).ToString("0.00")</th></tr></tfoot>
+    </table>
+</div>
