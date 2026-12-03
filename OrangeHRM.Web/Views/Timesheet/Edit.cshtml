@@ -1,0 +1,55 @@
+@model TimesheetView
+@{
+    ViewData["Title"] = "Edit Timesheet";
+    var options = (List<SelectListItem>)ViewBag.Options;
+    var rows = Model.Rows.ToList();
+    var blank = Math.Max(3, 8 - rows.Count);
+}
+<partial name="_TimeNav" />
+<h4>Edit Timesheet · @Model.EmployeeName <small class="text-muted">@Fmt.Date(Model.StartDate) – @Fmt.Date(Model.EndDate)</small></h4>
+@if (options.Count == 0)
+{
+    <div class="alert alert-warning">Belum ada project/activity. Minta Admin menambahkan di Time → Project Info.</div>
+}
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div class="card mb-3 overflow-auto">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th style="min-width: 320px">Project : Activity</th>
+                    @foreach (var d in Model.Days) { <th class="text-center text-nowrap">@d.ToString("ddd dd")</th> }
+                </tr>
+            </thead>
+            <tbody>
+            @for (var i = 0; i < rows.Count + blank; i++)
+            {
+                var r = i < rows.Count ? rows[i] : null;
+                var key = r is null ? "" : $"{r.ProjectId}:{r.ActivityId}";
+                <tr>
+                    <td>
+                        <select name="rows[@i].Key" class="form-select form-select-sm">
+                            <option value="">-- Pilih --</option>
+                            @if (r is not null && options.All(o => o.Value != key))
+                            {
+                                <option value="@key" selected>@r.ProjectName : @r.ActivityName (dihapus)</option>
+                            }
+                            @foreach (var o in options)
+                            {
+                                <option value="@o.Value" selected="@(o.Value == key)">@o.Text</option>
+                            }
+                        </select>
+                    </td>
+                    @for (var d = 0; d < Model.Days.Count; d++)
+                    {
+                        <td><input name="rows[@i].Hours[@d]" type="number" step="0.25" min="0" max="24" class="form-control form-control-sm text-end" style="width: 80px"
+                                   value="@(r?.Hours[d]?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" /></td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-muted">Isi jam dalam desimal (mis. 1.5 = 1 jam 30 menit). Baris tanpa jam diabaikan. Maksimal 24 jam per hari.</p>
+    <button class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+    <a asp-action="Show" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+</form>

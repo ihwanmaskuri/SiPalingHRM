@@ -6,6 +6,14 @@
 }
 <h3>Time</h3>
 <ul class="nav nav-pills mb-3 gap-1">
+    @if (await Access.CanAsync("viewMyTimesheet"))
+    {
+        <li class="nav-item"><a class="nav-link @Act("Timesheet", "My")" asp-controller="Timesheet" asp-action="My">My Timesheet</a></li>
+    }
+    @if (await Access.CanAsync("viewEmployeeTimesheet"))
+    {
+        <li class="nav-item"><a class="nav-link @(controller == "Timesheet" && action != "My" ? "active" : "")" asp-controller="Timesheet" asp-action="Employee">Employee Timesheets</a></li>
+    }
     @if (await Access.CanAsync("viewCustomers") || await Access.CanAsync("viewProjects"))
     {
         <li class="nav-item dropdown">

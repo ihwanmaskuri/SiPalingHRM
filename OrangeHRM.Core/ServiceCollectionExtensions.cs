@@ -51,6 +51,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPimReportService, PimReportService>();
         services.AddScoped<ILeaveReportService, LeaveReportService>();
         services.AddScoped<ITimeProjectService, TimeProjectService>();
+        services.AddScoped<ITimesheetService, TimesheetService>();
         return services;
     }
 }
