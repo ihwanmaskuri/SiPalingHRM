@@ -26,6 +26,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAdminService, AdminService>();
         services.AddScoped<ILeaveService, LeaveService>();
         services.AddScoped<IAttendanceService, AttendanceService>();
+        services.AddScoped<IAttendanceConfigService, AttendanceConfigService>();
         services.AddScoped<IPerformanceService, PerformanceService>();
         services.AddScoped<IRecruitmentService, RecruitmentService>();
         services.AddScoped<IPayrollService, PayrollService>();

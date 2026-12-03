@@ -49,3 +49,19 @@ public class AttendanceRecord
     [Required, Column("state"), StringLength(255)]
     public string State { get; set; } = StatePunchedIn;
 }
+
+/// <summary>Aturan workflow (timesheet = 0, attendance = 1, ...). Konfigurasi attendance disimpan sebagai baris di sini.</summary>
+[Table("ohrm_workflow_state_machine")]
+public class WorkflowStateMachine
+{
+    public const string FlowTimesheet = "0", FlowAttendance = "1";
+
+    [Key, Column("id")] public long Id { get; set; }
+    [Column("workflow"), StringLength(255)] public string Workflow { get; set; } = "";
+    [Column("state"), StringLength(255)] public string State { get; set; } = "";
+    [Column("role"), StringLength(255)] public string Role { get; set; } = "";
+    [Column("action"), StringLength(255)] public string Action { get; set; } = "";
+    [Column("resulting_state"), StringLength(255)] public string ResultingState { get; set; } = "";
+    [Column("roles_to_notify")] public string? RolesToNotify { get; set; }
+    [Column("priority")] public int Priority { get; set; }
+}

@@ -1,0 +1,51 @@
+@model List<AttendanceTotalRow>?
+@{
+    ViewData["Title"] = "Attendance Total Summary Report";
+    var f = (AttendanceSummaryFilter)ViewBag.Filter;
+}
+<partial name="_AttendanceNav" />
+<div class="card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <input type="hidden" name="run" value="true" />
+        <div class="col-md-3"><label class="form-label small mb-0">Employee</label>
+            <select name="EmpNumber" asp-items="ViewBag.Employees" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+        <div class="col-md-3"><label class="form-label small mb-0">Job Title</label>
+            <select name="JobTitleId" asp-items="ViewBag.JobTitles" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+        <div class="col-md-3"><label class="form-label small mb-0">Sub Unit</label>
+            <select name="SubunitId" asp-items="ViewBag.Subunits" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+        <div class="col-md-3"><label class="form-label small mb-0">Employment Status</label>
+            <select name="EmploymentStatusId" asp-items="ViewBag.Statuses" class="form-select form-select-sm"><option value="">-- All --</option></select></div>
+        <div class="col-md-3"><label class="form-label small mb-0">From</label><input type="date" name="From" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        <div class="col-md-3"><label class="form-label small mb-0">To</label><input type="date" name="To" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        <div class="col-md-3 form-check ms-2 mb-1">
+            <input type="checkbox" class="form-check-input" name="IncludePast" value="true" id="past" @(f.IncludePast ? "checked" : "") />
+            <label for="past" class="form-check-label small">Include past employees</label>
+        </div>
+        <div class="col-auto"><button class="btn btn-sm btn-primary">View</button></div>
+        @if (Model is not null)
+        {
+            <div class="col-auto"><button name="export" value="true" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i> CSV</button></div>
+        }
+    </form>
+</div>
+@if (Model is not null)
+{
+    <div class="card">
+        <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>Employee Name</th><th>Job Title</th><th>Sub Unit</th><th class="text-end">Total Duration (Hours)</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.EmployeeName @if (r.Past) { <span class="badge bg-secondary">Past</span> }</td>
+                    <td>@r.JobTitle</td>
+                    <td>@r.Subunit</td>
+                    <td class="text-end">@r.TotalHours.ToString("0.00")</td>
+                </tr>
+            }
+            @if (Model.Count == 0) { <tr><td colspan="4" class="text-center text-muted py-3">Tidak ada data.</td></tr> }
+            </tbody>
+            <tfoot class="table-light"><tr><th colspan="3">Total</th><th class="text-end">@Model.Sum(r => r.TotalHours).ToString("0.00")</th></tr></tfoot>
+        </table>
+    </div>
+}

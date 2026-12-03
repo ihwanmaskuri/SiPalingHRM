@@ -92,6 +92,7 @@ public class OrangeHRMContext : DbContext
     public DbSet<LeaveComment> LeaveComments => Set<LeaveComment>();
 
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+    public DbSet<WorkflowStateMachine> WorkflowStateMachines => Set<WorkflowStateMachine>();
 
     public DbSet<Kpi> Kpis => Set<Kpi>();
     public DbSet<PerformanceReview> PerformanceReviews => Set<PerformanceReview>();

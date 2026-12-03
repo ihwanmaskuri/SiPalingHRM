@@ -60,7 +60,7 @@
                         {
                             <li class="nav-item"><a class="nav-link @Active("Leave")" asp-controller="Leave" asp-action="Index"><i class="bi bi-calendar-check"></i> Leave</a></li>
                         }
-                        @if (await Access.CanAnyAsync("viewMyAttendanceRecord", "viewAttendanceRecord", "punchIn"))
+                        @if (await Access.CanAnyAsync("viewMyAttendanceRecord", "viewAttendanceRecord", "punchIn", "proxyPunchInPunchOut", "displayAttendanceSummaryReport", "configure"))
                         {
                             <li class="nav-item"><a class="nav-link @Active("Attendance")" asp-controller="Attendance" asp-action="Index"><i class="bi bi-clock-history"></i> Attendance</a></li>
                         }

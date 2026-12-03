@@ -1,6 +1,11 @@
 @model AttendanceViewModel
-@{ ViewData["Title"] = "Attendance"; }
-<h3>Attendance</h3>
+@{
+    ViewData["Title"] = "Attendance";
+    var editable = (HashSet<int>)ViewBag.Editable;
+    var canChangeTime = ViewBag.CanChangeTime == true;
+    var nowLocal = DateTime.Now.ToString("yyyy-MM-ddTHH:mm");
+}
+<partial name="_AttendanceNav" />
 <div class="row g-3">
     @if (ViewBag.CanPunch == true)
     {
@@ -15,6 +20,7 @@
                         <p class="text-muted small mb-2">Note: @Model.Latest.PunchInNote</p>
                     }
                     <form asp-action="PunchOut" method="post">
+                        @if (canChangeTime) { <input type="datetime-local" name="at" value="@nowLocal" class="form-control mb-2" /> }
                         <textarea name="note" class="form-control mb-3" rows="2" maxlength="255" placeholder="Note (optional)"></textarea>
                         <button class="btn btn-danger w-100">Punch Out</button>
                     </form>
@@ -22,11 +28,22 @@
                 else
                 {
                     <h5><i class="bi bi-box-arrow-in-right"></i> Punch In</h5>
-                    <p class="text-muted small mb-2">Waktu sekarang: @Fmt.DateAndTime(DateTime.Now)</p>
-                    <form asp-action="PunchIn" method="post">
-                        <textarea name="note" class="form-control mb-3" rows="2" maxlength="255" placeholder="Note (optional)"></textarea>
-                        <button class="btn btn-success w-100">Punch In</button>
-                    </form>
+                    @if (canChangeTime)
+                    {
+                        <form asp-action="PunchIn" method="post">
+                            <input type="datetime-local" name="at" value="@nowLocal" class="form-control mb-2" />
+                            <textarea name="note" class="form-control mb-3" rows="2" maxlength="255" placeholder="Note (optional)"></textarea>
+                            <button class="btn btn-success w-100">Punch In</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-2">Waktu sekarang: @Fmt.DateAndTime(DateTime.Now)</p>
+                        <form asp-action="PunchIn" method="post">
+                            <textarea name="note" class="form-control mb-3" rows="2" maxlength="255" placeholder="Note (optional)"></textarea>
+                            <button class="btn btn-success w-100">Punch In</button>
+                        </form>
+                    }
                 }
             </div>
         </div>
@@ -42,29 +59,48 @@
                         <input type="checkbox" class="form-check-input" name="all" value="true" id="all" @(Model.ShowAll ? "checked" : "") />
                         <label for="all" class="form-check-label small">Data employee</label>
                     </div>
+                    @if (Model.ShowAll)
+                    {
+                        <div class="col-auto">
+                            <select name="empNumber" asp-items="ViewBag.Employees" class="form-select form-select-sm"><option value="">-- Semua --</option></select>
+                        </div>
+                    }
                 }
                 <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">View</button></div>
             </form>
-            <table class="table table-sm mb-0">
-                <thead><tr>@if (Model.ShowAll) { <th>Employee</th> }<th>Punch In</th><th>In Note</th><th>Punch Out</th><th>Out Note</th><th>Hours</th></tr></thead>
+            <form asp-action="Delete" method="post" id="delForm" onsubmit="return confirm('Hapus record terpilih?');">
+            <table class="table table-sm mb-0 align-middle">
+                <thead><tr><th style="width: 28px"></th>@if (Model.ShowAll) { <th>Employee</th> }<th>Punch In</th><th>In Note</th><th>Punch Out</th><th>Out Note</th><th>Hours</th><th></th></tr></thead>
                 <tbody>
                 @foreach (var r in Model.Records)
                 {
+                    var canEdit = editable.Contains(r.EmpNumber);
                     <tr>
+                        <td>@if (canEdit) { <input type="checkbox" name="ids" value="@r.Id" class="form-check-input" /> }</td>
                         @if (Model.ShowAll) { <td>@r.EmployeeName</td> }
                         <td>@Fmt.DateAndTime(r.PunchInUserTime)</td>
                         <td>@r.PunchInNote</td>
                         <td>@Fmt.DateAndTime(r.PunchOutUserTime)</td>
                         <td>@r.PunchOutNote</td>
                         <td>@(r.DurationHours?.ToString("0.00") ?? "-")</td>
+                        <td class="text-end">@if (canEdit) { <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a> }</td>
                     </tr>
                 }
                 @if (Model.Records.Count == 0)
                 {
-                    <tr><td colspan="6" class="text-center text-muted py-3">Tidak ada data pada periode ini.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-3">Tidak ada data pada periode ini.</td></tr>
                 }
                 </tbody>
+                @if (Model.Records.Count > 0)
+                {
+                    <tfoot><tr><td colspan="8" class="text-end small text-muted">Total: @Model.Records.Sum(r => r.DurationHours ?? 0).ToString("0.00") jam</td></tr></tfoot>
+                }
             </table>
+            @if (editable.Count > 0)
+            {
+                <button class="btn btn-sm btn-outline-danger mt-2"><i class="bi bi-trash"></i> Delete Selected</button>
+            }
+            </form>
         </div>
     </div>
 </div>
