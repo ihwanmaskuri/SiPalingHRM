@@ -52,6 +52,9 @@ public class OrangeHRMContext : DbContext
     public DbSet<EmailSubscriber> EmailSubscribers => Set<EmailSubscriber>();
     public DbSet<MailQueueItem> MailQueue => Set<MailQueueItem>();
     public DbSet<I18nLanguage> I18nLanguages => Set<I18nLanguage>();
+    public DbSet<I18nGroup> I18nGroups => Set<I18nGroup>();
+    public DbSet<I18nLangString> I18nLangStrings => Set<I18nLangString>();
+    public DbSet<I18nTranslate> I18nTranslates => Set<I18nTranslate>();
     public DbSet<Module> Modules => Set<Module>();
     public DbSet<Screen> Screens => Set<Screen>();
     public DbSet<UserRoleScreen> UserRoleScreens => Set<UserRoleScreen>();

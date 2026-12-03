@@ -11,7 +11,7 @@
     }
     @if (await Access.CanAnyAsync("viewLeaveList", "viewMyLeaveList"))
     {
-        <li class="nav-item"><a class="nav-link @(controller == "Leave" && action is "Index" or "Detail" ? "active" : "")" asp-controller="Leave" asp-action="Index">Leave List</a></li>
+        <li class="nav-item"><a class="nav-link @(controller == "Leave" && action is "Index" or "Detail" ? "active" : "")" asp-controller="Leave" asp-action="Index">@T["Leave List"]</a></li>
     }
     @if (await Access.CanAnyAsync("viewLeaveEntitlements", "viewMyLeaveEntitlements"))
     {
@@ -19,7 +19,7 @@
     }
     @if (await Access.CanAnyAsync("viewLeaveBalanceReport", "viewMyLeaveBalanceReport"))
     {
-        <li class="nav-item"><a class="nav-link @Act("LeaveReport")" asp-controller="LeaveReport" asp-action="Index">Reports</a></li>
+        <li class="nav-item"><a class="nav-link @Act("LeaveReport")" asp-controller="LeaveReport" asp-action="Index">@T["Reports"]</a></li>
     }
     @if (await Access.CanAnyAsync("defineLeavePeriod", "defineWorkWeek", "viewHolidayList", "leaveTypeList"))
     {

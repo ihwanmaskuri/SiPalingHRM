@@ -150,17 +150,27 @@ public class SettingsService(OrangeHRMContext db, IConfigService config) : ISett
         string.Equals(await config.GetAsync(ConfigService.UseBrowserLanguageKey, ct), "Yes", StringComparison.OrdinalIgnoreCase));
 
     public Task<List<I18nLanguage>> GetAvailableLanguagesAsync(CancellationToken ct = default) =>
-        db.I18nLanguages.AsNoTracking().Where(l => l.Added == 1 && l.Enabled == 1).OrderBy(l => l.Name).ToListAsync(ct);
+        db.I18nLanguages.AsNoTracking()
+            .Where(l => l.Enabled == 1 && (l.Added == 1 || db.I18nTranslates.Any(t => t.LanguageId == l.Id)))
+            .OrderBy(l => l.Name).ToListAsync(ct);
 
     public async Task SaveLocalizationAsync(LocalizationSettings settings, CancellationToken ct = default)
     {
         if (!DateFormats.PhpOptions.Contains(settings.DateFormat)) throw new BusinessRuleException("Format tanggal tidak didukung.");
-        if (!await db.I18nLanguages.AnyAsync(l => l.Code == settings.Language && l.Added == 1 && l.Enabled == 1, ct))
-            throw new BusinessRuleException("Bahasa tidak tersedia.");
+        var language = await db.I18nLanguages.FirstOrDefaultAsync(l => l.Code == settings.Language && l.Enabled == 1
+                           && (l.Added == 1 || db.I18nTranslates.Any(t => t.LanguageId == l.Id)), ct)
+                       ?? throw new BusinessRuleException("Bahasa tidak tersedia.");
+        if (language.Added != 1)
+        {
+            language.Added = 1;   // sama seperti "Add Language" di OrangeHRM
+            language.ModifiedAt = DateTime.Now;
+            await db.SaveChangesAsync(ct);
+        }
 
         await config.SetAsync(ConfigService.DefaultLanguageKey, settings.Language, ct);
         await config.SetAsync(ConfigService.DateFormatKey, settings.DateFormat, ct);
         await config.SetAsync(ConfigService.UseBrowserLanguageKey, settings.UseBrowserLanguage ? "Yes" : "No", ct);
+        TranslationService.ResetCache();
     }
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

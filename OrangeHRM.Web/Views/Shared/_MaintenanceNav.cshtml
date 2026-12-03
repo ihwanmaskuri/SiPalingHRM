@@ -1,8 +1,8 @@
 @inject UserAccess Access
 @{ var action = ViewContext.RouteData.Values["action"]?.ToString(); }
-<h3>Maintenance</h3>
+<h3>@T["Maintenance"]</h3>
 <ul class="nav nav-pills mb-3 gap-1">
-    @if (await Access.CanAsync("purgeEmployee")) { <li class="nav-item"><a class="nav-link @(action == "PurgeEmployee" ? "active" : "")" asp-controller="Maintenance" asp-action="PurgeEmployee">Purge Employee Records</a></li> }
-    @if (await Access.CanAsync("purgeCandidateData")) { <li class="nav-item"><a class="nav-link @(action == "PurgeCandidates" ? "active" : "")" asp-controller="Maintenance" asp-action="PurgeCandidates">Purge Candidate Records</a></li> }
-    @if (await Access.CanAsync("accessEmployeeData")) { <li class="nav-item"><a class="nav-link @(action == "AccessRecords" ? "active" : "")" asp-controller="Maintenance" asp-action="AccessRecords">Access Records</a></li> }
+    @if (await Access.CanAsync("purgeEmployee")) { <li class="nav-item"><a class="nav-link @(action == "PurgeEmployee" ? "active" : "")" asp-controller="Maintenance" asp-action="PurgeEmployee">@T["Purge Employee Records"]</a></li> }
+    @if (await Access.CanAsync("purgeCandidateData")) { <li class="nav-item"><a class="nav-link @(action == "PurgeCandidates" ? "active" : "")" asp-controller="Maintenance" asp-action="PurgeCandidates">@T["Purge Candidate Records"]</a></li> }
+    @if (await Access.CanAsync("accessEmployeeData")) { <li class="nav-item"><a class="nav-link @(action == "AccessRecords" ? "active" : "")" asp-controller="Maintenance" asp-action="AccessRecords">@T["Access Records"]</a></li> }
 </ul>

@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBuzzService, BuzzService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IDashboardWidgets, DashboardWidgets>();
+        services.AddScoped<ITranslationService, TranslationService>();
         services.AddScoped<IPayrollService, PayrollService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IUserService, UserService>();

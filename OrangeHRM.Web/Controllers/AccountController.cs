@@ -77,4 +77,15 @@ public class AccountController(IAuthService auth, ILogger<AccountController> log
         ViewBag.PasswordPolicy = await users.GetPasswordPolicyAsync(ct);
         return View(new ChangePasswordViewModel());
     }
+
+    /// <summary>Pilih bahasa tampilan (disimpan di cookie selama 1 tahun).</summary>
+    [AllowAnonymous, HttpPost, ValidateAntiForgeryToken]
+    public IActionResult Language(string code, string? returnUrl)
+    {
+        Response.Cookies.Append(LanguageMiddleware.CookieName, code ?? string.Empty, new CookieOptions
+        {
+            HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(365), IsEssential = true,
+        });
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction("Index", "Home");
+    }
 }

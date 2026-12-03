@@ -3,14 +3,14 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var vac = action is "Vacancies" or "Create" or "EditVacancy";
 }
-<h3>Recruitment</h3>
+<h3>@T["Recruitment"]</h3>
 <ul class="nav nav-pills mb-3 gap-1">
     @if (await Access.CanAsync("viewCandidates"))
     {
-        <li class="nav-item"><a class="nav-link @(vac ? "" : "active")" asp-controller="Recruitment" asp-action="Index">Candidates</a></li>
+        <li class="nav-item"><a class="nav-link @(vac ? "" : "active")" asp-controller="Recruitment" asp-action="Index">@T["Candidates"]</a></li>
     }
     @if (await Access.CanAsync("viewJobVacancy"))
     {
-        <li class="nav-item"><a class="nav-link @(vac ? "active" : "")" asp-controller="Recruitment" asp-action="Vacancies">Vacancies</a></li>
+        <li class="nav-item"><a class="nav-link @(vac ? "active" : "")" asp-controller="Recruitment" asp-action="Vacancies">@T["Vacancies"]</a></li>
     }
 </ul>

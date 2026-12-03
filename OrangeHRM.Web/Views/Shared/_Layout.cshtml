@@ -1,11 +1,12 @@
 @inject UserAccess Access
+@inject OrangeHRM.Core.Services.ITranslationService Translations
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     string Active(params string[] c) => c.Any(x => string.Equals(controller, x, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
     var authenticated = User.Identity?.IsAuthenticated == true;
 }
 <!DOCTYPE html>
-<html lang="id">
+<html lang="@T.HtmlLang">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,19 +18,37 @@
 <body>
     <nav class="navbar navbar-expand navbar-dark app-navbar px-3">
         <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index"><i class="bi bi-people-fill"></i> SiPalingHRM</a>
+        @{ var languages = await Translations.GetLanguagesAsync(); }
+        <div class="ms-auto dropdown me-2">
+            <button class="btn btn-sm btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Language">
+                <i class="bi bi-translate"></i> @T.HtmlLang.ToUpperInvariant()
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" style="max-height: 60vh; overflow-y: auto">
+                @foreach (var lang in languages)
+                {
+                    <li>
+                        <form asp-controller="Account" asp-action="Language" method="post" class="m-0">
+                            <input type="hidden" name="code" value="@lang.Code" />
+                            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                            <button class="dropdown-item @(lang.Code == T.Code ? "active" : "")">@lang.Name</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </div>
         @if (authenticated)
         {
-            <div class="ms-auto dropdown">
+            <div class="dropdown">
                 <button class="btn btn-sm btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="bi bi-person-circle"></i> @User.GetDisplayName()
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><span class="dropdown-item-text small text-muted">Role: @string.Join(", ", Access.Roles)</span></li>
                     <li><hr class="dropdown-divider" /></li>
-                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key"></i> Change Password</a></li>
+                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key"></i> @T["Change Password"]</a></li>
                     <li>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> @T["Logout"]</button>
                         </form>
                     </li>
                 </ul>
@@ -43,58 +62,58 @@
             {
                 <nav class="col-md-2 d-none d-md-block sidebar pt-3">
                     <ul class="nav flex-column">
-                        <li class="nav-item"><a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2"></i> @T["Dashboard"]</a></li>
                         @if (await Access.CanAsync("viewAdminModule"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Admin", "Users")" asp-controller="Admin" asp-action="Index"><i class="bi bi-gear"></i> Admin</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Admin", "Users")" asp-controller="Admin" asp-action="Index"><i class="bi bi-gear"></i> @T["Admin"]</a></li>
                         }
                         else if (await Access.CanAsync("viewSystemUsers"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index"><i class="bi bi-gear"></i> Admin</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index"><i class="bi bi-gear"></i> @T["Admin"]</a></li>
                         }
                         @if (await Access.CanAsync("viewEmployeeList"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Employee")" asp-controller="Employee" asp-action="Index"><i class="bi bi-person-badge"></i> PIM</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Employee")" asp-controller="Employee" asp-action="Index"><i class="bi bi-person-badge"></i> @T["PIM"]</a></li>
                         }
                         @if (await Access.CanAnyAsync("viewLeaveList", "viewMyLeaveList", "applyLeave"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Leave")" asp-controller="Leave" asp-action="Index"><i class="bi bi-calendar-check"></i> Leave</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Leave")" asp-controller="Leave" asp-action="Index"><i class="bi bi-calendar-check"></i> @T["Leave"]</a></li>
                         }
                         @if (await Access.CanAnyAsync("viewMyAttendanceRecord", "viewAttendanceRecord", "punchIn", "proxyPunchInPunchOut", "displayAttendanceSummaryReport", "configure"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Attendance")" asp-controller="Attendance" asp-action="Index"><i class="bi bi-clock-history"></i> Attendance</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Attendance")" asp-controller="Attendance" asp-action="Index"><i class="bi bi-clock-history"></i> @T["Attendance"]</a></li>
                         }
                         @if (await Access.CanAnyAsync("viewMyTimesheet", "viewEmployeeTimesheet", "viewCustomers", "viewProjects", "displayProjectReportCriteria", "displayEmployeeReportCriteria"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("ProjectInfo", "Timesheet", "TimeReport")" asp-controller="@(await Access.CanAsync("viewMyTimesheet") ? "Timesheet" : "ProjectInfo")" asp-action="@(await Access.CanAsync("viewMyTimesheet") ? "My" : "Projects")"><i class="bi bi-stopwatch"></i> Time</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("ProjectInfo", "Timesheet", "TimeReport")" asp-controller="@(await Access.CanAsync("viewMyTimesheet") ? "Timesheet" : "ProjectInfo")" asp-action="@(await Access.CanAsync("viewMyTimesheet") ? "My" : "Projects")"><i class="bi bi-stopwatch"></i> @T["Time"]</a></li>
                         }
                         @if (await Access.CanAnyAsync("viewJobVacancy", "viewCandidates"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Recruitment")" asp-controller="Recruitment" asp-action="Index"><i class="bi bi-person-plus"></i> Recruitment</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Recruitment")" asp-controller="Recruitment" asp-action="Index"><i class="bi bi-person-plus"></i> @T["Recruitment"]</a></li>
                         }
                         @if (await Access.CanAsync("viewMyDetails"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("MyInfo")" asp-controller="MyInfo" asp-action="Index"><i class="bi bi-person-vcard"></i> My Info</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("MyInfo")" asp-controller="MyInfo" asp-action="Index"><i class="bi bi-person-vcard"></i> @T["My Info"]</a></li>
                         }
                         @if (await Access.CanAnyAsync("myPerformanceReview", "searchPerformanceReview", "searchEvaluatePerformanceReview", "searchKpi", "viewPerformanceTracker", "viewMyPerformanceTrackerList", "viewEmployeePerformanceTrackerList"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Performance", "Kpi", "Tracker")" asp-controller="Performance" asp-action="Index"><i class="bi bi-graph-up-arrow"></i> Performance</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Performance", "Kpi", "Tracker")" asp-controller="Performance" asp-action="Index"><i class="bi bi-graph-up-arrow"></i> @T["Performance"]</a></li>
                         }
                         @if (await Access.CanAnyAsync("viewClaim", "viewAssignClaim", "viewEvents", "viewExpense"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Claim")" asp-controller="Claim" asp-action="@(await Access.CanAsync("viewClaim") ? "My" : await Access.CanAsync("viewAssignClaim") ? "Employee" : "Events")"><i class="bi bi-receipt"></i> Claim</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Claim")" asp-controller="Claim" asp-action="@(await Access.CanAsync("viewClaim") ? "My" : await Access.CanAsync("viewAssignClaim") ? "Employee" : "Events")"><i class="bi bi-receipt"></i> @T["Claim"]</a></li>
                         }
                         @if (await Access.CanAsync("viewBuzz"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Buzz")" asp-controller="Buzz" asp-action="Index"><i class="bi bi-megaphone"></i> Buzz</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Buzz")" asp-controller="Buzz" asp-action="Index"><i class="bi bi-megaphone"></i> @T["Buzz"]</a></li>
                         }
                         @if (await Access.CanAsync("viewDirectory"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Directory")" asp-controller="Directory" asp-action="Index"><i class="bi bi-person-lines-fill"></i> Directory</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Directory")" asp-controller="Directory" asp-action="Index"><i class="bi bi-person-lines-fill"></i> @T["Directory"]</a></li>
                         }
                         @if (await Access.CanAsync("viewMaintenanceModule"))
                         {
-                            <li class="nav-item"><a class="nav-link @Active("Maintenance")" asp-controller="Maintenance" asp-action="Index"><i class="bi bi-tools"></i> Maintenance</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("Maintenance")" asp-controller="Maintenance" asp-action="Index"><i class="bi bi-tools"></i> @T["Maintenance"]</a></li>
                         }
                         @* Salary employee lain: butuh hak baca salary_details untuk data orang lain (self = false) *@
                         @if (await Access.CanAsync("viewEmployeeList") && await Access.CanAsync("viewSalaryList")

@@ -93,3 +93,35 @@ public class MailQueueItem
     [Column("status"), StringLength(12)] public string? Status { get; set; }
     [Column("content_type"), StringLength(20)] public string? ContentType { get; set; }
 }
+
+[Table("ohrm_i18n_group")]
+public class I18nGroup
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("name"), StringLength(255)] public string? Name { get; set; }
+    [Column("title"), StringLength(255)] public string? Title { get; set; }
+}
+
+/// <summary>Teks sumber (bahasa Inggris). unit_id unik per group.</summary>
+[Table("ohrm_i18n_lang_string")]
+public class I18nLangString
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("unit_id"), StringLength(255)] public string? UnitId { get; set; }
+    [Column("group_id")] public int? GroupId { get; set; }
+    [Column("value")] public string? Value { get; set; }
+    [Column("note")] public string? Note { get; set; }
+    [Column("version"), StringLength(20)] public string? Version { get; set; }
+}
+
+[Table("ohrm_i18n_translate")]
+public class I18nTranslate
+{
+    [Key, Column("id")] public int Id { get; set; }
+    [Column("lang_string_id")] public int? LangStringId { get; set; }
+    [Column("language_id")] public int? LanguageId { get; set; }
+    [Column("value")] public string? Value { get; set; }
+    [Column("customized")] public int? Customized { get; set; }
+    [Column("version"), StringLength(20)] public string? Version { get; set; }
+    [Column("modified_at")] public DateTime? ModifiedAt { get; set; }
+}
